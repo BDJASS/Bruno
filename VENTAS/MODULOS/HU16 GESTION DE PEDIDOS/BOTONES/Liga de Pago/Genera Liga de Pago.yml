@@ -1,0 +1,152 @@
+info:
+  name: Genera Liga de Pago
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/Genera?IdPedido=2983121&Resto=0&IdUser=olds
+  params:
+    - name: IdPedido
+      value: "2983121"
+      type: query
+    - name: Resto
+      value: "0"
+      type: query
+    - name: IdUser
+      value: olds
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # Servicio REST — Pedidos: Genera Liga de Pago
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Liga de Pago — Genera**
+  Genera la liga de pago MIT de un pedido de contado y la graba en `LigaPago`. Valida en el servidor lo que el front legado validaba en pantalla y resuelve el comercio (`IdComercioLP`) y el monto con IVA.
+  Programa servidor: `pedidoligapago.p` · Procedimiento: `GeneraLigaPago` | Ticket 4101 — reemplaza `LigasPago` del servicio viejo.
+
+  > ⚠️ Genera una liga **real** en la pasarela MIT. Probar con un pedido de contado de prueba.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/Genera
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido (se normaliza a letra + 6 dígitos)
+  **`Resto`** · STRING · ❌ — Resto del pedido
+  - Vacío = `0`
+  **`IdUser`** · STRING · ✅ — Usuario que genera la liga
+
+  ---
+
+  ## 5. Body
+
+  No lleva body. Todo va en el query string.
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST .../Ventas/Pedidos/LigaPago/Genera?IdPedido=2983121&Resto=0&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Liga de pago generada para el pedido 2983121-0 por $12,540.50; vence el 29/11/2026.",
+    "Liga": "https://u.mitec.com.mx/p/i/ABC123"
+  }
+  ```
+
+  **`IdError`** · LOGICAL — `true` = no se generó la liga
+  **`Respuesta`** · STRING — Mensaje para el usuario
+  **`Liga`** · STRING — URL de pago generada; vacío si hubo error
+
+  ---
+
+  ## 9. Validaciones del Servicio
+
+  | Condición | Respuesta |
+  |-----------|-----------|
+  | `IdUser` / `IdPedido` vacío | `Se requiere el usuario (IdUser).` / `Se requiere el pedido (IdPedido).` |
+  | Resto inválido / pedido inexistente | `Numero de resto invalido.` / `No existe el pedido ...` |
+  | Crédito, pedido pagado o liga ya pagada | `Este pedido ya esta pagado o su condicion no es de contado.` |
+  | Ya tiene liga vigente | `Este pedido ya cuenta con una liga de pago vigente.` |
+  | Pedido en moneda extranjera | `Las ligas de pago solo se generan para pedidos en pesos.` |
+  | Falta parámetro `IdComercioLP` | `No existe el dato [IdComercioLP] en la tabla de parametros ...` |
+  | Falta configuración MIT del comercio | `No existe la configuracion MIT del comercio de ligas de pago (...)` |
+  | Monto en cero | `El pedido ... no tiene monto por cobrar.` |
+  | MIT no regresa liga | `La pasarela MIT no genero la liga de pago: <respuesta MIT>` |
+
+  ---
+
+  ## 10. Evidencia de Ejecución
+
+  *Pendiente de captura por parte del equipo de QA.*
+
+  ---
+
+  ## 11. Fecha de Prueba
+
+  | Ambiente | Fecha         | Ejecutado por |
+  |----------|---------------|---------------|
+  | DEV      | *(pendiente)* | *(pendiente)* |
+
+  ---
+
+  ## 12. Resultado
+
+  | Estado              | Descripción                          |
+  |---------------------|--------------------------------------|
+  | ⏳ Pendiente prueba | Pendiente de compilar y probar en DEV |
+
+  ---
+
+  ## 13. Observaciones Técnicas
+
+  1. **Monto:** total de la factura vigente si el pedido ya se facturó (la referencia es la factura); si no, total del pedido.
+  2. **Vencimiento:** hoy + 3 días (se envía a la API como mm/dd/aaaa, igual que el legado).
+  3. **Bitácora:** CambioPed 9010 "Liga de pago generada", AuditLog y correo de log a desarrollo10 en cada llamada (sin password, llave ni usuario de la API).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/RenglonesBaja?IdUser=olds&IdPedido=2982998&Resto=0
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/RenglonesBaja?IdUser=olds&IdPedido=6192969&Resto=0
   params:
     - name: IdUser
       value: olds
       type: query
     - name: IdPedido
-      value: "2982998"
+      value: "6192969"
       type: query
     - name: Resto
       value: "0"

@@ -1,0 +1,177 @@
+info:
+  name: Consulta Liga de Pago
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/Consulta?IdPedido=2983121&Resto=0&IdUser=olds
+  params:
+    - name: IdPedido
+      value: "2983121"
+      type: query
+    - name: Resto
+      value: "0"
+      type: query
+    - name: IdUser
+      value: olds
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # Servicio REST — Pedidos: Consulta de Ligas de Pago
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Liga de Pago — Consulta**
+  Regresa las ligas de pago (pasarela MIT) del pedido-resto para el modal **"Liga de pago"** de Gestión de Pedidos: liga sin barras invertidas, fecha de registro, vencimiento, factura y estatus (`Pagado` / `Pendiente de Pago` / `Caducado`). Las más recientes primero.
+  Programa servidor: `pedidoligapago.p` · Procedimiento: `ConsultaLigaPago` | Ticket 4101 — migración de `pedidosligaspago` (estructura vieja) a la convención del PAS de Ventas.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/Consulta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido (se normaliza a letra + 6 dígitos)
+  **`Resto`** · STRING · ❌ — Resto del pedido
+  - Vacío = `0`
+  **`IdUser`** · STRING · ✅ — Usuario que consulta
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Método `GET`.
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Ventas/Pedidos/LigaPago/Consulta?IdPedido=2983121&Resto=0&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "2 liga(s) de pago del pedido 2983121-0; 1 vigente(s).",
+    "ttLigasPago": [
+      {
+        "Refer": "2983121",
+        "Cliente": "DISTRIBUIDORA DEL VALLE SA DE CV",
+        "FecReg": "2026-11-26",
+        "Monto": 12540.50,
+        "Liga": "https://u.mitec.com.mx/p/i/ABC123",
+        "FecVenc": "2026-11-29",
+        "Pagado": "Pendiente de Pago",
+        "Auth": "",
+        "IdUser": "JLM",
+        "IdRemision": "",
+        "Estatus": "Pendiente de Pago"
+      }
+    ]
+  }
+  ```
+
+  ### Campos de `ttLigasPago` (1 registro por liga)
+
+  **`Refer`** · STRING — Referencia de la liga: folio del pedido o de su factura
+  **`Cliente`** · STRING — Razón social del cliente
+  **`FecReg`** · DATE — Fecha en que se generó la liga
+  **`Monto`** · DECIMAL — Total de la factura vigente si la liga es de la factura; si no, total del pedido
+  **`Liga`** · STRING — URL de pago, sin barras invertidas
+  **`FecVenc`** · DATE — `FecReg` + 3 días
+  **`Pagado`** · STRING — Igual a `Estatus` (se conserva por compatibilidad con el front legado)
+  **`Auth`** · STRING — Autorización aprobada de MIT; vacío si no se ha pagado
+  **`IdUser`** · STRING — Usuario que capturó el pedido
+  **`IdRemision`** · STRING — Factura del pedido; vacío si no se ha facturado
+  **`Estatus`** · STRING — `Pagado` · `Pendiente de Pago` (vigente) · `Caducado`
+
+  ### Pedido sin ligas
+
+  ```json
+  { "IdError": false, "Respuesta": "El pedido 2983121-0 no tiene ligas de pago.", "ttLigasPago": [] }
+  ```
+
+  ---
+
+  ## 9. Validaciones del Servicio
+
+  | Condición | Respuesta |
+  |-----------|-----------|
+  | `IdUser` vacío | `Se requiere el usuario (IdUser).` |
+  | `IdPedido` vacío | `Se requiere el pedido (IdPedido).` |
+  | `Resto` no numérico o negativo | `Numero de resto invalido.` |
+  | Pedido inexistente | `No existe el pedido 2983121-0.` |
+
+  Todas regresan `IdError: true` y `ttLigasPago` vacío.
+
+  ---
+
+  ## 10. Evidencia de Ejecución
+
+  *Pendiente de captura por parte del equipo de QA.*
+
+  ---
+
+  ## 11. Fecha de Prueba
+
+  | Ambiente | Fecha         | Ejecutado por |
+  |----------|---------------|---------------|
+  | DEV      | *(pendiente)* | *(pendiente)* |
+
+  ---
+
+  ## 12. Resultado
+
+  | Estado              | Descripción                          |
+  |---------------------|--------------------------------------|
+  | ⏳ Pendiente prueba | Pendiente de compilar y probar en DEV |
+
+  ---
+
+  ## 13. Observaciones Técnicas
+
+  1. Se buscan las ligas con `Refer` = folio del pedido **o** folio de la factura (`TipoDocto = 1`).
+  2. Vigencia fija de 3 días: una liga no pagada con `FecVenc < hoy` sale como `Caducado`.
+  3. Registra la consulta en AuditLog.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
