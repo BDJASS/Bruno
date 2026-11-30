@@ -1,0 +1,170 @@
+meta {
+  name: 4152 DetalleProvPago Pronostico DEV
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://192.0.1.14:8857/RestADOSACxp/rest/RestADOSACxp/DetalleProvPago?FecIni=2026-11-29&FecFin=2026-11-30&Prov=1672&SaldoPronostico=true
+  body: none
+  auth: inherit
+}
+
+params:query {
+  FecIni: 2026-11-29
+  FecFin: 2026-11-30
+  Prov: 1672
+  SaldoPronostico: true
+  ~Moneda: 1
+  ~Almacen: 02A,02B
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # REST API — Detalle de Proveedor (Pronóstico de Pagos)
+  
+  **Archivo:** `cxpc00032.p`  
+  **Base URL:** `http://192.0.1.14:8857/RestADOSACxp/rest/RestADOSACxp/DetalleProvPago`  
+  **Método:** `GET`  
+  **Autor:** SIS10 - JASS  
+  **Procedure:** `GetDetalleProvPago`  
+  **Ticket:** 4152 (2026-11-30)
+  
+  ---
+  
+  ## Descripción
+  
+  Detalle de **un** proveedor para el modal de proveedor de **Pronóstico de Pagos**,
+  **Autorización de Pagos a Proveedores** y **Movimientos de Proveedores**: datos y totales del
+  proveedor más un renglón por artículo/color con existencias, compras, ventas, meses de
+  inventario y tránsito.
+  
+  Antes este detalle salía de `/RepListadoDeProv` enviando `Prov` (resumen y artículos mezclados en
+  `ttProvListado`, con el resumen marcado `*** TOTAL PROVEEDOR ***`). Ahora el resumen y los
+  artículos vienen en **tablas separadas**. Los cálculos no cambian.
+  
+  ---
+  
+  ## Parámetros de entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`FecIni`** · DATE · ✅ — Inicio del periodo de movimientos
+  - Formato: `YYYY-MM-DD` · Ej: `2026-11-01`
+  
+  **`FecFin`** · DATE · ✅ — Fin del periodo de movimientos
+  - Formato: `YYYY-MM-DD` · Ej: `2026-11-30`
+  
+  **`Prov`** · STRING · ✅ — Id del proveedor
+  - Vacío / `0` / `TODOS` → `IdError=true`, "Debe indicar el proveedor a consultar"
+  - No numérico → `IdError=true`, "El proveedor indicado no es válido"
+  
+  **`Almacen`** · STRING · ❌ — Almacenes separados por coma
+  - Vacío = `02A,02B,02C,02R,FUG,ADU,ACC,03A,11,12,6,7,8,9,10`
+  
+  **`Moneda`** · INTEGER · ❌ — Moneda del `SaldoTotal`
+  - `1` Pesos (facturas en moneda extranjera × TC) · `0`/omitido = moneda del proveedor sin conversión
+  - Con `SaldoPronostico=true`: `0`/`1`/omitido = pesos
+  
+  **`SaldoPronostico`** · BOOLEAN · ❌ — Cómo se calcula `ttResumen.SaldoTotal`
+  - `true` = mismo saldo que Pronóstico de Pagos con sus defaults: Vencido + PorVencer, corte = hoy,
+    sin pronto pago, solo proveedores activos, sin descontar pagos con cheque en tránsito, excluye
+    facturas con saldo `< 1`
+  - `false` / omitido = suma de `MovProv.Saldo` de facturas (Tipo 101), ignorando saldos entre -2 y 2;
+    TC: `TCReal` (≤ `FecFin`) → `FP.TCConta` → `TipoCambio`
+  
+  ---
+  
+  ## Ejemplos de llamada
+  
+  ```
+  /* Modal de Pronóstico de Pagos (mismo saldo que el pronóstico) */
+  GET /DetalleProvPago?FecIni=2026-11-01&FecFin=2026-11-30&Prov=1672&SaldoPronostico=true
+  
+  /* Proveedor extranjero con saldo en pesos */
+  GET /DetalleProvPago?FecIni=2026-11-01&FecFin=2026-11-30&Prov=1705&Moneda=1
+  ```
+  
+  ---
+  
+  ## Response
+  
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Proceso completado exitosamente",
+      "ttResumen":   { "ttResumen":   [ { "IdProv": 1672, "Nombre": "...", "...": "..." } ] },
+      "ttArticulos": { "ttArticulos": [ { "IdArticulo": "...", "IdColor": 0, "...": "..." } ] }
+    }
+  }
+  ```
+  
+  **Casos sin datos** (`IdError=false`, ambas tablas vacías):
+  - Proveedor inexistente → "El proveedor N no existe"
+  - Sin existencia ni movimientos en el periodo → "El proveedor no tiene existencia ni movimientos en el periodo"
+  
+  **Errores** (`IdError=true`, tablas vacías): fechas nulas o `FecIni > FecFin`, `Prov` vacío o no numérico.
+  
+  ### `ttResumen` — 1 renglón con datos y totales del proveedor
+  
+  **`IdProv`** · INTEGER — Id del proveedor
+  **`Nombre`** · STRING — Razón social
+  **`Tipo`** · STRING(1) — Tipo de proveedor (`Prov.Tipo`)
+  **`IdComp`** · STRING — Comprador: `Id-Comp - Nombre del comprador`
+  **`ImpExi`** · DECIMAL — Importe de existencia (existencia × costo), suma de artículos
+  **`Compras`** · DECIMAL — Compras del periodo
+  **`OEntradas`** · DECIMAL — Otras entradas del periodo
+  **`Ventas`** · DECIMAL — Ventas del periodo
+  **`OSalidas`** · DECIMAL — Otras salidas del periodo
+  **`Especial`** · DECIMAL — Movimientos especiales (desperdicios, SOD, SUI)
+  **`AjNetos`** · DECIMAL — Ajustes netos
+  **`MesCom`** · DECIMAL — Meses de inventario contra compras (últimos 6 meses)
+  **`MesVen`** · DECIMAL — Meses de inventario contra ventas (últimos 6 meses)
+  **`SaldoTotal`** · DECIMAL — Saldo con el proveedor (ver `Moneda` y `SaldoPronostico`)
+  
+  ### `ttArticulos` — 1 renglón por artículo/color (ordenado por `ImpExi` descendente)
+  
+  **`IdArticulo`** · STRING — Id del artículo
+  **`IdColor`** · INTEGER — Id del color (`0` sin color)
+  **`DescrArt`** · STRING — Descripción del artículo
+  **`ColorAbrev`** · STRING(8) — Abreviatura del color (vacío sin color)
+  **`TipoArt`** · STRING(1) — Tipo de artículo (del color si aplica)
+  **`ImpExi`** · DECIMAL — Importe de existencia
+  **`Compras`** · DECIMAL — Compras del periodo
+  **`OEntradas`** · DECIMAL — Otras entradas del periodo
+  **`Ventas`** · DECIMAL — Ventas del periodo
+  **`OSalidas`** · DECIMAL — Otras salidas del periodo
+  **`Especial`** · DECIMAL — Movimientos especiales
+  **`AjNetos`** · DECIMAL — Ajustes netos
+  **`MesCom`** · DECIMAL — Meses de inventario contra compras
+  **`MesVen`** · DECIMAL — Meses de inventario contra ventas
+  **`Transito`** · STRING(1) — `"T"` con traspasos pendientes · `""` sin tránsito
+  
+  ---
+  
+  ## Migración desde `/RepListadoDeProv?Prov=N`
+  
+  - Renglón `*** TOTAL PROVEEDOR ***` → `ttResumen[0]` (ya no existe `DescrArt` en el resumen)
+  - Renglones con `IdArticulo <> ""` → `ttArticulos` (ya no traen `IdProv`, `Nombre`, `Tipo`, `IdComp`, `SaldoTotal`)
+  - Mismos parámetros que se enviaban (`FecIni`, `FecFin`, `Prov`, `Almacen`, `Moneda`, `SaldoPronostico`)
+  - Diferencia: si el proveedor no tiene existencia ni movimientos, antes podían salir artículos en
+    cero sin resumen; ahora ambas tablas vienen vacías.
+  
+  ---
+  
+  ## Historial de cambios
+  
+  | Fecha | Autor | Descripción |
+  |-------|-------|-------------|
+  | 2026-11-30 | JASS | Ticket 4152: servicio nuevo, separado del reporte `/RepListadoDeProv`. |
+  
+  ---
+  
+  **Desarrollado por:** SIS10 - JASS
+  
+}

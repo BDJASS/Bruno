@@ -1,0 +1,159 @@
+meta {
+  name: 4152 Reporte un proveedor DEV
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://192.0.1.14:8857/RestADOSACxp/rest/RestADOSACxp/RepListadoDeProv?FecIni=2026-11-29&FecFin=2026-11-30&Prov=1705&Moneda=1
+  body: none
+  auth: inherit
+}
+
+params:query {
+  FecIni: 2026-11-29
+  FecFin: 2026-11-30
+  Prov: 1705
+  Moneda: 1
+  ~Almacen: 02A,02B
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # REST API — Reporte Listado de Proveedores
+  
+  **Archivo:** `cxpc00032.p`  
+  **Base URL:** `http://192.0.1.14:8857/RestADOSACxp/rest/RestADOSACxp/RepListadoDeProv`  
+  **Autor:** SIS10 - JASS  
+  **Procedure:** `GetReporteListadoProv`
+  
+  ---
+  
+  ## Descripción
+  
+  Reporte **Proveedores más importantes**: existencias, compras, ventas y saldo pendiente con
+  el proveedor. Regresa **un renglón por proveedor**, con o sin filtro `Prov`.
+  
+  > **Ticket 4152 (2026-11-30):** el detalle por artículo que usaba el modal de proveedor
+  > (Pronóstico de Pagos, Autorización de Pagos a Proveedores y Movimientos de Proveedores)
+  > se movió al servicio nuevo [`/DetalleProvPago`](DetalleProvPago.md). Este servicio ya no
+  > regresa renglones de artículo ni el renglón `*** TOTAL PROVEEDOR ***`, y ya no recibe
+  > `SaldoPronostico`.
+  
+  ---
+  
+  ## Parámetros de entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`FecIni`** · DATE · ✅ — Fecha de inicio del periodo de movimientos.
+  - Formato: `YYYY-MM-DD` · Ej: `2026-04-27`
+  
+  **`FecFin`** · DATE · ✅ — Fecha de fin del periodo de movimientos.
+  - Formato: `YYYY-MM-DD` · Ej: `2026-05-27`
+  
+  **`Prov`** · STRING · ❌ — Id del proveedor a consultar.
+  - `0` / vacío / omitido / `TODOS` = todos los proveedores
+  - Ej: `1705` = solo ese proveedor (un renglón)
+  - No numérico → `IdError=true`, "El proveedor indicado no es válido"
+  
+  **`Almacen`** · STRING · ❌ — Lista de almacenes separada por comas.
+  - Vacío / omitido = `02A,02B,02C,02R,FUG,ADU,ACC,03A,11,12,6,7,8,9,10`
+  - Ej: `02A,02B`
+  
+  **`Moneda`** · INTEGER · ❌ — Moneda en la que se muestra el campo `SaldoTotal`.
+  - `1` = Pesos MXN — facturas en moneda extranjera se convierten aplicando tipo de cambio
+  - `0` / omitido = moneda original del proveedor (`Prov.Id-Moneda`) sin conversión
+  - Si el proveedor factura en dólares y se envía `Moneda=1`, el `SaldoTotal` se muestra
+    convertido a pesos.
+  
+  > **Nota `Moneda`:** Cuando se omite o se envía `0`, el comportamiento es el mismo que
+  > antes de este parámetro — el `SaldoTotal` se acumula en la moneda original de cada
+  > factura. Para proveedores nacionales (MXN) no hay diferencia entre `Moneda=0` y
+  > `Moneda=1`.
+  
+  ---
+  
+  ## Ejemplos de llamada
+  
+  ```
+  /* Todos los proveedores — saldo en moneda original */
+  GET /RepListadoDeProv?FecIni=2026-11-01&FecFin=2026-11-30
+  
+  /* Un proveedor (un renglón) — saldo en pesos */
+  GET /RepListadoDeProv?FecIni=2026-11-01&FecFin=2026-11-30&Prov=1705&Moneda=1
+  ```
+  
+  ---
+  
+  ## Response
+  
+  Respuesta estándar `response { IdError, Respuesta, ttProvListado }`. Sin información en el
+  periodo: `IdError=false`, tabla vacía y `Respuesta` = "No se encontró información de proveedores
+  en el periodo".
+  
+  ### `ttProvListado` (un renglón por proveedor, ordenado por `ImpExi` descendente)
+  
+  **`IdProv`** · INTEGER — Id del proveedor
+  
+  **`Nombre`** · STRING — Razón social del proveedor
+  
+  **`Tipo`** · STRING(1) — Tipo de proveedor (`Prov.Tipo`)
+  
+  **`IdComp`** · STRING — Id del comprador asignado
+  
+  **`ImpExi`** · DECIMAL — Importe de existencia actual (existencia × costo)
+  
+  **`Compras`** · DECIMAL — Importe de compras en el periodo
+  
+  **`OEntradas`** · DECIMAL — Otras entradas en el periodo
+  
+  **`Ventas`** · DECIMAL — Importe de ventas en el periodo
+  
+  **`OSalidas`** · DECIMAL — Otras salidas en el periodo
+  
+  **`Especial`** · DECIMAL — Movimientos especiales (desperdicios, SOD, SUI)
+  
+  **`AjNetos`** · DECIMAL — Ajustes netos del periodo
+  
+  **`MesCom`** · DECIMAL — Meses de compra (rotación de compras)
+  
+  **`MesVen`** · DECIMAL — Meses de venta (rotación de ventas)
+  
+  **`SaldoTotal`** · DECIMAL — Saldo pendiente con el proveedor.
+  - Suma de `MovProv.Saldo` de facturas (Tipo=101) con saldo > 0
+  - Si se envió `Moneda=1` y el proveedor factura en moneda extranjera, el importe se
+    convierte a pesos usando el tipo de cambio (ver sección **Lógica de TC**)
+  
+  ---
+  
+  ## Lógica de tipo de cambio para `SaldoTotal` (cuando `Moneda=1`)
+  
+  Aplica únicamente cuando la factura es en moneda extranjera (`MovProv.Id-Moneda <> 1`).
+  Se busca el TC en este orden de prioridad:
+  
+  1. **`TCReal`** — último registro con `FecReg <= FecFin` para esa moneda
+  2. **`FP.TCConta`** — tipo de cambio capturado en la factura de proveedor
+  3. **`TipoCambio`** — tipo de cambio general configurado para la moneda
+  
+  Si ninguna fuente devuelve un TC válido, el saldo de esa factura queda en `0`.
+  
+  ---
+  
+  ## Historial de cambios
+  
+  | Fecha | Autor | Descripción |
+  |-------|-------|-------------|
+  | 2026-05-27 | JASS | Se agrega parámetro `Moneda` para convertir `SaldoTotal` a pesos cuando `Moneda=1`. Lógica de TC idéntica a `/PronosticoDePagos` (`cxp0007.p`). |
+  | 2026-10-07 | JASS | Se agrega parámetro `SaldoPronostico`: con `true`, `SaldoTotal` = Vencido + PorVencer de `/PronosticoDePagos`. Un solo recorrido de `Movim` (periodo + 6 meses) sin cambio de resultado. |
+  | 2026-11-30 | JASS | Ticket 4152: vuelve a un renglón por proveedor con o sin `Prov`; `ttProvListado` sin columnas de artículo; se retira `SaldoPronostico`; el detalle pasa a `/DetalleProvPago`. Se corrige el nombre del parámetro de almacenes (`Almacen`). |
+  
+  ---
+  
+  **Desarrollado por:** SIS10 - JASS
+  
+}
