@@ -1,0 +1,167 @@
+info:
+  name: 4 Asigna
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Asigna?IdUser=olds&AccionInicial=LLAMADA&FecProxAccion=2026-11-05&Observaciones=Compraba papel bond
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+      disabled: true
+    - name: AccionInicial
+      value: LLAMADA
+      type: query
+    - name: FecProxAccion
+      value: 2026-11-05
+      type: query
+    - name: Observaciones
+      value: Compraba papel bond
+      type: query
+  body:
+    type: json
+    data: |
+      {
+        "dsAsigna": {
+          "ttAsigna": [
+            { "TipoBolsa": "R", "Llave": "1234" }
+          ]
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Asignar cuentas desde la Bolsa (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Asignar cuentas (Bolsa de Trabajo → Cuentas Recién Asignadas)**
+  Cubre **«+ Asignar»** (el vendedor se asigna una cuenta para recuperarla) y **«Asignar Seleccionados»** (Gerente o Coordinador asignan varias cuentas a un vendedor). Cada cuenta queda en la tabla `AsignacionTM` con estatus **Asignado**, sale de la Bolsa y aparece en Recién Asignadas.
+  Programa: `todotmasig.p` · Procedimiento: `asignaCuentas`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Asigna
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que asigna.
+  **`IdVendedor`** · STRING · ❌ — Vendedor que recibe las cuentas (`Vendedor.Id-Vendedor`, de `GET /Ventas/TodoTM/Vendedores`). Vacío = el mismo usuario.
+  **`AccionInicial`** · STRING · ✅/❌ — Modal «Recuperación de Inactivos»: `LLAMADA` · `CORREO` · `WHATSAPP`.
+  **`FecProxAccion`** · STRING · ✅/❌ — Fecha próxima acción, `AAAA-MM-DD`. No puede ser pasada.
+  **`Observaciones`** · STRING · ❌ — Notas de recuperación, hasta 200.
+  - `AccionInicial` y `FecProxAccion` son **obligatorios cuando el vendedor se asigna la cuenta**; cuando asigna el Coordinador son opcionales (la cuenta trae después el botón Recuperación de Inactivos).
+
+  ---
+
+  ## 5. Body
+
+  Lista de cuentas en `dsAsigna.ttAsigna` (los mismos `Tipo` y `Llave` que trae `GET /Ventas/TodoTM/Bolsa`):
+
+  ```json
+  {
+    "dsAsigna": {
+      "ttAsigna": [
+        { "TipoBolsa": "R", "Llave": "1234" },
+        { "TipoBolsa": "N", "Llave": "PEMJ800101AB1" }
+      ]
+    }
+  }
+  ```
+
+  **`TipoBolsa`** · STRING · ✅ — `R` registrado · `N` sin alta.
+  **`Llave`** · STRING · ✅ — `R` = número de cliente · `N` = RFC.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  POST .../Ventas/TodoTM/Asigna?IdUser=olds&AccionInicial=LLAMADA&FecProxAccion=2026-11-05&Observaciones=Compraba papel bond
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Se asignaron 1 de 2 cuenta(s) a JUAN PEREZ LOPEZ. Revise el resultado de cada cuenta.",
+      "dsAsigna": { "ttAsigna": [
+        { "TipoBolsa": "R", "Llave": "1234", "IdAsignacion": 57, "Procesado": true, "Mensaje": "Asignada a JUAN PEREZ LOPEZ." },
+        { "TipoBolsa": "N", "Llave": "PEMJ800101AB1", "IdAsignacion": 0, "Procesado": false, "Mensaje": "La cuenta ya esta asignada a MARIA LOPEZ." }
+      ] }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+  **`IdError`** es `true` solo si **ninguna** cuenta se asignó.
+
+  **Por cuenta (`ttAsigna`):**
+  **`IdAsignacion`** · INTEGER — Asignación creada (0 si no se asignó).
+  **`Procesado`** · BOOLEAN — `true` = se asignó.
+  **`Mensaje`** · STRING — Resultado de esa cuenta.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Quién:** cualquier vendedor activo puede asignarse cuentas. Asignar a **otro** vendedor solo Gerente de Ventas o Coordinador de TeleMarketing (SRS J131).
+  - El vendedor destino debe estar activo y su ubicación tener Bolsa de Trabajo (`MLO, MLA, MFR, 11T, 12T, ESP`).
+  - **Por cuenta** (cada una en su propia transacción, el resto sigue): debe seguir en la Bolsa; sin asignación vigente; sin No Molestar; una cuenta **R** solo a un vendedor de su misma ubicación.
+  - **Plazo:** parámetro `TodoTM-Asig-DiasPlazo` (3 días hábiles, lunes a viernes, sin festivos). Se guarda en la asignación con su `FecVence`; cambiar el parámetro no altera las ya hechas.
+  - Guarda la foto de la Bolsa (última compra, montos, meses sin comprar, contacto) y cuántas veces se ha asignado la cuenta.
+  - Una cuenta **N** queda con `DatosCompletos = no`: su actividad no cuenta en los KPI hasta ligar el alta de cliente (`PUT /Ventas/TodoTM/LigaCliente`).
+  - **No cambia el vendedor del cliente** (`Cliente.Id-Vendedor`).
+  - La cuenta deja de salir en `GET /Ventas/TodoTM/Bolsa` mientras la asignación esté vigente.
+
+  **Roles** (parámetros de la tabla `URL`, por `IdUser`): `TodoTM-Gerentes`, `TodoTM-Coordinadores`, `TodoTM-Responsables`, `TodoTM-Aceptar-<IdUser>` (grupo del sorteo) y `TodoTM-Agentes` (vacío = todos los vendedores).
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/TodoTM/Bolsa` — de ahí salen `Tipo`, `Llave` y `PuedeAsignar`.
+  - `GET /Ventas/TodoTM/Vendedores?Tipo=AGENTES` — combo de vendedores.
+  - `GET /Ventas/TodoTM/Asignadas` — donde aparece la cuenta.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

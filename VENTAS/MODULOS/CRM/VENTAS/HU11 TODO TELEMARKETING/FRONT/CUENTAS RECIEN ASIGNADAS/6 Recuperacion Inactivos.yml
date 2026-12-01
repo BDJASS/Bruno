@@ -1,0 +1,123 @@
+info:
+  name: 6 Recuperacion Inactivos
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/RecuperacionInactivos?IdUser=olds&IdAsignacion=1&AccionInicial=CORREO&FecProxAccion=2026-11-06&Observaciones=Enviar propuesta
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdAsignacion
+      value: "1"
+      type: query
+    - name: AccionInicial
+      value: CORREO
+      type: query
+    - name: FecProxAccion
+      value: 2026-11-06
+      type: query
+    - name: Observaciones
+      value: Enviar propuesta
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Recuperación de Inactivos (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modal «Recuperación de Inactivos»** en una cuenta asignada por el Coordinador (SRS F231; el botón solo se ve si `MuestraRecuperacion = true`).
+  Guarda la primera acción de contacto, la fecha próxima y las notas.
+  Programa: `todotmasig.p` · Procedimiento: `recuperacionInactivos`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/RecuperacionInactivos
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que captura.
+  **`IdAsignacion`** · INTEGER · ✅ — Renglón de Recién Asignadas.
+  **`AccionInicial`** · STRING · ✅ — `LLAMADA` · `CORREO` · `WHATSAPP` (preseleccionada: llamada).
+  **`FecProxAccion`** · STRING · ✅ — `AAAA-MM-DD`; no puede ser pasada.
+  **`Observaciones`** · STRING · ❌ — Notas de recuperación, hasta 200.
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Todo va por query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  PUT .../Ventas/TodoTM/RecuperacionInactivos?IdUser=olds&IdAsignacion=57&AccionInicial=CORREO&FecProxAccion=2026-11-06&Observaciones=Enviar propuesta
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Se guardo la primera accion (CORREO) para el 06/11/2026."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - Solo cuentas vigentes con origen Coordinador (`C`).
+  - Puede guardarlo quien tiene la cuenta, el Gerente o el Coordinador.
+  - Con `CORREO` el front abre después el modal de correo (`POST /Ventas/TodoTM/EnviaCorreo`, SRS L182).
+  - Mensajes: «Selecciona la Fecha Proxima Accion (AAAA-MM-DD).», «La fecha proxima accion no puede ser una fecha pasada.»
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/TodoTM/Asignadas` · `POST /Ventas/TodoTM/Asigna` (el vendedor captura esto mismo al asignarse).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

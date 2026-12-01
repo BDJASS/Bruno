@@ -1,0 +1,150 @@
+info:
+  name: 6 Reactiva No Molestar
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/ReactivaNoMolestar?IdUser=olds&IdCliente=15&Observaciones=Se marco por error
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdCliente
+      value: "15"
+      type: query
+    - name: Observaciones
+      value: Se marco por error
+      type: query
+    - name: TipoBolsa
+      value: N
+      type: query
+      disabled: true
+    - name: Llave
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Quitar «No Molestar» (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Quitar la marca «No Molestar» (reactivar al cliente)**
+  El SRS no lo pide; queda por si un cliente se marcó por error o vuelve a aceptar contacto. No borra nada: la marca queda en el historial con la fecha, el usuario y las observaciones de quien la quitó. Envía un **correo interno** con quién lo hizo.
+  Programa: `todotm.p` · Procedimiento: `reactivaNoMolestar`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/ReactivaNoMolestar
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que quita la marca (debe existir en `Usuario`).
+  **`IdCliente`** · INTEGER · ✅ — Cliente marcado.
+  **`Observaciones`** · STRING · ❌ — Por qué se quita. Hasta 200 caracteres; más de 200 se rechaza.
+  **`TipoBolsa`** · STRING · ❌ — Solo cuentas sin alta: `N` (con `IdCliente` vacío).
+  **`Llave`** · STRING · ❌ — Solo cuentas sin alta: el RFC.
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Todo va por query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  PUT .../Ventas/TodoTM/ReactivaNoMolestar?IdUser=olds&IdCliente=1234&Observaciones=Se%20marco%20por%20error
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Se quito la marca No Molestar del cliente 1234."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se quitó la marca (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+
+  ---
+
+  ## 9. Qué se guarda (`ClienteNoMolestar`)
+
+  En la marca vigente: **`Activo = no`**, **`FecReactiva`** (fecha y hora), **`Id-UserReactiva`** y **`ObsReactiva`**. El renglón no se borra: el historial muestra quién marcó, cuándo, quién quitó la marca y por qué.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - `IdUser` e `IdCliente` obligatorios; el usuario y el cliente deben existir.
+  - **Permiso:** puede quitarla **quien la puso**, o un usuario de los parámetros URL **`TodoTM-Gerentes`** o **`TodoTM-Coordinadores`**. Hoy esas listas están vacías: mientras no se capturen, solo quien marcó puede quitar la marca.
+  - Si el cliente **no tenía marca vigente** responde `IdError = false` con «no estaba marcado» (se puede reintentar sin riesgo).
+  - Toma la marca con bloqueo exclusivo sin espera: si otro usuario la está modificando responde de inmediato.
+  - El cambio se ve en vivo: el siguiente GET de Cartera trae `NoMolestar = false` y se puede volver a enviar correo.
+  - Deja registro en auditoría (`/Ventas/TodoTM/ReactivaNoMolestar`).
+  - **Recién Asignadas:** quitar la marca **no reabre** una asignación que se cerró por No Molestar; la cuenta vuelve a la Bolsa y se puede asignar otra vez.
+
+  **Mensajes de error frecuentes:**
+  - `"No tienes permiso para quitar la marca No Molestar del cliente 1234. Solo la puede quitar quien la puso (jjlg), un gerente o un coordinador de TeleMarketing."`
+  - `"La marca esta siendo modificada por otro usuario. Intente de nuevo."`
+  - `"Las observaciones no pueden pasar de 200 caracteres (traen 245)."`
+
+  ---
+
+  ## 11. Correo interno
+
+  Marcar (`POST /Ventas/TodoTM/NoMolestar`) y quitar la marca mandan un correo con la tarjeta estándar de ADOSA para seguir quién lo hace:
+  - **Asunto:** `No Molestar: cliente 1234 por olds` / `No Molestar retirado: cliente 1234 por olds`.
+  - **Contenido:** cliente, vendedor del cliente, usuario y su ubicación, motivo, quién marcó, fecha y observaciones de la marca. Al quitarla agrega fecha, días con la marca y observaciones.
+  - **Destinatario:** siempre `desarrollo10@adosa.com.mx` (correo interno; no depende de ningún parámetro).
+  - Si el correo falla, la marca (o su retiro) queda grabada igual; el error solo va al log del servidor.
+
+  ---
+
+  ## 12. Relacionados
+
+  - `POST /Ventas/TodoTM/NoMolestar` — marcar.
+  - `GET /Ventas/TodoTM/Cartera` — trae `NoMolestar` por cliente.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

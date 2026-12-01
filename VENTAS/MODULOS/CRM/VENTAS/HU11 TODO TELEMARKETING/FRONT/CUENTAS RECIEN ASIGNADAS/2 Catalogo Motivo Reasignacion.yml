@@ -1,0 +1,42 @@
+info:
+  name: 2 Catalogo Motivo Reasignacion
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Simple/Consulta?IdUser=jjlg&Catalogo=MotivoReasignTM
+  params:
+    - name: IdUser
+      value: jjlg
+      type: query
+    - name: Catalogo
+      value: MotivoReasignTM
+      type: query
+  auth: inherit
+
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Catálogo de motivos · Reasignar Cuenta
+
+  Lista los motivos del modal «Reasignar Cuenta» (↩) de Cuentas Recién Asignadas. Usa el servicio genérico de catálogos.
+
+  ```
+  GET http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Simple/Consulta?IdUser=jjlg&Catalogo=MotivoReasignTM
+  ```
+
+  **`Catalogo`** · STRING · ✅ — `MotivoReasignTM`.
+  **`IdUser`** · STRING · ✅ — Usuario que consulta.
+  **`Busqueda`** · STRING · ❌ — Texto contenido en el nombre.
+
+  La respuesta trae `Id`, `Nombre` y `Activo`. El front debe mostrar **solo los activos** (el SRS pone de ejemplo «Solicita Visita» y «Maneja Portal»). El servicio que guarda la reasignación **aún no existe**.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

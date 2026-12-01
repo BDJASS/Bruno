@@ -1,0 +1,114 @@
+info:
+  name: 7 Liga Cliente
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/LigaCliente?IdUser=olds&RFC=PEMJ800101AB1&IdCliente=98765
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: RFC
+      value: PEMJ800101AB1
+      type: query
+    - name: IdCliente
+      value: "98765"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Ligar cuenta sin alta con su cliente (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Cuenta «Sin Alta en Adosa» ya dada de alta**
+  Después del alta de cliente de contado (HU-06), liga el nuevo número de cliente a la asignación vigente de la cuenta. Desde ese momento su actividad cuenta en los KPI (SRS I211 puntos 7 y 8).
+  Programa: `todotmasig.p` · Procedimiento: `ligaCliente`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/LigaCliente
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que liga.
+  **`RFC`** · STRING · ✅ — La `Llave` de la cuenta N.
+  **`IdCliente`** · INTEGER · ✅ — Cliente que devolvió el alta.
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Todo va por query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  PUT .../Ventas/TodoTM/LigaCliente?IdUser=olds&RFC=PEMJ800101AB1&IdCliente=98765
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "La cuenta PEMJ800101AB1 quedo ligada al cliente 98765; su actividad ya cuenta en los indicadores."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - La cuenta debe tener asignación vigente (Tipo N) y el RFC del cliente debe ser el de la cuenta.
+  - Puede hacerlo quien tiene la cuenta, el Gerente o el Coordinador.
+  - Guarda `Id-Cliente`, `DatosCompletos = si`, fecha del alta, vendedor y segmento del cliente. La `Llave` sigue siendo el RFC.
+
+  ---
+
+  ## 10. Relacionados
+
+  - Alta de cliente de contado (HU-06) · `GET /Ventas/TodoTM/Asignadas`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -1,0 +1,113 @@
+info:
+  name: 2 Procesa Llamadas
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/ProcesaLlamadas?IdUser=sis10
+  params:
+    - name: IdUser
+      value: sis10
+      type: query
+    - name: CarpetaBase
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Proceso Batch — Llamadas InConcert al Timeline del Lead
+
+  Programa: `leadllamadas.p` · Alimenta `LeadActividad` (Tipo `LLAMADA`) desde el reporte de InConcert. Gemelo de `leadcorreos.p`.
+
+  ---
+
+  ## 1. Qué hace
+
+  Soporte deja **un CSV por día** en `/usr2/compartido/ftp_Inconcert` (reporte de llamadas de InConcert). A las **03:20** (después de `inconcertkpi`) el proceso lee cada `.csv`, detecta **llamadas de un agente con el teléfono de un cliente**, y por cada una que corresponda a un Lead le agrega una actividad de **LLAMADA** en el timeline (`LeadActividad`). Al terminar cada archivo lo **mueve a** `/usr2/compartido/ftp_Inconcert/procesados`.
+
+  ---
+
+  ## 2. Formato del CSV
+
+  Reporte estándar de InConcert: **61 columnas, todas entre comillas, separadas por coma; 1 línea = 1 llamada** (con encabezado en la 1ª fila). El proceso usa solo estas columnas (1-index):
+
+  **`1` Fecha de inicio** · `AAAA-MM-DD hh:mm:ss` — fecha/hora de la llamada.
+  **`2` Inic.** · `Ent.` / `Sal.` — sentido (Entrante / Saliente).
+  **`3` Agente** · = **`Vendedor.Id-Inconcert`** — identifica al vendedor. En blanco/`N/A` = flujo/IVR sin agente → se ignora para el match.
+  **`9` Dir.** · teléfono del **cliente** — se compara contra `Lead.Telefono`.
+  **`19` Finalizador** · resultado de la llamada (se guarda en `Resultado`, ≤20).
+  **`22` Tiempo Dur.** · `hh:mm:ss` — duración (se convierte a **segundos** en `Duracion`).
+  **`59` Id conversación** · id de la llamada — clave anti-duplicados (`RefExterna`); se repite por tramo si hubo transferencia.
+
+  > **Nota:** cuando una llamada se **transfiere** entre agentes el reporte trae una fila por tramo con el mismo `Id conversación`. El proceso deduplica por ese Id (por lead), así que un segundo tramo del **mismo lead** se toma como duplicado: la actividad de esa llamada ya quedó registrada. Limitación aceptada.
+
+  ---
+
+  ## 3. Reglas de negocio
+
+  - Se procesan llamadas **entrantes y salientes** (`Sentido` = `ENTRADA`/`SALIDA` según col 2).
+  - **Vendedor** se resuelve por el **Agente**: col 3 == `Vendedor.Id-Inconcert` → `Vendedor.Id-Vendedor`. Si el agente va en blanco o no mapea a un vendedor, la llamada **no** liga (pero sí se cuenta en el resumen por agente).
+  - **Lead** debe ser de **ese vendedor** (`Lead.Id-Vendedor`), con `Lead.Telefono` == `Dir.` (comparando **solo dígitos, últimos 10** para ignorar lada/formato), y estar **Nuevo (1)** o **En Gestión (2)**. Convertido/Cierre/Cancelado **no** reciben timeline.
+  - La llamada debe ser **posterior al alta del lead** (`FecHora >= Lead.FecHoraAlta`).
+  - Si el lead estaba **Nuevo (1)**, al registrar la llamada pasa a **En Gestión (2)**; se actualiza `Lead.FecUltAct`.
+  - **Anti-duplicados:** por el **`Id conversación`**, guardado en `LeadActividad.RefExterna`. No se crea la actividad si ya existe una del mismo `Id-Lead` con ese `RefExterna` → re-procesar el mismo archivo **no** duplica.
+  - El archivo se **mueve a procesados aunque** alguna llamada no case con ningún lead.
+
+  `LeadActividad` que crea: `Tipo="LLAMADA"`, `Sentido` (ENTRADA/SALIDA), `FecHora`/`Fecha` de la llamada, `Telefono`=`Dir.`, `Duracion` (segundos), `Resultado`=Finalizador (≤20), `Detalle`="Actualizacion automatica de llamadas del Lead", `Origen="InConcert"`, `RefExterna`=`Id conversación` (dedup), `Id-User`=iniciales del vendedor.
+
+  ---
+
+  ## 4. Cómo se ejecuta
+
+  Dos formas (misma lógica en el `PROCEDURE procesaLlamadas`):
+
+  - **REST:** `POST /Lead/ProcesaLlamadas?IdUser=jjlg&CarpetaBase=` — disparo por HTTP o manual (Bruno).
+  - **Batch (cron):** `_progres <bd> -b -p leadllamadasrun.p` (lanzador) — corre `procesaLlamadas` **una sola vez**. Se agenda a las **03:20**, **después** de `inconcertkpi` (03:00).
+
+  > ⚠️ **No duplicar:** `leadllamadas.p` **no auto-ejecuta** en su main block (el agente PASOE corre en modo batch; auto-disparar correría el proceso 2 veces por POST). El disparo batch va por `leadllamadasrun.p`.
+
+  Parámetros: **`IdUser`** (usuario para auditoría) y **`CarpetaBase`** (opcional; vacío = `/usr2/compartido/ftp_Inconcert`). Los CSV llegan a **esa carpeta directamente** y se mueven a su subcarpeta `/procesados`. Toma **todos los `.csv`** de esa carpeta: si ahí quedaran otros archivos (p. ej. los reportes de KPI de InConcert) los movería a `procesados`. Por eso el proceso de KPI debe sacarlos de la carpeta antes de que corra este (KPI 03:00, llamadas 03:20: el orden es obligatorio). Salida: **`IdError`** / **`Respuesta`** (resumen: archivos, registros leídos, con agente+teléfono, timeline creado, leads a En Gestión, duplicados).
+
+  Es **re-ejecutable** sin duplicar (anti-duplicados por `Id conversación` + mover a procesados).
+
+  > **Carpeta `/procesados` con chmod 777:** al asegurarla (`OS-CREATE-DIR`) se le hace `chmod 777` **en cada corrida** (no solo al crearla) — `OS-CREATE-DIR` la deja con permisos restringidos y no se podía abrir; aplicarlo siempre corrige también una carpeta ya creada mal.
+
+  > **Mover = copiar + borrar (+ chmod 777).** `OS-COPY` a `/procesados`, `chmod 777` al copiado y `OS-DELETE` del original (no `OS-RENAME`, que en mounts distintos degrada a "copia sin borrar"). El archivo se **archiva con timestamp** para no pisar cargas del mismo día. Si el archivo **sigue en la base** tras correr, es que el `OS-DELETE` falla por **permisos/propietario** (Soporte lo crea con su usuario); el log dice si falló la **copia** o el **borrado**.
+
+  ## 4.1 Correos de monitoreo (formato tarjeta interno)
+
+  Al terminar envía a **desarrollo10@adosa.com.mx** (vía `correo02_rest.p`, tarjeta estándar):
+
+  - **A) Carga de llamadas (InConcert):** **siempre que haya llegado ≥1 archivo**. Totales (archivos, registros leídos, con agente+teléfono, timeline creado, leads a En Gestión, duplicados) y una **tabla por agente** (agente, vendedor mapeado, # llamadas).
+  - **B) Llamadas ligadas a Leads:** solo **si hubo match**. Tabla con Folio, Prospecto, Teléfono, Sentido, Fecha y Duración de cada llamada registrada en el timeline.
+
+  ---
+
+  ## 5. Dependencias / notas
+
+  - Requiere **`Vendedor.Id-Inconcert`** (x10) poblado por vendedor = su id de agente en InConcert.
+  - Requiere **`LeadActividad`** registrada con `RefExterna` (x200) + índice `idx-refext`. `Origen` de estos registros = **`InConcert`**.
+  - El match depende de que `Lead.Telefono` coincida (últimos 10 dígitos) con la columna `Dir.` del reporte.
+  - Complementa el timeline de `/Lead/Detalle` (`ttTimeline`) — ver `lead-DetalleLead.md`. Junto con `leadcorreos.p` (correos) forman el par de alimentadores automáticos del timeline.
+
+  ## Candado de corrida única
+
+  El programa de automatización de REST reintenta la petición cada ~10 s mientras el servicio sigue sin responder (su `HttpClient` espera 30 s y no marca la corrida como "en curso"). Para que una corrida lenta **no se ejecute dos veces**, `leadllamadas.p` / `procesaLlamadas` toma el candado `/usr3/tmp/leadllamadas.lock` (include `corridaunica.i`):
+
+  - Candado **fresco** (menos de 1 h): la invocación se **ignora** — no procesa, no mueve archivos y **no envía correo**; responde `IdError=false` con `Respuesta` = `Corrida ignorada: ya hay una corrida en proceso…`.
+  - Candado **viejo** (≥ 1 h; la corrida murió): se reutiliza solo, sin intervención.
+  - Solo lo libera la corrida que lo tomó (`FINALLY`: fin normal, `RETURN` o error); una invocación ignorada nunca borra el candado de la corrida real.
+  - La corrida real hace todo lo normal: procesa, envía correo y deja el detalle completo.
+  - Liberación manual de emergencia: borrar `/usr3/tmp/leadllamadas.lock`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

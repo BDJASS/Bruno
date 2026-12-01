@@ -1,0 +1,169 @@
+info:
+  name: 3 Envia Correo
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/EnviaCorreo?IdUser=olds&IdCliente=22&Para=desarrollo8@adosa.com.mx&Asunto=Seguimiento 2&Origen=CARTERA
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdCliente
+      value: "22"
+      type: query
+    - name: Para
+      value: desarrollo8@adosa.com.mx
+      type: query
+    - name: Asunto
+      value: Seguimiento 2
+      type: query
+    - name: Origen
+      value: CARTERA
+      type: query
+    - name: TipoBolsa
+      value: N
+      type: query
+      disabled: true
+    - name: Llave
+      value: ""
+      type: query
+      disabled: true
+  body:
+    type: json
+    data: |
+      {
+        "dsCorreoIn": {
+          "ttCorreoIn": [
+            { "Mensaje": "Estimado Juan Perez:\n\nLe escribo para dar seguimiento a su ultima compra.\n\nQuedo atento.\nSaludos." }
+          ]
+        }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Enviar Correo (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Enviar correo al cliente desde el To-Do**
+  Envía el correo que el agente armó en el modal «Enviar Correo» y suma **+1** al contador de correos del cliente.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/EnviaCorreo
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que envía. Su correo (`Usuario.e-Mail`) va en **CC** y como **Reply-To**: la respuesta del cliente le llega a él. Debe tenerlo registrado.
+  **`IdCliente`** · INTEGER · ✅/❌ — Cliente al que se le suma el correo. Vacío o `0` para una cuenta sin alta.
+  **`Para`** · STRING · ✅ — Uno o varios correos separados por coma (también acepta `;`). Máximo 10; se validan y se quitan repetidos.
+  - Ej: `"compras@cliente.com,ana@cliente.com"`
+  **`Asunto`** · STRING · ❌ — Vacío = `Seguimiento ADOSA`. Máximo 150.
+  **`Origen`** · STRING · ❌ — Pestaña desde la que se envía: `CARTERA`, `BOLSA` o `ASIGNADAS`. Se guarda en la bitácora de acciones (`AccionTM`).
+  **`TipoBolsa`** · STRING · ❌ — Solo cuentas **sin alta**: `N`.
+  **`Llave`** · STRING · ❌ — Solo cuentas sin alta: el RFC.
+
+  ---
+
+  ## 5. Body
+
+  El texto del correo es **obligatorio** y va en el body (máximo 5,000 caracteres):
+
+  ```json
+  {
+    "dsCorreoIn": {
+      "ttCorreoIn": [
+        { "Mensaje": "Estimado Juan Perez:\n\nLe escribo para dar seguimiento a su ultima compra.\n\nQuedo atento.\nSaludos." }
+      ]
+    }
+  }
+  ```
+
+  El front manda **texto plano** (la plantilla tal cual o lo que el usuario escribió). El servicio lo acomoda:
+  - Escapa todo el HTML: **no se acepta HTML** del front (una etiqueta como `<b>` se vería literal).
+  - Un salto de línea pasa a salto de línea del correo; **una línea en blanco separa párrafos**; se respetan las sangrías.
+  - Acentos y ñ se codifican, así que se ven bien en cualquier cliente de correo.
+  - Se agrega la **firma** del usuario: nombre, departamento, teléfono y correo (`Usuario`).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST .../Ventas/TodoTM/EnviaCorreo?IdUser=olds&IdCliente=1234&Para=compras@cliente.com&Asunto=Seguimiento
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Correo enviado a compras@cliente.com.",
+      "Correos": 3
+    }
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se envió (o no pasó una validación).
+  **`Respuesta`** · STRING — Confirmación o motivo. Si el correo salió pero no se pudo sumar el contador, lo avisa («se corregirá en el proceso nocturno»).
+  **`Correos`** · INTEGER — Contador de correos del cliente en el grid, ya con el +1. `null` si el cliente no está en la cartera.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - `IdUser`, `IdCliente`, `Para` y el texto del body son obligatorios. El usuario y el cliente deben existir.
+  - **No Molestar:** un cliente marcado no recibe correo (`IdError = true`).
+  - **El contador solo sube si el servidor de correo aceptó el envío.** Aceptado no es «entregado».
+  - Cada envío exitoso deja también un renglón en `AccionTM` (`Tipo = CORREO`).
+  - **Cuenta sin alta** (`TipoBolsa = N` + `Llave` RFC): debe estar en la Bolsa o en Recién Asignadas y no tener No Molestar por RFC. No hay cliente: no se guarda `ClienteActividad` ni se toca `CarteraTM`.
+  - **Recién Asignadas:** si la cuenta tiene asignación vigente se registran el primer contacto y la última actividad, y suma +1 a sus correos (solo cuentas R o N ya ligadas a su cliente). Fuera de la cartera, `Correos` responde el contador de la asignación.
+  - El +1 se guarda como un renglón en `ClienteActividad` (`Tipo = CORREO`, `Sentido = SALIDA`, `RefExterna = REST|folio`) y se suma a `CarteraTM.Correos`; la corrida nocturna recalcula desde `ClienteActividad` y da el mismo resultado, sin contar doble.
+  - **Desarrollo:** en el servidor con `programas/desarrollo.flag` el correo se redirige a desarrollo10, se limpia el CC y el asunto lleva el prefijo «DESARROLLO ». En producción sale al cliente y se agrega CCO a desarrollo10.
+  - **Probar antes de producción:** hacer un envío y revisar que el correo **no aparezca** además en el CSV de correos del día siguiente (si apareciera con el remitente del servicio, la corrida nocturna lo contaría otra vez).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

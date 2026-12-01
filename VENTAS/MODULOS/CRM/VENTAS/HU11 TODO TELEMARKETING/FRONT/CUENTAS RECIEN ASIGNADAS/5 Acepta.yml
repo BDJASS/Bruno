@@ -1,0 +1,112 @@
+info:
+  name: 5 Acepta
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Acepta?IdUser=ivan&IdAsignacion=2
+  params:
+    - name: IdUser
+      value: ivan
+      type: query
+    - name: IdAsignacion
+      value: "2"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Aceptar cuenta reasignada (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Botón «Aceptar» del Responsable**
+  Asigna **al azar** la cuenta que le reasignaron a un vendedor de su grupo (SRS F267: MLA para Ivan, ESP para Roberto).
+  Programa: `todotmasig.p` · Procedimiento: `aceptaCuenta`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Acepta
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Responsable que acepta.
+  **`IdAsignacion`** · INTEGER · ✅ — Renglón con `PuedeAceptar = true`.
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Todo va por query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  PUT .../Ventas/TodoTM/Acepta?IdUser=ivan&IdAsignacion=58
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "La cuenta se asigno a ANA RUIZ (grupo MLA).",
+      "VendedorAsignado": "5233"
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+  **`VendedorAsignado`** · STRING — `Id-Vendedor` sorteado.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - Solo un usuario con parámetro `TodoTM-Aceptar-<IdUser>` (su grupo) y solo cuentas reasignadas a él que no haya aceptado.
+  - **Candidatos del sorteo:** vendedores activos cuya ubicación es el grupo, distintos del Responsable; si `TodoTM-Agentes` tiene usuarios, solo esos.
+  - Cierra la asignación del Responsable (`CausaCierre = ACEPTADA`, `Aceptada = si`, vendedor sorteado) y crea la del vendedor: origen `R`, fecha de asignación = hoy, plazo nuevo.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `PUT /Ventas/TodoTM/Reasigna` · `GET /Ventas/TodoTM/Asignadas`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

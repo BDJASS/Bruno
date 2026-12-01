@@ -1,0 +1,31 @@
+info:
+  name: CUENTAS RECIEN ASIGNADAS
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs: |
+  # III. Cuentas Recién Asignadas
+
+  | Pantalla / botón | Request |
+  |---|---|
+  | Grid por rol (estatus, días hábiles, semáforo, KPIs) | 1 Asignadas |
+  | ↩ Reasignar: motivos | 2 Catalogo Motivo Reasignacion |
+  | ↩ Reasignar: vendedor destino | 3 Vendedores (Responsables) |
+  | ↩ Reasignar: guardar | 4 Reasigna |
+  | Aceptar (Responsable, sorteo a su grupo) | 5 Acepta |
+  | Recuperación de Inactivos (origen Coordinador) | 6 Recuperacion Inactivos |
+  | Cuenta sin alta ya dada de alta (HU-06) | 7 Liga Cliente |
+  | ✉ Enviar Correo a cuenta sin alta | 8 Envia Correo (cuenta sin alta) |
+  | 🚫 No Molestar a cuenta sin alta | 9 No Molestar (cuenta sin alta) |
+
+  - Clientes **R**: Enviar Correo y No Molestar son los de MI CARTERA ACTIVA con `IdCliente`; motivos de No Molestar: MI CARTERA ACTIVA → 4 Catalogo No Molestar.
+  - No Molestar pasa la cuenta a **No Recuperado** al momento.
+  - 📂 Ver Historial: BOLSA DE TRABAJO → 2 Historial Rescate (N) o movimientos de cliente (R).
+  - 📞 💬 📄 solo muestran los contadores de Asignadas.
+  - **Recuperado** (con pedido) y el **regreso a la Bolsa** (3 días hábiles sin gestión) los hace el proceso nocturno: PROCESOS INTERNOS → 6 Procesa Asignadas.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -1,0 +1,205 @@
+info:
+  name: 1 Asignadas
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Asignadas?IdUser=olds
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+      disabled: true
+    - name: Estatus
+      value: ""
+      type: query
+      disabled: true
+    - name: Busqueda
+      value: ""
+      type: query
+      disabled: true
+    - name: Pagina
+      value: ""
+      type: query
+      disabled: true
+    - name: PorPagina
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Cuentas Recién Asignadas (consulta) (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Grid de Cuentas Recién Asignadas**
+  Las cuentas asignadas desde la Bolsa, con su estatus, tiempo de asignación (días hábiles y semáforo) y los contadores desde la asignación. La vista depende del rol.
+  Programa: `todotmasig.p` · Procedimiento: `leeAsignadas`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Asignadas
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta.
+  **`IdVendedor`** · STRING · ❌ — Filtro por vendedor (solo Gerente y Coordinador). Vacío = todo el equipo.
+  **`Estatus`** · INTEGER · ❌ — `1` Asignado · `2` Recuperado · `3` No Recuperado. Vacío o `0` = todos.
+  **`Busqueda`** · STRING · ❌ — Texto en el nombre, inicio del RFC o número de cliente.
+  **`Pagina`** · INTEGER · ❌ — Vacío = 1.
+  **`PorPagina`** · INTEGER · ❌ — Vacío o `0` = todos; máximo 1000.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/TodoTM/Asignadas?IdUser=olds
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsAsignadas": {
+        "ttAsigInfo": [{ "Rol": "VENDEDOR", "VeEquipo": false, "PuedeAceptar": false, "Grupo": "", "DiasPlazo": 3,
+          "FecCorte": "2026-11-02", "Renglones": 1, "Asignadas": 1, "Recuperadas": 0, "NoRecuperadas": 0,
+          "Pagina": 1, "PorPagina": 0, "Paginas": 1 }],
+        "ttAsignada": [{ "Orden": 1, "IdAsignacion": 57, "TipoBolsa": "R", "Llave": "1234", "IdCliente": 1234,
+          "RFC": "PSO010101AB1", "RazonSocial": "PAPELERIA EL SOL SA DE CV", "Segmento": "05", "SinAlta": false,
+          "Correo": "compras@elsol.com", "Telefono": "8112345678", "Origen": "V", "FecAsig": "2026-11-03",
+          "IdEstatus": 1, "Vigente": true, "DiasAsig": 0, "Semaforo": "VERDE", "FecVence": "2026-11-06",
+          "FecRecuperacion": null, "CausaCierre": "", "Llamadas": 0, "WhatsApp": 0, "Correos": 1, "Cotizaciones": 0, "Pedidos": 0,
+          "IdVendedor": "5197", "Vendedor": "JUAN PEREZ LOPEZ", "IdMotReasign": 0, "Motivo": "",
+          "AccionInicial": "LLAMADA", "FecProxAccion": "2026-11-05", "Observaciones": "Compraba papel bond",
+          "DatosCompletos": true, "NoMolestar": false, "MuestraRecuperacion": false, "PuedeAceptar": false }]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+
+  ### Encabezado (`ttAsigInfo`)
+
+  **`Rol`** · STRING — `GERENTE` · `COORDINADOR` · `RESPONSABLE` · `VENDEDOR`.
+  **`VeEquipo`** · BOOLEAN — `true` = ve las cuentas de todo el equipo (y puede filtrar por vendedor).
+  **`PuedeAceptar`** · BOOLEAN — `true` = el usuario tiene botón Aceptar (Responsable con grupo).
+  **`Grupo`** · STRING — Grupo del sorteo al aceptar (`MLA`, `ESP`…).
+  **`DiasPlazo`** · INTEGER — Plazo vigente en días hábiles.
+  **`FecCorte`** · DATE — Contadores al cierre de (ayer).
+  **`Renglones`** · INTEGER — Cuentas con los filtros.
+  **`Asignadas`** · INTEGER — Estatus Asignado.
+  **`Recuperadas`** · INTEGER — Estatus Recuperado.
+  **`NoRecuperadas`** · INTEGER — Estatus No Recuperado.
+  **`Pagina`** · INTEGER — Página devuelta.
+  **`PorPagina`** · INTEGER — Renglones por página.
+  **`Paginas`** · INTEGER — Total de páginas.
+
+  ### Cuentas (`ttAsignada`)
+
+  **`Orden`** · INTEGER — Columna **#**.
+  **`IdAsignacion`** · INTEGER — Llave para Reasignar, Aceptar y Recuperación de Inactivos.
+  **`TipoBolsa`** · STRING — `R` / `N`.
+  **`Llave`** · STRING — Número de cliente o RFC.
+  **`IdCliente`** · INTEGER — 0 si la cuenta no tiene alta.
+  **`RFC`** · STRING — RFC.
+  **`RazonSocial`** · STRING — Nombre del cliente.
+  **`Segmento`** · STRING — Subtítulo «Segmento · ID».
+  **`SinAlta`** · BOOLEAN — `true` = badge «Sin Alta en Adosa».
+  **`Correo`** · STRING — Correo de la cuenta.
+  **`Telefono`** · STRING — Teléfono de la cuenta.
+  **`Origen`** · STRING — `C` 📋 Por Coordinador · `V` 🙋 Por el Vendedor · `R` reasignada.
+  **`FecAsig`** · DATE — Fecha de asignación.
+  **`IdEstatus`** · INTEGER — `1` Asignado · `2` Recuperado · `3` No Recuperado.
+  **`Vigente`** · BOOLEAN — `true` = sigue en la bandeja.
+  **`DiasAsig`** · INTEGER — Tiempo de asignación en días hábiles.
+  **`Semaforo`** · STRING — `VERDE` (0) · `AMBAR` (1) · `ROJO` (2 o más).
+  **`FecVence`** · DATE — Fecha límite para registrar gestión.
+  **`FecRecuperacion`** · DATE — Fecha del pedido que la recuperó.
+  **`CausaCierre`** · STRING — `PEDIDO` · `NOMOLESTAR` · `SINGESTION` (vacío si sigue vigente).
+  **`Llamadas`** · INTEGER — 📞 desde la asignación.
+  **`WhatsApp`** · INTEGER — 💬 desde la asignación.
+  **`Correos`** · INTEGER — 📧 desde la asignación.
+  **`Cotizaciones`** · INTEGER — 📄 desde la asignación.
+  **`Pedidos`** · INTEGER — 🛒 desde la asignación (≥ 1 = «Conversión»).
+  **`IdVendedor`** · STRING — Vendedor asignado.
+  **`Vendedor`** · STRING — Nombre del vendedor (vista Coordinador/Gerente).
+  **`IdMotReasign`** · INTEGER — Motivo de reasignación.
+  **`Motivo`** · STRING — Columna Motivo (vista Responsable).
+  **`AccionInicial`** · STRING — Primera acción del modal.
+  **`FecProxAccion`** · DATE — Fecha próxima acción.
+  **`Observaciones`** · STRING — Notas del modal.
+  **`DatosCompletos`** · BOOLEAN — Cuenta N ya ligada a su alta de cliente.
+  **`NoMolestar`** · BOOLEAN — 🚫 junto al nombre.
+  **`MuestraRecuperacion`** · BOOLEAN — Mostrar el botón «Recuperación de Inactivos» (origen Coordinador).
+  **`PuedeAceptar`** · BOOLEAN — Mostrar «Aceptar» en este renglón.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Vista por rol:** Gerente y Coordinador ven las de todo el equipo; Responsable y Vendedor ven las suyas (al Responsable le llegan las reasignadas a él). Un Responsable o Vendedor debe ser vendedor activo.
+  - **Qué aparece:** las asignaciones vigentes y las cerradas en los últimos 30 días como Recuperado o No Recuperado. Las reasignadas o aceptadas no se repiten: siguen en su renglón nuevo.
+  - **Orden:** vigentes primero, luego por fecha de asignación (más reciente primero).
+  - **Tiempo de asignación:** días hábiles (lunes a viernes, sin festivos) desde la asignación hasta hoy, o hasta el cierre.
+  - **Contadores:** los recalcula cada noche `POST /Ventas/TodoTM/ProcesaAsignadas` (corte = ayer); el correo enviado desde el botón suma al instante. Cuentas N sin alta: 0 hasta ligar el cliente.
+  - Recuperado y No Recuperado por falta de gestión los decide el proceso nocturno.
+
+  **Roles** (parámetros de la tabla `URL`, por `IdUser`): `TodoTM-Gerentes`, `TodoTM-Coordinadores`, `TodoTM-Responsables`, `TodoTM-Aceptar-<IdUser>` (grupo del sorteo) y `TodoTM-Agentes` (vacío = todos los vendedores).
+
+  ---
+
+  ## 10. Relacionados
+
+  - `PUT /Ventas/TodoTM/Reasigna`, `PUT /Ventas/TodoTM/Acepta`, `PUT /Ventas/TodoTM/RecuperacionInactivos`, `PUT /Ventas/TodoTM/LigaCliente`.
+  - `POST /Ventas/TodoTM/EnviaCorreo` y `POST /Ventas/TodoTM/NoMolestar` (aceptan cuentas N con `TipoBolsa` + `Llave`).
+  - 📂 Historial: `GET /Ventas/TodoTM/HistorialRescate` (N) o la consulta de movimientos de cliente (R).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -1,0 +1,195 @@
+info:
+  name: 1 Bolsa
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Bolsa?IdUser=olds
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: Busqueda
+      value: ""
+      type: query
+      disabled: true
+    - name: Tipo
+      value: N
+      type: query
+      disabled: true
+    - name: Orden
+      value: MONTO
+      type: query
+      disabled: true
+    - name: Pagina
+      value: "1"
+      type: query
+      disabled: true
+    - name: PorPagina
+      value: "50"
+      type: query
+      disabled: true
+  auth: inherit
+
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Bolsa de Trabajo (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Bolsa de Trabajo — lectura (GET)**
+  Devuelve los clientes disponibles para recuperar: clientes **registrados inactivos** de la ubicación del usuario (tipo `R`) y clientes **no registrados** que compran en mostrador (tipo `N`, «Sin Alta en Adosa»). Lee únicamente la tabla `BolsaTM`, que reconstruye cada madrugada el proceso nocturno (corte = ayer), por eso responde de inmediato.
+
+  > Estado: **propuesta funcional**. Los criterios que la PM aún no define (plazo de inactividad, mínimos, RFC genérico) son parámetros del proceso nocturno; ver `todotmbolsa-ProcesoBolsa.md`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Bolsa
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (= `Vendedor.Iniciales`). De ahí se obtiene su ubicación de venta.
+  **`Busqueda`** · STRING · ❌ — Texto contenido en la razón social. Vacío = todos.
+  - Ej: `"aceros"`
+  **`Tipo`** · STRING · ❌ — Vacío = ambos · `R` = solo registrados inactivos · `N` = solo no registrados.
+  **`Orden`** · STRING · ❌ — `NOMBRE` (por defecto) · `ULTIMA` = última compra, la más reciente primero · `MONTO` = monto total, el mayor primero.
+  **`Pagina`** · INTEGER · ❌ — Número de página (desde 1). Por defecto 1.
+  **`PorPagina`** · INTEGER · ❌ — Renglones por página, máximo 1,000. **Vacío o 0 = todos los renglones, sin paginar.**
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Método `GET`.
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Ventas/TodoTM/Bolsa?IdUser=olds
+  GET .../Ventas/TodoTM/Bolsa?IdUser=olds&Tipo=N&Orden=MONTO&Pagina=1&PorPagina=50
+  GET .../Ventas/TodoTM/Bolsa?IdUser=olds&Busqueda=aceros
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "OK",
+    "dsBolsa": {
+      "ttBolsaInfo": [
+        { "Ubicacion": "MLO", "Descripcion": "MONTERREY LOCAL", "FecCorte": "2026-10-11",
+          "Renglones": 2, "TotalR": 1, "TotalN": 1,
+          "Pagina": 1, "PorPagina": 0, "Paginas": 1, "PuedeAsignar": false }
+      ],
+      "ttBolsa": [
+        { "Orden": 1, "Tipo": "R", "Llave": "1234", "IdCliente": 1234, "RFC": "ABC010101XYZ",
+          "RazonSocial": "ACEROS DEL NORTE SA DE CV", "Segmento": "INDUSTRIA",
+          "Correo": "compras@aceros.com", "Telefono": "8112345678",
+          "FecUltCompra": "2025-03-14", "MontoUltCompra": 18500.00, "MontoTotal": 412000.00,
+          "NumCompras": 22, "MesesSinComprar": 19, "PromCompra": 22888.89, "SinAlta": false },
+        { "Orden": 2, "Tipo": "N", "Llave": "PEMJ800101AB1", "IdCliente": 0, "RFC": "PEMJ800101AB1",
+          "RazonSocial": "JUAN PEREZ MARTINEZ", "Segmento": "",
+          "Correo": "", "Telefono": "8187654321",
+          "FecUltCompra": "2026-08-02", "MontoUltCompra": 3200.00, "MontoTotal": 15700.00,
+          "NumCompras": 6, "MesesSinComprar": 0, "PromCompra": 0.00, "SinAlta": true }
+      ]
+    }
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo resolver el usuario, la ubicación o los parámetros (ver `Respuesta`).
+  **`Respuesta`** · STRING — `"OK"`, o el motivo. Con `IdError = false` y `ttBolsa` vacío explica por qué: la bolsa aún no se calcula, la búsqueda no encontró nada o no hay clientes para la ubicación.
+
+  ### `ttBolsaInfo` (1 renglón — encabezado)
+
+  **`Ubicacion`** · STRING — Ubicación de venta del usuario (define qué registrados inactivos ve).
+  **`Descripcion`** · STRING — Nombre de la ubicación.
+  **`FecCorte`** · DATE — Día hasta el que llegan los datos (ayer). Para la leyenda «Datos actualizados al cierre de…».
+  **`Renglones`** · INTEGER — Total de renglones con la búsqueda y las exclusiones aplicadas (no solo los de la página).
+  **`TotalR`** · INTEGER — De ese total, los registrados inactivos.
+  **`TotalN`** · INTEGER — De ese total, los no registrados.
+  **`Pagina`** · INTEGER — Página devuelta.
+  **`PorPagina`** · INTEGER — Renglones por página; `0` = sin paginar.
+  **`Paginas`** · INTEGER — Total de páginas (`1` si no se pagina).
+  **`PuedeAsignar`** · BOOLEAN — `true` si el `IdUser` está en los parámetros `TodoTM-Gerentes` o `TodoTM-Coordinadores` de la tabla `URL` (SRS, celda J131: solo Gerente de Ventas y Coordinador de TeleMarketing pueden asignar). Sin esos parámetros es `false` para todos.
+
+  ### `ttBolsa` (1 renglón por cliente)
+
+  **`Orden`** · INTEGER — Posición en la lista completa según `Orden` (continúa entre páginas).
+  **`Tipo`** · STRING — `R` = registrado inactivo · `N` = no registrado.
+  **`Llave`** · STRING — Identificador dentro del tipo: `R` = número de cliente · `N` = RFC. Es lo que se manda al asignar.
+  **`IdCliente`** · INTEGER — Número de cliente. `0` en los no registrados.
+  **`RFC`** · STRING — RFC normalizado (mayúsculas, sin guiones).
+  **`RazonSocial`** · STRING — Nombre del cliente. En `N`, el del ticket más reciente.
+  **`Segmento`** · STRING — Segmento del cliente (para la etiqueta de color). Vacío en `N`.
+  **`Correo`** · STRING — Correo de contacto.
+  **`Telefono`** · STRING — Teléfono de contacto.
+  **`FecUltCompra`** · DATE — Fecha de la compra más reciente.
+  **`MontoUltCompra`** · DECIMAL — Monto del documento de la compra más reciente.
+  **`MontoTotal`** · DECIMAL — `N` = monto total comprado en el periodo («Monto total de compra») · `R` = monto del periodo de promedio.
+  **`NumCompras`** · INTEGER — Documentos que forman `MontoTotal`.
+  **`MesesSinComprar`** · INTEGER — Meses completos desde la última compra hasta el corte. `0` en `N`.
+  **`PromCompra`** · DECIMAL — Promedio de compra (solo `R`).
+  **`SinAlta`** · BOOLEAN — `true` = cliente no registrado: el front muestra la etiqueta «Sin Alta en Adosa». En `N` no hay vendedor, segmento ni tipo de cliente.
+
+  **Qué mostrar según el tipo:** en `R` la columna de monto es **«Monto última compra»** (`MontoUltCompra`); en `N` es **«Monto total de compra»** (`MontoTotal`), como pide el SRS.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - `IdUser` obligatorio; debe ser un vendedor **activo**.
+  - **Acceso a la pestaña:** MLO, MLA, MFR, 11T, 12T y ESP. **COM no tiene acceso** (SRS): `IdError = true`.
+  - **Quién ve qué:** los `N` los ven todos los usuarios con acceso; los `R` solo los de **la ubicación de venta del usuario**.
+  - **Datos al día anterior:** se arman de madrugada con corte ayer; no hay información del día en curso.
+  - **Se omiten** los clientes registrados con una marca **No Molestar** vigente.
+  - **Paginación opcional:** sin `PorPagina` se devuelven todos los renglones. Si la primera corrida muestra un volumen grande, el front debe paginar.
+  - **Orden estable:** con el mismo criterio, el desempate es el consecutivo interno, así que las páginas no repiten ni saltan renglones.
+  - **Se omiten** las cuentas con **asignación vigente** (están en Cuentas Recién Asignadas) y las no registradas con **No Molestar** por RFC. Cuando la asignación se cierra sin recuperar, la cuenta vuelve a salir aquí.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

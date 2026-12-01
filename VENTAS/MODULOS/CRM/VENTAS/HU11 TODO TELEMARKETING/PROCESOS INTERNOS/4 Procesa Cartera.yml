@@ -1,0 +1,143 @@
+info:
+  name: 4 Procesa Cartera
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/ProcesaCartera?IdUser=sis10
+  params:
+    - name: IdUser
+      value: sis10
+      type: query
+    - name: CarpetaLlamadas
+      value: ""
+      type: query
+      disabled: true
+    - name: CarpetaCorreos
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Proceso nocturno de Mi Cartera Activa (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Procesa Cartera To-Do TeleMarketing**
+  Recalcula cada noche la tabla `CarteraTM` (corte = ayer): cartera por ubicación, venta PYTD/YTD y conteos del mes en curso (MTD). Lo consume el GET `/Ventas/TodoTM/Cartera`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/ProcesaCartera
+  ```
+
+  También corre como batch con `todotmcarterarun.p` (`_progres <bd> -b -p todotmcarterarun.p`).
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ❌ — Usuario para la auditoría y `Id-User` de lo que se guarda. Vacío = `sistema`.
+  **`CarpetaLlamadas`** · STRING · ❌ — Carpeta base de los CSV de llamadas de InConcert. Vacío = `/usr2/compartido/ftp_Inconcert` (se lee `<carpeta>/procesados`).
+  **`CarpetaCorreos`** · STRING · ❌ — Carpeta base de los CSV de correos. Vacío = `/usr2/adosa/akubica/correos` (se lee `<carpeta>/procesados`).
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  POST .../Ventas/TodoTM/ProcesaCartera?IdUser=sistema
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Cartera To-Do procesada. Corte 02/10/2026, MTD desde 01/10/2026. Ubicaciones: 7 correctas, 0 con error. Clientes: 1480. Archivos leidos: 36, movidos a procesados/cartera: 2. Actividad nueva guardada: 412. Duracion: 214 s."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` si alguna ubicación quedó en error.
+  **`Respuesta`** · STRING — Resumen de la corrida. Con la corrida ignorada: `"Corrida ignorada: ya hay una corrida en proceso…"`.
+
+  ---
+
+  ## 9. Qué hace (en orden)
+
+  1. **Cartera por ubicación:** para MLO, MLA, MFR, 11T, 12T, COM y ESP ejecuta `ventas001erp.p / GetVentas` (el mismo reporte `VentasPorClienteComparativo`, ruta por `IdUbivta`) con `fechaFin` = ayer; el reporte arma solo el año anterior y el actual a esa fecha. De ahí salen los clientes y `totalAnterior` (PYTD) / `totalActual` (YTD).
+  2. **Llaves:** solo de esos clientes arma teléfonos (solo dígitos, últimos 10) y correos (minúsculas; acepta varios separados por `;`, `,` o espacio).
+  3. **Llamadas y correos:** lee los CSV archivados en las carpetas `procesados` de los procesos de Leads (esos procesos **no se tocan**) y guarda en `ClienteActividad` **solo lo que coincide** con un cliente de la cartera.
+     - Llamadas: línea con agente (`agente…`) y teléfono del cliente; se guarda el sentido (SALIDA/ENTRADA).
+     - Correos: el correo del cliente en el `TO`; los destinatarios `@adosa.com.mx` se ignoran.
+  4. **Archivos:** se releen **todos los del mes en curso** cada noche (idempotente por `RefExterna`: no duplica); así un cliente que entra hoy a la cartera también recibe lo anterior del mes. Los archivos de **meses anteriores** se mueven a `procesados/cartera` sin procesarse.
+  5. **Conteos MTD** (1° del mes → ayer): Llamadas (solo SALIDA) y Correos desde `ClienteActividad`; WhatsApp desde `InconcertWhatsApp` por teléfono; Cotizaciones (`Cot`) y Pedidos (`Pedido`, `Resto = 0`) sin cancelados. También se guardan para COM.
+  6. **Grabado:** UPSERT en `CarteraTM` por ubicación (todo o nada por ubicación) y borra los clientes que ya no salen. Si una ubicación llega con 0 clientes teniendo cartera previa, **no borra nada** y avisa.
+  7. **Correo** (tarjeta estándar) con resumen por ubicación, totales y alertas; y bitácora en auditoría.
+
+  El día 1 de cada mes el MTD queda vacío y todos los conteos en 0.
+
+  ---
+
+  ## 10. Candado de corrida única
+
+  El programa de automatización de REST reintenta la petición cada ~10 s mientras el servicio no ha respondido. Para que una corrida lenta **no se ejecute dos veces**, el programa usa el candado `/usr3/tmp/todotmcartera.lock` (`corridaunica.i`):
+
+  - Si ya hay un candado **fresco** (menos de 3 h) la invocación se **ignora**: no procesa, no mueve archivos y **no envía correo**. Responde `IdError=false` con `Respuesta` = `Corrida ignorada…`.
+  - Si el candado es **viejo** (≥ 3 h; la corrida murió) se reutiliza solo: se recupera sin intervención.
+  - Solo lo libera la corrida que lo tomó (en `FINALLY`: fin normal, `RETURN` o error). Una corrida ignorada nunca borra el candado de la real.
+  - Liberación manual en caso de emergencia: borrar `/usr3/tmp/todotmcartera.lock`.
+
+  ---
+
+  ## 11. Programación sugerida
+
+  04:00, **después** de `inconcertkpi` (03:00), `leadllamadas` (03:20) y `leadcorreos` (03:40); ver `Programacion-Nocturna.md`. La corrida avisa por correo si no encuentra la carga de WhatsApp del día de corte o si quedaron archivos de Leads sin archivar en la carpeta base (señal de que un proceso previo no corrió).
+
+  ---
+
+  ## 12. Requisitos previos
+
+  - Dar de alta las tablas `CarteraTM` y `ClienteActividad` (`Docs/tablas-HU11/*.txt`) y las de InConcert (`Docs/tablas-InConcert/*.txt`) antes de compilar.
+  - Destinatario del correo provisional: desarrollo (`cMonitor` en `todotmcartera.p`).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

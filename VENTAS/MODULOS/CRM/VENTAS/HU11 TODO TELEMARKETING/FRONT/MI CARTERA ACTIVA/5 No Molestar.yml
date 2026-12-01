@@ -1,0 +1,138 @@
+info:
+  name: 5 No Molestar
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/NoMolestar?IdUser=olds&IdCliente=15&IdMotivo=2&Observaciones=Pidio no recibir llamadas
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdCliente
+      value: "15"
+      type: query
+    - name: IdMotivo
+      value: "2"
+      type: query
+    - name: Observaciones
+      value: Pidio no recibir llamadas
+      type: query
+    - name: TipoBolsa
+      value: N
+      type: query
+      disabled: true
+    - name: Llave
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Marcar «No Molestar» (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Marcar cliente como No Molestar**
+  Graba la marca del modal «Marcar como No Molestar» (motivo y observaciones) con el usuario, la fecha y la hora. A partir de ese momento el GET `/Ventas/TodoTM/Cartera` entrega `NoMolestar = true` para ese cliente y el servicio de correo lo rechaza.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/NoMolestar
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que marca (debe existir en `Usuario`).
+  **`IdCliente`** · INTEGER · ✅/❌ — Cliente a marcar. Vacío o `0` para una cuenta sin alta.
+  **`IdMotivo`** · INTEGER · ✅ — `Id` del catálogo `MotivoDesactNR`, que el front obtiene de `GET /Catalogo/Simple/Consulta?IdUser=&Catalogo=MotivoDesactNR` (solo motivos activos).
+  **`Observaciones`** · STRING · ❌ — Hasta 200 caracteres; más de 200 se rechaza (no se recorta).
+  **`TipoBolsa`** · STRING · ❌ — Solo cuentas **sin alta** (Bolsa / Recién Asignadas): `N`.
+  **`Llave`** · STRING · ❌ — Solo cuentas sin alta: el RFC (la `Llave` de la Bolsa).
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Todo va por query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  POST .../Ventas/TodoTM/NoMolestar?IdUser=olds&IdCliente=1234&IdMotivo=2&Observaciones=Pidio%20no%20recibir%20llamadas
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "El cliente 1234 quedo marcado como No Molestar (Ya no compra el producto)."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se grabó (validación o error).
+  **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+
+  ---
+
+  ## 9. Qué se guarda (`ClienteNoMolestar`)
+
+  **`Id-Cliente`**, **`Id-MotDesactNR`** (motivo), **`Observaciones`**, **`Id-User`**, **`FecReg`** (fecha), **`FecHora`** (fecha y hora) y **`Activo = si`**. Es un historial: cada marca es un renglón; el cliente está bloqueado mientras exista uno con `Activo = si`.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - `IdUser`, `IdCliente` e `IdMotivo` obligatorios; el usuario, el cliente y el motivo deben existir y el motivo estar activo.
+  - Si el cliente **ya está marcado** no se crea otro renglón: responde `IdError = false` con «ya estaba marcado» (se puede reintentar sin riesgo).
+  - La marca se lee en vivo: el siguiente GET de Cartera ya trae `NoMolestar = true`. No hay que esperar a la corrida nocturna.
+  - **Efectos hoy:** icono 🚫 en el grid y rechazo del envío de correo (`EnviaCorreo`).
+  - **Correo interno:** al marcar se avisa por correo quién lo hizo (cliente, motivo, usuario, ubicación, observaciones). Va siempre a `desarrollo10@adosa.com.mx`; detalle en `todotm-ReactivaNoMolestar.md` §11. Si el correo falla la marca queda grabada igual.
+  - **Quitar la marca:** `PUT /Ventas/TodoTM/ReactivaNoMolestar` (`todotm-ReactivaNoMolestar.md`).
+  - **Cuenta sin alta:** `IdCliente` vacío, `TipoBolsa = N` y `Llave` = RFC; la marca se guarda por RFC y la cuenta deja de salir en la Bolsa.
+  - **Recién Asignadas:** si la cuenta tiene asignación vigente pasa a **No Recuperado** (`CausaCierre = NOMOLESTAR`) en la misma transacción (SRS I214, escenario 1). La respuesta lo avisa.
+
+  ---
+
+  ## 11. Tabla nueva
+
+  Registrar `Docs/tablas-HU11/ClienteNoMolestar.txt` antes de compilar.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

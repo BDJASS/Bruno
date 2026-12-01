@@ -1,0 +1,117 @@
+info:
+  name: 6 Procesa Asignadas
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/ProcesaAsignadas?IdUser=sis10
+  params:
+    - name: IdUser
+      value: sis10
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Proceso nocturno de Cuentas Recién Asignadas (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Proceso nocturno de Cuentas Recién Asignadas** — no lo usa el front.
+  Cada madrugada recalcula los contadores de las asignaciones vigentes, marca **Recuperado** la cuenta que ya tiene pedido y regresa a la **Bolsa** la que venció el plazo sin gestión.
+  Programa: `todotmasigproc.p` · Procedimiento: `procesaAsignadas` · Lanzador batch: `todotmasigrun.p`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/ProcesaAsignadas
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ❌ — Usuario para la auditoría. Vacío = `sistema`.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  POST .../Ventas/TodoTM/ProcesaAsignadas?IdUser=sistema
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Cuentas Recien Asignadas procesadas. Corte 02/11/2026. Vigentes revisadas: 12. Recuperadas: 1. Regresaron a la Bolsa: 2. Siguen asignadas: 9. Saltadas (en uso): 0. Con error: 0. Duracion: 3 s."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` si alguna asignación dio error.
+  **`Respuesta`** · STRING — Resumen de la corrida. Con la corrida ignorada: `"Corrida ignorada: ya hay una corrida en proceso…"`.
+
+  ---
+
+  ## 9. Qué hace (en orden)
+
+  1. Toma las asignaciones **vigentes**. Corte = **ayer**.
+  2. **Contadores** desde la fecha de asignación hasta el corte (solo cuentas R o N ya ligadas a su cliente):
+     - Llamadas: `ClienteActividad` tipo LLAMADA, solo salientes.
+     - Correos: `ClienteActividad` tipo CORREO (incluye los enviados desde el botón).
+     - WhatsApp: `InconcertWhatsApp` por `Tel1/Tel2/Tel3` del cliente (últimos 10 dígitos).
+     - Cotizaciones: `Cot` sin canceladas · Pedidos: `Pedido` sin cancelados, original (`Resto = 0`).
+     - Primer contacto y última actividad.
+  3. **Recuperado** (SRS I212): con al menos un pedido desde la asignación → estatus 2, se cierra (`PEDIDO`) con fecha, folio y total del primer pedido. El cliente entra a Mi Cartera Activa por el reporte de ventas.
+  4. **No Recuperado por falta de gestión** (SRS I214 escenario 2): vencido el plazo (`FecVence`, días hábiles) sin llamada, correo, WhatsApp ni cotización → estatus 3, se cierra (`SINGESTION`) y la cuenta vuelve a aparecer en la Bolsa.
+  5. Cada asignación va en su propia transacción; si un usuario la tiene tomada se salta y se corrige la noche siguiente.
+  6. **Un correo interno** a desarrollo10 con el resumen y las alertas; registro en auditoría.
+
+  ---
+
+  ## 10. Programación y requisitos
+
+  - **05:00**, después de `todotmcartera` (04:00) y `todotmbolsa` (04:30): `todotmcartera.p` es quien guarda en `ClienteActividad` las llamadas y correos de los clientes asignados (aunque no estén en la cartera).
+  - Cron: `_progres <bd> -b -p todotmasigrun.p`.
+  - Candado de corrida única: `/usr3/tmp/todotmasig.lock` (2 h).
+  - Tablas: `AsignacionTM`, `ClienteActividad`, `InconcertWhatsApp`, `Cot`, `Pedido`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -1,0 +1,192 @@
+info:
+  name: 1 Cartera
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Cartera?IdUser=beag
+  params:
+    - name: IdUser
+      value: beag
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Mi Cartera Activa (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Mi Cartera Activa — lectura (GET)**
+  Devuelve el grid de la primera pestaña del To-Do de TeleMarketing: los clientes de la cartera de la ubicación de venta del usuario, con su venta PYTD/YTD y los conteos del mes en curso (Llamadas, WhatsApp, Correos, Cotizaciones, Pedidos). Lee únicamente la tabla `CarteraTM`, que se recalcula cada noche, por lo que responde de inmediato.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Cartera
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (= `Vendedor.Iniciales`). De ahí se obtiene su ubicación de venta (`Vendedor.id-ubivta`: MLO, MLA, MFR, 11T, 12T, COM, ESP).
+  - Ej: `"olds"`
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Método `GET`.
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Ventas/TodoTM/Cartera?IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "OK",
+    "dsCartera": {
+      "ttCarteraInfo": [
+        {
+          "Ubicacion": "MLO",
+          "Descripcion": "MONTERREY LOCAL",
+          "Anio": 2026,
+          "Factor": 9.5,
+          "FecCorte": "2026-10-02",
+          "MesMTD": "01/10/2026 al 02/10/2026",
+          "AplicaLlamadasWA": true,
+          "Clientes": 2
+        }
+      ],
+      "ttCartera": [
+        { "IdCliente": 1234, "RazonSocial": "ACEROS DEL NORTE SA DE CV", "IdVendedor": "OLDS",
+          "VentaPYTD": 1250000.50, "VentaYTD": 1410300.00,
+          "Llamadas": 3, "WhatsApp": 1, "Correos": 2, "Cotizaciones": 1, "Pedidos": 0,
+          "SinTelefono": false, "SinCorreo": false, "NoMolestar": false },
+        { "IdCliente": 5678, "RazonSocial": "TUBERIAS Y CONEXIONES SA", "IdVendedor": "MARP",
+          "VentaPYTD": 0.00, "VentaYTD": 85000.00,
+          "Llamadas": 0, "WhatsApp": 0, "Correos": 0, "Cotizaciones": 0, "Pedidos": 0,
+          "SinTelefono": true, "SinCorreo": false, "NoMolestar": true }
+      ]
+    }
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo resolver el usuario/ubicación (ver `Respuesta`); `false` = correcto.
+  **`Respuesta`** · STRING — `"OK"`, o el motivo del error. Con `IdError=false` y `ttCartera` vacío, indica que el proceso nocturno aún no ha corrido para la ubicación.
+
+  ### `ttCarteraInfo` (1 renglón — encabezado de la pantalla)
+
+  **`Ubicacion`** · STRING — Ubicación de venta del usuario (de ahí sale el grid).
+  **`Descripcion`** · STRING — Nombre de la ubicación.
+  **`Anio`** · INTEGER — Año de la meta (el del corte, es decir, el de ayer).
+  **`Factor`** · DECIMAL — Factor de crecimiento **vigente** de `MetaGrupo` (ubicación + año), en %. `0` si la ubicación no tiene meta capturada.
+  **`FecCorte`** · DATE — Día hasta el que llegan los datos (**ayer** al correr de noche). Para la leyenda "Datos actualizados al cierre de…".
+  **`MesMTD`** · STRING — Periodo de los conteos del mes, ya con texto (`01/10/2026 al 02/10/2026`).
+  **`AplicaLlamadasWA`** · BOOLEAN — `false` cuando la ubicación no muestra Llamadas ni WhatsApp (hoy COM; se parametriza en la tabla `URL`, ver sección 12). En ese caso el servicio **ya entrega `Llamadas` y `WhatsApp` en `null`**: el front solo debe ocultar las columnas. El dato sí se guarda en `CarteraTM` por si la ubicación se habilita después.
+  **`Clientes`** · INTEGER — Total de clientes del grid.
+
+  ### `ttCartera` (1 renglón por cliente)
+
+  **`IdCliente`** · INTEGER — Número de cliente.
+  **`RazonSocial`** · STRING — Razón social.
+  **`IdVendedor`** · STRING — Vendedor asignado al cliente (informativo; el grid es de toda la ubicación).
+  **`VentaPYTD`** · DECIMAL — Venta del mismo periodo del año anterior (`totalAnterior` del reporte `VentasPorClienteComparativo`).
+  **`VentaYTD`** · DECIMAL — Venta acumulada del año en curso (`totalActual` del mismo reporte).
+  **`Llamadas`** · INTEGER — Llamadas **salientes** de agentes a los teléfonos del cliente, mes en curso. `null` si la ubicación no las muestra.
+  **`WhatsApp`** · INTEGER — Registros de WhatsApp de InConcert con el teléfono del cliente, mes en curso. `null` si la ubicación no lo muestra.
+  **`Correos`** · INTEGER — Correos enviados con el correo del cliente en el `TO`, mes en curso.
+  **`Cotizaciones`** · INTEGER — Cotizaciones del cliente creadas en el mes (sin canceladas).
+  **`Pedidos`** · INTEGER — Pedidos del cliente creados en el mes (sin cancelados).
+  **`SinTelefono`** · BOOLEAN — `true` = ninguno de los teléfonos del cliente trae solo números (10 dígitos o más): no se pueden contar llamadas ni WhatsApp.
+  **`SinCorreo`** · BOOLEAN — `true` = el cliente no tiene un correo válido: no se pueden contar correos.
+  **`NoMolestar`** · BOOLEAN — `true` = el cliente tiene una marca "No Molestar" vigente (ver `todotm-NoMolestar.md`). El front lo usa para encender/apagar el icono 🚫 junto al nombre. Se consulta en vivo: aparece en cuanto se marca, sin esperar a la corrida nocturna. **El catálogo de motivos NO viene en este servicio:** el front lo pide a `GET /Catalogo/Simple/Consulta?IdUser=&Catalogo=MotivoDesactNR`.
+
+  ---
+
+  ## 10. Qué calcula el front
+
+  El servicio entrega **datos base**, no indicadores. Estas columnas las calcula el front con `Factor` y las ventas:
+
+  **`Meta`** = `VentaPYTD × (1 + Factor / 100)`
+  - Si `Factor = 0` (la ubicación no tiene meta), Meta = `VentaPYTD`.
+
+  **`Avance %`** = `VentaYTD ÷ Meta × 100`
+  - Con `Meta = 0` mostrar `—` (no dividir).
+
+  **`Prioridad`** — la define el front con la regla del SRS a partir de Avance % y de la actividad del mes (los cinco conteos). El backend **no** guarda ni devuelve prioridad: depende del `Factor`, que puede cambiar durante el año, y calcularla de noche la dejaría desactualizada.
+
+  El motivo de que sea así: `Factor` se puede modificar en cualquier momento desde Metas por Grupo, y las ventas/conteos cambian solo una vez por noche. Si Meta/Avance/Prioridad se guardaran, el cambio de Factor no se reflejaría hasta el día siguiente.
+
+  ---
+
+  ## 11. Reglas y Validaciones
+
+  - `IdUser` obligatorio. Debe ser un vendedor **activo** (`Vendedor.Iniciales`).
+  - El grid es **compartido**: todos los vendedores de la misma ubicación ven los mismos clientes (se filtra por ubicación, no por vendedor).
+  - Ubicaciones con acceso: MLO, MLA, MFR, 11T, 12T, COM, ESP. Otra ubicación → `IdError=true`.
+  - **Universo:** solo los clientes que salen en el reporte de ventas de la ubicación (los que tienen venta en el año actual o en el anterior). La cartera se rearma cada noche, así que un cliente nuevo entra al día siguiente.
+  - **Datos al día anterior:** todo se calcula de noche con corte **ayer**. No hay información del día en curso.
+  - **MTD** = del día 1 del mes de hoy al corte. **El día 1 de cada mes** el corte cae en el mes anterior: Llamadas, WhatsApp, Correos, Cotizaciones y Pedidos quedan en `0`. La venta YTD/PYTD la arma el reporte de ventas con la fecha de corte (ayer), sin cálculo adicional.
+  - **Llamadas** = cualquier línea del reporte de InConcert con un agente (`agenteNN`) y el teléfono del cliente, **incluidas las canceladas**; solo las **salientes** suman a esta columna.
+  - **Teléfono válido:** solo dígitos tras quitar espacios (10 o más; se comparan los últimos 10). Con cualquier otro carácter se descarta.
+  - **Ubicaciones sin Llamadas/WhatsApp (COM):** el proceso nocturno las calcula y guarda igual; el GET las entrega en `null` si la ubicación está en el parámetro `URL` `TodoTM-SinLlamWA-Ubicaciones`. Habilitarlas después es quitarla de esa lista, sin reprocesar.
+  - Los contactos del cliente (`CteEmp`) **no** se consideran por ahora.
+  - La actividad se guarda solo si coincide con un cliente de la cartera.
+
+  ## 12. Parámetro en la tabla `URL`
+
+  **`Parametro`** · `TodoTM-SinLlamWA-Ubicaciones` — Sin ese registro el servicio usa `COM`.
+  **`Valor`** · lista de ubicaciones **sin** Llamadas ni WhatsApp, separadas por coma y sin espacios. Hoy: `COM` (x(30): caben unas 7 ubicaciones de 3 letras).
+  **`Descr`** · `To-Do: ubicaciones sin Llamadas/WhatsApp`
+  **`Id-URL`** · el siguiente consecutivo libre.
+
+  Para habilitar Llamadas/WhatsApp en COM se quita la ubicación de `Valor`: el siguiente GET ya las trae, porque el proceso nocturno las guarda siempre.
+
+  ---
+  ---
+  **Desarrollado por:** SIS10 - JASS

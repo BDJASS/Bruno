@@ -1,0 +1,124 @@
+info:
+  name: 4 Reasigna
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Reasigna?IdUser=olds&IdAsignacion=1&IdMotivo=3&IdUserDestino=ivan&Observaciones=Pide visita
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdAsignacion
+      value: "1"
+      type: query
+    - name: IdMotivo
+      value: "3"
+      type: query
+    - name: IdUserDestino
+      value: ivan
+      type: query
+    - name: Observaciones
+      value: Pide visita
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Reasignar cuenta (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modal «Reasignar Cuenta» (↩)**
+  La cuenta pasa a la bandeja de Recién Asignadas de un **Responsable de Grupo Consultivo** con su motivo (SRS F236 a F243).
+  Programa: `todotmasig.p` · Procedimiento: `reasignaCuenta`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Reasigna
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que reasigna.
+  **`IdAsignacion`** · INTEGER · ✅ — Renglón de `GET /Ventas/TodoTM/Asignadas`.
+  **`IdMotivo`** · INTEGER · ✅ — Catálogo `MotivoReasignTM` (`GET /Catalogo/Simple/Consulta?Catalogo=MotivoReasignTM`, solo activos).
+  **`IdUserDestino`** · STRING · ✅ — `IdUser` del Responsable (`GET /Ventas/TodoTM/Vendedores?Tipo=RESPONSABLES`).
+  **`Observaciones`** · STRING · ❌ — Hasta 200.
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Todo va por query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  PUT .../Ventas/TodoTM/Reasigna?IdUser=olds&IdAsignacion=57&IdMotivo=3&IdUserDestino=ivan&Observaciones=Pide visita
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "La cuenta se reasigno a IVAN GARZA (Solicita Visita)."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - Puede reasignar quien tiene la cuenta, el Gerente o el Coordinador. La cuenta debe estar vigente.
+  - El destino debe estar en `TodoTM-Responsables`, ser vendedor activo y distinto del vendedor actual.
+  - Cierra la asignación actual (`CausaCierre = REASIGNADA`) y crea otra para el Responsable: origen `R`, fecha de asignación = hoy, plazo nuevo, contadores en 0, con el motivo y el grupo del Responsable (`TodoTM-Aceptar-<IdUser>`).
+  - **No cambia el vendedor del cliente** (SRS I242).
+  - Toma la cuenta con bloqueo sin espera; si otro usuario la tiene, responde de inmediato.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `PUT /Ventas/TodoTM/Acepta` — el Responsable la sortea a su grupo.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

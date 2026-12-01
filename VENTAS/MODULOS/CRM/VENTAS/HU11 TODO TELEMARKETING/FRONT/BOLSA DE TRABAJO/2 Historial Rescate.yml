@@ -1,0 +1,182 @@
+info:
+  name: 2 Historial Rescate
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/HistorialRescate?IdUser=olds&RFC=UIE920518PI5
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: RFC
+      value: UIE920518PI5
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Historial de Rescate de cuenta no registrada (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Historial de Rescate (Bolsa de Trabajo · ícono 📂 · cuenta «Sin Alta en Adosa»)**
+  Para una cuenta **no registrada** de la Bolsa (Tipo `N`, se identifica por RFC) muestra qué compró, cuándo y por cuánto: KPIs, la lista de remisiones con sus partidas (botón expandir ▶) y los **3 productos que compra con mayor frecuencia**.
+  Para un cliente **registrado** (Tipo `R`) el front abre la consulta de movimientos de cliente que ya existe; este servicio no aplica.
+  Programa: `todotm.p` · Procedimiento: `leeHistorialRescate`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/HistorialRescate
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta. Vendedor activo de una ubicación con Bolsa de Trabajo.
+  **`RFC`** · STRING · ✅ — RFC de la cuenta: el campo `Llave` (o `RFC`) del renglón de `GET /Ventas/TodoTM/Bolsa` con `Tipo = N`.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/TodoTM/HistorialRescate?IdUser=olds&RFC=PEMJ800101AB1
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "OK",
+      "dsRescate": {
+        "ttRescInfo": [{
+          "RFC": "PEMJ800101AB1", "RazonSocial": "JUAN PEREZ MARTINEZ", "Correo": "juan.perez@gmail.com",
+          "Telefono": "8187654321", "TotalAcumulado": 18560.40, "NumCompras": 2,
+          "FecUltCompra": "2026-09-14", "FolioUltimo": "R1234567"
+        }],
+        "ttRescDoc": [
+          { "Renglon": 1, "Folio": "R1234567", "Fecha": "2026-09-14", "SubTotal": 9500.00, "Total": 11020.00, "Tienda": "11T", "Partidas": 2 },
+          { "Renglon": 2, "Folio": "R1198830", "Fecha": "2026-03-02", "SubTotal": 6500.34, "Total": 7540.40, "Tienda": "11T", "Partidas": 1 }
+        ],
+        "ttRescDet": [
+          { "Folio": "R1234567", "Renglon": 1, "Codigo": "044868", "Descripcion": "PAPEL BOND CARTA", "IdColor": 0, "ColorDesc": "", "Cantidad": 10, "Importe": 6000.00 },
+          { "Folio": "R1234567", "Renglon": 2, "Codigo": "051220", "Descripcion": "FOLDER CARTA", "IdColor": 3, "ColorDesc": "AZUL", "Cantidad": 50, "Importe": 3500.00 },
+          { "Folio": "R1198830", "Renglon": 1, "Codigo": "044868", "Descripcion": "PAPEL BOND CARTA", "IdColor": 0, "ColorDesc": "", "Cantidad": 11, "Importe": 6500.34 }
+        ],
+        "ttRescTop": [
+          { "Renglon": 1, "Codigo": "044868", "IdColor": 0, "ColorDesc": "", "Descripcion": "PAPEL BOND CARTA", "Importe": 12500.34, "NumCompras": 2, "FecUltCompra": "2026-09-14" },
+          { "Renglon": 2, "Codigo": "051220", "IdColor": 3, "ColorDesc": "AZUL", "Descripcion": "FOLDER CARTA", "Importe": 3500.00, "NumCompras": 1, "FecUltCompra": "2026-09-14" }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (validación o error).
+  **`Respuesta`** · STRING — `OK`, o el aviso cuando el RFC no tiene compras en el periodo.
+
+  ### Encabezado y KPIs (`ttRescInfo`) — un registro
+
+  **`RFC`** · STRING — RFC normalizado (mayúsculas, sin guiones ni espacios).
+  **`RazonSocial`** · STRING — Nombre de la Bolsa; si el RFC ya no está en la Bolsa, el del ticket más reciente.
+  **`Correo`** · STRING — Correo de la Bolsa o del ticket más reciente.
+  **`Telefono`** · STRING — Teléfono de la Bolsa o del ticket más reciente.
+  **`TotalAcumulado`** · DECIMAL — KPI «Total Acumulado»: suma de las remisiones, **con IVA** (igual que el Monto Total del grid).
+  **`NumCompras`** · INTEGER — KPI «Total Pedidos»: número de remisiones.
+  **`FecUltCompra`** · DATE — KPI «Último Pedido»: fecha.
+  **`FolioUltimo`** · STRING — KPI «Último Pedido»: remisión.
+
+  ### Remisiones (`ttRescDoc`) — más reciente primero
+
+  **`Renglon`** · INTEGER — Orden: `1` = la más reciente.
+  **`Folio`** · STRING — Remisión.
+  **`Fecha`** · DATE — Fecha de la remisión.
+  **`SubTotal`** · DECIMAL — Importe sin IVA.
+  **`Total`** · DECIMAL — Importe con IVA.
+  **`Tienda`** · STRING — Ubicación donde compró (`Remision.Id-ubic`).
+  **`Partidas`** · INTEGER — Renglones de la remisión que vienen en `ttRescDet`.
+
+  ### Partidas (`ttRescDet`) — para el botón expandir ▶
+
+  **`Folio`** · STRING — Remisión a la que pertenece (liga con `ttRescDoc.Folio`).
+  **`Renglon`** · INTEGER — Renglón dentro de la remisión.
+  **`Codigo`** · STRING — Artículo.
+  **`Descripcion`** · STRING — Descripción del artículo.
+  **`IdColor`** · INTEGER — Color.
+  **`ColorDesc`** · STRING — Descripción del color.
+  **`Cantidad`** · DECIMAL — Cantidad.
+  **`Importe`** · DECIMAL — Importe del renglón, sin IVA.
+
+  ### Top 3 de productos (`ttRescTop`) — «Productos que compraba»
+
+  **`Renglon`** · INTEGER — Lugar en el top: `1` = el que compra con más frecuencia.
+  **`Codigo`** · STRING — Artículo.
+  **`IdColor`** · INTEGER — Color.
+  **`ColorDesc`** · STRING — Descripción del color.
+  **`Descripcion`** · STRING — Descripción del artículo.
+  **`Importe`** · DECIMAL — Lo que compró de ese producto en el periodo, sin IVA.
+  **`NumCompras`** · INTEGER — En cuántas remisiones distintas aparece.
+  **`FecUltCompra`** · DATE — Última remisión con el producto.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - `IdUser` y `RFC` obligatorios. El RFC se normaliza y debe medir 12 o 13. El usuario debe ser vendedor activo de una ubicación con Bolsa de Trabajo (`MLO, MLA, MFR, 11T, 12T, ESP`).
+  - **Mismas reglas que la Bolsa (Tipo N):** remisiones a **Id-Cliente 3** (Público en General), no canceladas, con ese RFC.
+  - **Periodo:** desde el parámetro URL `TodoTM-Bolsa-N-Desde` (vacío = 1 de enero del año pasado; `12M` = últimos 12 meses; o una fecha) hasta el corte de la Bolsa (ayer). Así el Total Acumulado es el mismo Monto Total que muestra el grid.
+  - **Diferencia con el SRS:** el SRS pide el Total Acumulado y el top 3 «sin límite de tiempo» (celdas J149 e I161) y, en otra celda, el periodo del año en curso (F137). Se usó el periodo de la Bolsa para que cuadre con el grid; es el punto **D12** de `HU11-Puntos-a-Confirmar.md`.
+  - **Partidas:** solo renglones con importe mayor a cero.
+  - **Top 3:** productos (artículo + color) con más remisiones distintas; si empatan, el de mayor importe.
+  - **RFC con guiones o espacios en la remisión:** la búsqueda va por el índice de RFC con el valor exacto; esas remisiones no aparecen (el proceso nocturno sí las normaliza). Si el total no cuadra con el grid, revisar cómo se capturó el RFC.
+  - **No hay columna Vendedor:** las cuentas Tipo 3 no tienen vendedor asignado (SRS I159).
+  - Solo lectura: no graba nada.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/TodoTM/Bolsa` — de ahí sale el RFC (`Llave` con `Tipo = N`).
+  - `todotmbolsa.p` — proceso nocturno que arma la Bolsa con las mismas reglas.
+  - Para clientes registrados (`Tipo = R`): consulta de movimientos de cliente existente.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

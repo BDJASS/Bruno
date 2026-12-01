@@ -1,0 +1,24 @@
+info:
+  name: PROCESOS INTERNOS
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs: |
+  # HU-11 To-Do TeleMarketing · Procesos internos (NO los usa el front)
+
+  Llenan la información que después leen los servicios del front. Corren de noche por cron (lanzadores `*run.p`); aquí están para dispararlos a mano en pruebas. Van en este orden (detalle en `Docs/Programacion-Nocturna.md`):
+
+  1. **03:00** `POST /Inconcert/ProcesaReportes` — reportes InConcert → tablas KPI (WhatsApp de la cartera). **Debe ir antes** que llamadas.
+  2. **03:20** `POST /Lead/ProcesaLlamadas` — CSV de llamadas → actividades de leads (archiva a `procesados`).
+  3. **03:40** `POST /Lead/ProcesaCorreos` — CSV de correos → actividades de leads (archiva a `procesados`).
+  4. **04:00** `POST /Ventas/TodoTM/ProcesaCartera` — arma `CarteraTM` (venta, llamadas, correos, WhatsApp, cotizaciones, pedidos).
+  5. **04:30** `POST /Ventas/TodoTM/ProcesaBolsa` — arma `BolsaTM`.
+  6. **05:00** `POST /Ventas/TodoTM/ProcesaAsignadas` — Recién Asignadas: contadores desde la asignación, Recuperado con pedido y regreso a la Bolsa sin gestión.
+
+  `Procesa Reportes` es copia del request de la carpeta **INCONCERT KPI**.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

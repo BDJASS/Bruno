@@ -1,0 +1,42 @@
+info:
+  name: 4 Catalogo No Molestar
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Simple/Consulta?IdUser=jjlg&Catalogo=MotivoDesactNR
+  params:
+    - name: IdUser
+      value: jjlg
+      type: query
+    - name: Catalogo
+      value: MotivoDesactNR
+      type: query
+  auth: inherit
+
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Catálogo de motivos · No Molestar
+
+  Lista los motivos del modal «Marcar como No Molestar». Usa el servicio genérico de catálogos; **no** viene en `/Ventas/TodoTM/Cartera`.
+
+  ```
+  GET http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Simple/Consulta?IdUser=jjlg&Catalogo=MotivoDesactNR
+  ```
+
+  **`Catalogo`** · STRING · ✅ — `MotivoDesactNR`.
+  **`IdUser`** · STRING · ✅ — Usuario que consulta.
+  **`Busqueda`** · STRING · ❌ — Texto contenido en el nombre.
+
+  La respuesta trae `Id`, `Nombre` y `Activo`. El front debe mostrar **solo los activos** y mandar el `Id` elegido en `IdMotivo` del servicio `POST /Ventas/TodoTM/NoMolestar`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
