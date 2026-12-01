@@ -1,0 +1,415 @@
+info:
+  name: Actualiza Partidas
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Partidas/Actualiza?IdPedido=2972160&Resto=0&IdUser=olds
+  params:
+    - name: IdPedido
+      value: "2972160"
+      type: query
+    - name: Resto
+      value: "0"
+      type: query
+    - name: IdUser
+      value: olds
+      type: query
+  body:
+    type: json
+    data: |-
+      {
+        "ttPartidaEdit": [
+          {
+                "Orden": 1,
+                "Reng": 10,
+                "Tipo": 5,
+                "IdArticulo": "",
+                "Descr": "OC 13E23786",
+                "Presentacion": "",
+                "CantPed": 0.0,
+                "PUnit": 0.0,
+                "Descto": 0.0,
+                "Importe": 0.0,
+                "IdAlm": "02B",
+                "Movible": true,
+                "Editable": true
+              },
+              {
+                "Orden": 2,
+                "Reng": 20,
+                "Tipo": 1,
+                "IdArticulo": "014714",
+                "Descr": "ENGRAPADORA MET.STD.T.COM SWINGLINE 747 P5522 TIRA COMPLETA",
+                "Presentacion": "PZA",
+                "CantPed": 15.0,
+                "PUnit": 272.0,
+                "Descto": 0.0,
+                "Importe": 4080.0,
+                "IdAlm": "02B",
+                "Movible": false,
+                "Editable": false
+              },
+              {
+                "Orden": 3,
+                "Reng": 25,
+                "Tipo": 5,
+                "IdArticulo": "",
+                "Descr": "ENTREGAR ENGRAPADORAS EN CAJA CERRADA",
+                "Presentacion": "",
+                "CantPed": 0.0,
+                "PUnit": 0.0,
+                "Descto": 0.0,
+                "Importe": 0.0,
+                "IdAlm": "02B",
+                "Movible": true,
+                "Editable": true
+              },
+              {
+                "Orden": 4,
+                "Reng": 30,
+                "Tipo": 1,
+                "IdArticulo": "081630",
+                "Descr": "CINTA ADHESIVA INVISIBLE SCOTCH 6200 19 X 33 MTS. HIGHLAND",
+                "Presentacion": "ROLLO",
+                "CantPed": 10.0,
+                "PUnit": 17.49,
+                "Descto": 0.0,
+                "Importe": 174.9,
+                "IdAlm": "02B",
+                "Movible": false,
+                "Editable": false
+              },
+              {
+                "Orden": 5,
+                "Reng": 40,
+                "Tipo": 1,
+                "IdArticulo": "028343",
+                "Descr": "BATERIA  AA BL/4 ENERGIZER E91GB4 MAX ALCALINA",
+                "Presentacion": "BL",
+                "CantPed": 20.0,
+                "PUnit": 74.63,
+                "Descto": 0.0,
+                "Importe": 1492.6,
+                "IdAlm": "02B",
+                "Movible": false,
+                "Editable": false
+              },
+              {
+                "Orden": 6,
+                "Reng": 50,
+                "Tipo": 1,
+                "IdArticulo": "028344",
+                "Descr": "BATERIA AAA BL/4 ENERGIZER E92GB4 MAX ALCALINA",
+                "Presentacion": "BL",
+                "CantPed": 20.0,
+                "PUnit": 74.63,
+                "Descto": 0.0,
+                "Importe": 1492.6,
+                "IdAlm": "02B",
+                "Movible": false,
+                "Editable": false
+              },
+              {
+                "Orden": 7,
+                "Reng": 60,
+                "Tipo": 5,
+                "IdArticulo": "",
+                "Descr": "FAVOR DE LLAMAR ANTES DE ENTREGARLO ",
+                "Presentacion": "",
+                "CantPed": 0.0,
+                "PUnit": 0.0,
+                "Descto": 0.0,
+                "Importe": 0.0,
+                "IdAlm": "02B",
+                "Movible": true,
+                "Editable": true
+              }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Pedidos: Actualiza Partidas (comentarios)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Pedidos — Partidas (Actualiza)**
+  Edición del **detalle** de un pedido ya grabado. El front manda la **lista completa** de partidas en el orden en que el usuario las dejó; el servicio la compara contra lo grabado y aplica solo las diferencias:
+  - **alta de comentarios** (partidas con `Reng` 0, Tipo 5),
+  - **cambio de texto** de renglones Tipo > 1 (lo mismo que permite `vtab0131.p`),
+  - **reacomodo de comentarios** (moverlos entre artículos).
+
+  Todo o nada, con bitácora `CambioPed`. Por ahora **solo comentarios** (indicación del Ing. Ayala); la regla de estatus para artículos ya está preparada.
+  Programa servidor: `pedcambiopart.p` · Procedimiento: `actualizaPartidas` | Origen carácter: `vtab0130.p` opción Detalle → `vtab0131.p` + `vtab0130.i` (alta de comentarios en la edición) y `vtaa0139.i` (comentarios en la captura). El CallCenter no tiene esta opción. Módulo `/Ventas/Pedidos/`.
+  Lectura previa: `GET .../Partidas/Consulta` (ver `pedcambiopart-ConsultaPartidas.md`).
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Partidas/Actualiza
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido. Se normaliza a 7 posiciones con ceros
+  **`Resto`** · INTEGER · ❌ — Resto del pedido. Vacío = `0`
+  **`IdUser`** · STRING · ✅ — Usuario que edita (bitácora y auditoría)
+
+  ---
+
+  ## 5. Body
+
+  **TABLE `ttPartidaEdit`** — **todas** las partidas del pedido, en el orden final. El orden del arreglo **es** el orden en que quedará el pedido.
+
+  **`Reng`** · INTEGER · ✅ — El renglón que dio la consulta. **`0` = partida nueva**
+  **`Tipo`** · INTEGER · ❌ — Solo para partidas nuevas: `5` comentario (vacío/`0` = `5`). En existentes se ignora: manda lo grabado
+  **`Descr`** · STRING · ✅ — Texto del renglón, máximo 60 caracteres. En artículos (Tipo 1) se ignora
+
+  ```json
+  {
+    "ttPartidaEdit": [
+      { "Reng": 20 },
+      { "Reng": 0, "Tipo": 5, "Descr": "ENTREGAR ENGRAPADORAS EN CAJA CERRADA" },
+      { "Reng": 30 },
+      { "Reng": 40 },
+      { "Reng": 50 },
+      { "Reng": 10, "Descr": "OC 13E23786" }
+    ]
+  }
+  ```
+
+  En el ejemplo (pedido 2972160): se agrega un comentario después de la engrapadora (`Reng 20`) y el comentario de la OC, que estaba al inicio (`Reng 10`), se mueve al final.
+
+  > La temp-table va **plana**: el arreglo directo bajo `ttPartidaEdit`. No anidar `{ "ttPartidaEdit": { "ttPartidaEdit": [...] } }` (error 15360 de PASOE).
+
+  ### Contrato de la lista
+
+  - Deben venir **todas** las partidas que dio la consulta. Si falta alguna se rechaza (desde aquí **no se eliminan** partidas; los artículos se dan de baja con `DELETE /Ventas/Pedidos/Renglon`).
+  - Cada `Reng` existente una sola vez. Las partidas se identifican por `Reng`, igual que en el carácter (`vtab0131.p` lista Reng + texto y `vtab0130.p` graba el texto buscando por Reng).
+  - En artículos basta mandar el `Reng`; `Descr` se ignora.
+  - Los **artículos y renglones Tipo 1-4 conservan su orden relativo**. Solo los comentarios (`Movible = true`) cambian de lugar.
+
+  ---
+
+  ## 6. Headers
+
+  ```
+  Content-Type: application/json
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST .../Ventas/Pedidos/Partidas/Actualiza?IdPedido=2972160&Resto=0&IdUser=olds
+  ```
+
+  ```json
+  {
+    "ttPartidaEdit": [
+      { "Reng": 20 },
+      { "Reng": 0, "Tipo": 5, "Descr": "ENTREGAR ENGRAPADORAS EN CAJA CERRADA" },
+      { "Reng": 30 },
+      { "Reng": 40 },
+      { "Reng": 50 },
+      { "Reng": 10, "Descr": "OC 13E23786" }
+    ]
+  }
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ### Cambios aplicados
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Partidas del pedido 2972160-0 actualizadas: 1 comentario(s) agregado(s), 1 comentario(s) reacomodado(s).",
+      "Cambios": 2,
+      "ttPartidaLee": {
+        "ttPartidaLee": [
+          { "Orden": 1, "Reng": 20, "Tipo": 1, "Descr": "ENGRAPADORA MET.STD.T.COM SWINGLINE 747 P5522 TIRA COMPLETA", "IdAlm": "02B", "Movible": false, "...": "..." },
+          { "Orden": 2, "Reng": 25, "Tipo": 5, "Descr": "ENTREGAR ENGRAPADORAS EN CAJA CERRADA", "IdAlm": "02B", "Movible": true, "...": "..." },
+          { "Orden": 3, "Reng": 30, "Tipo": 1, "Descr": "CINTA ADHESIVA INVISIBLE SCOTCH 6200 19 X 33 MTS. HIGHLAND", "IdAlm": "02B", "Movible": false, "...": "..." },
+          { "Orden": 4, "Reng": 40, "Tipo": 1, "Descr": "BATERIA  AA BL/4 ENERGIZER E91GB4 MAX ALCALINA", "IdAlm": "02B", "Movible": false, "...": "..." },
+          { "Orden": 5, "Reng": 50, "Tipo": 1, "Descr": "BATERIA AAA BL/4 ENERGIZER E92GB4 MAX ALCALINA", "IdAlm": "02B", "Movible": false, "...": "..." },
+          { "Orden": 6, "Reng": 60, "Tipo": 5, "Descr": "OC 13E23786", "IdAlm": "02B", "Movible": true, "...": "..." }
+        ]
+      }
+    }
+  }
+  ```
+
+  El comentario nuevo toma `Reng 25` (hueco entre 20 y 30) y el almacén del pedido; la OC pasa de `Reng 10` a `60` (último + 10). Bitácora: 9012 alta + 9014 reacomodo `10 → 60`.
+
+  `ttPartidaLee` trae el pedido ya actualizado (mismos campos que la consulta), así el front refresca sin volver a consultar.
+
+  ### Sin cambios
+
+  ```json
+  { "response": { "IdError": false, "Respuesta": "No hay cambios por aplicar en las partidas del pedido.", "Cambios": 0, "ttPartidaLee": { "ttPartidaLee": [ "..." ] } } }
+  ```
+
+  ### Se intentó mover un artículo
+
+  ```json
+  { "response": { "IdError": true, "Respuesta": "Por el momento no se puede cambiar el orden de los articulos; solo se pueden mover los comentarios.", "Cambios": 0, "ttPartidaLee": {} } }
+  ```
+
+  ---
+
+  ## 9. Campos de response
+
+  **`IdError`** · BOOLEAN — `true` = no se aplicó nada
+  **`Respuesta`** · STRING — resumen de lo aplicado o motivo del rechazo; si el pedido ya está facturado se agrega el aviso
+  **`Cambios`** · INTEGER — número de partidas afectadas (altas + textos + reacomodos)
+  **`ttPartidaLee`** · OBJECT — partidas del pedido después del cambio (vacío si hubo error). Campos en `pedcambiopart-ConsultaPartidas.md`
+
+  ---
+
+  ## 10. Validaciones del Servicio
+
+  ### Pedido
+
+  **`"Se requiere el usuario (IdUser)."`**
+  **`"Se requiere el pedido (IdPedido)."`**
+  **`"Resto invalido, verifique."`**
+  **`"Pedido inexistente, verifique..."`**
+  **`"El pedido <folio>-<resto> esta cancelado; no se pueden modificar sus partidas."`**
+  **`"El pedido <folio>-<resto> tiene dos partidas con el renglon N; avise al Departamento de Sistemas para corregirlo."`** — el carácter permite teclear un Reng repetido; como aquí se identifica por Reng, ese pedido no se edita hasta corregirlo
+  Pedido ya facturado → **se permite** (igual que `vtab0130.p`) y la `Respuesta` agrega el aviso.
+
+  ### Lista
+
+  **`"No se recibieron las partidas del pedido."`**
+  **`"Renglon invalido en la posicion N (0 = partida nueva)."`** — `Reng` negativo
+  **`"El renglon N ya no existe en el pedido; consulte el pedido de nuevo."`**
+  **`"El renglon N viene repetido en la lista."`**
+  **`"Faltan N partida(s) del pedido en la lista enviada; consulte el pedido de nuevo (desde esta opcion no se eliminan partidas)."`**
+  **`"Posicion N: por el momento solo se pueden agregar comentarios al pedido."`** — partida nueva Tipo 1-4 (si el estatus no lo permite, el motivo de estatus)
+  **`"Tipo de partida invalido en la posicion N (5 = comentario)."`**
+  **`"Falta el texto del comentario de la posicion N."`** / **`"El texto del renglon N no puede ir vacio."`**
+  **`"El texto de la posicion N excede 60 caracteres (trae X)."`**
+
+  ### Orden
+
+  **`"Por el momento no se puede cambiar el orden de los articulos; solo se pueden mover los comentarios."`**
+  **`"No hay espacio para colocar N comentario(s) entre las partidas de las posiciones A y B; reduzca la cantidad de comentarios en ese lugar."`**
+
+  ### Al grabar
+
+  **`"Las partidas del pedido cambiaron mientras se editaban; consulte el pedido de nuevo."`** — alguien agregó o quitó partidas entre la consulta y el guardado
+  **`"El renglon N cambio mientras se editaba; consulte el pedido de nuevo."`** — otro usuario lo movió o lo borró
+  **`"La partida de la posicion N esta siendo usada por otro proceso; intente de nuevo."`**
+
+  ---
+
+  ## 11. Ordenamiento — cómo se resuelve
+
+  **¿Es viable que el front mande todo el JSON y el servicio reorganice?** Sí, con un límite:
+
+  - `DetPedido.Reng` es el orden de impresión y facturación (`vtaa0499.p` recorre `BY DetPedido.Reng`) **y además es la liga** de `DetTarea`, `DetRemis` y `DetFactura` con el renglón del pedido. Re-numerar artículos rompería esas ligas en pedidos en surtido o facturados.
+  - Por eso los renglones **Tipo 1-4 son anclas**: nunca cambian de `Reng` y deben llegar en su mismo orden relativo.
+  - Los **comentarios** toman un `Reng` libre entre el ancla anterior y la siguiente. El alta numera de 10 en 10, así que caben hasta **9 comentarios** entre dos partidas. Al final de la lista van de 10 en 10.
+  - Los comentarios que ya estaban en una posición válida **conservan su `Reng`** (no generan bitácora de reacomodo).
+  - Si no hay hueco, se rechaza; **no** se renumera todo el pedido como hace la captura en carácter (`vtaa0138.i`).
+  - `Id-Seq` del comentario nuevo = mayor `Id-Seq` de los renglones sin artículo + 10 (`vtaa0139.i`), por el índice único `idx-det`.
+  - Almacén del comentario nuevo = el del pedido (`Pedido.Id-Alm`); si no tiene, `02B`. Al facturar (`vtaa0499.p`) el almacén de un renglón Tipo ≥ 2 no filtra nada, solo se copia a `DetFactura`.
+  - Diferencias con el carácter (`vtab0130.i`): allá el usuario teclea el `Reng` (propone último + 10), `Id-Seq = Reng` y almacén = ubicación del usuario. Aquí el servicio calcula el `Reng`, el `Id-Seq` nunca choca con `idx-det` y el almacén es el del pedido.
+
+  ---
+
+  ## 12. Bitácora `CambioPed`
+
+  Dentro de la misma transacción; se consulta con `GET /Ventas/Pedidos/Bitacora`.
+
+  | Campo | Descr | Anterior → Nuevo |
+  |-------|-------|------------------|
+  | `9012` | `Alta coment Reng N` | `""` → texto |
+  | `9013` | `Texto Reng N` | texto anterior → texto nuevo |
+  | `9014` | `Orden <texto>` | `Reng` anterior → `Reng` nuevo |
+
+  Sintéticos `90xx` porque no son columnas de `Pedido` (9000-9011 ya están ocupados por alta, precio, costo, baja de renglón y liga de pago). El cambio de texto compara respetando mayúsculas.
+
+  ---
+
+  ## 13. Artículos (preparado, no habilitado)
+
+  La regla de estatus ya vive en `ReglaArticulos` (misma del modo carácter, `vtaa0101.i` + browse `vtaa0104/vtaa0105`): no cancelado, no `EnFirme`, estatus < 5 con entrega 16/3 o con remisión y < 6 en otro caso. Para habilitar el alta de artículos falta portar precio, costo, compromiso de existencia (`ArtUbic`) y recálculo de totales, y cambiar `ALTA-ARTICULOS` a `true`. El body crecerá con los campos del artículo sin romper el contrato actual.
+
+  ---
+
+  ## 14. Auditoría
+
+  `programas/auditoria.p` con área `oeVentas`, módulo `Pedidos`, programa `pedcambiopart`, operación `POST`, recurso `/Ventas/Pedidos/Partidas/Actualiza`.
+
+  ---
+
+  ## 15. Registro en el resourceModel
+
+  ```xml
+  <prgs:resource name="_Ventas_Pedidos_Partidas_Actualiza" path="/Ventas/Pedidos/Partidas/Actualiza">
+    <prgs:operation name="pedcambiopart..actualizaPartidas" verb="POST">
+      <prgs:param name="IdPedido" type="QUERY"/>
+      <prgs:param name="Resto" type="QUERY"/>
+      <prgs:param name="IdUser" type="QUERY"/>
+    </prgs:operation>
+  </prgs:resource>
+  ```
+
+  Body `${http.body}` → `ttPartidaEdit`. Cableado a mano en `resourceModel.xml`, `pedcambiopart.pidl` y `adapters.pamf`.
+
+  ---
+
+  ## 16. Plan de Pruebas
+
+  | Caso | Esperado |
+  |------|----------|
+  | Agregar 1 comentario entre dos artículos (Reng 10 y 20) | Nuevo con `Reng 15`, bitácora 9012 |
+  | Agregar 3 comentarios al final | `Reng` último + 10, + 20, + 30 |
+  | Mover un comentario existente | Nuevo `Reng` en el hueco, bitácora 9014 |
+  | Cambiar texto de un comentario | `Descr` nueva, bitácora 9013 |
+  | Mandar la lista sin cambios | `"No hay cambios..."`, `Cambios = 0` |
+  | Mandar solo el comentario nuevo (lista incompleta) | Rechazo "Faltan N partida(s)..." |
+  | Invertir dos artículos | Rechazo "no se puede cambiar el orden de los articulos" |
+  | 10 comentarios entre `Reng 10` y `20` | Rechazo "No hay espacio..." |
+  | Partida nueva con `Tipo 1` | Rechazo "solo se pueden agregar comentarios" |
+  | `Reng` que no existe / repetido en la lista | Rechazo "El renglon N ya no existe..." / "...viene repetido..." |
+  | Pedido con dos partidas en el mismo `Reng` | Rechazo "tiene dos partidas con el renglon N" |
+  | Comentario nuevo | `IdAlm` = almacén del pedido |
+  | Pedido cancelado | Rechazo |
+  | Pedido facturado | Se aplica, con aviso |
+  | Revisar impresión/facturación del pedido | El comentario sale en su lugar (orden por `Reng`) |
+
+  ---
+
+  **Desarrollado por:** SIS10 - JASS

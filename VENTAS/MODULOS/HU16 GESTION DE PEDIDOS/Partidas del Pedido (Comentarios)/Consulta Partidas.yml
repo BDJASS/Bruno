@@ -1,0 +1,263 @@
+info:
+  name: Consulta Partidas
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Partidas/Consulta?IdPedido=2972160&Resto=0&IdUser=olds
+  params:
+    - name: IdPedido
+      value: "2972160"
+      type: query
+    - name: Resto
+      value: "0"
+      type: query
+    - name: IdUser
+      value: olds
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Pedidos: Consulta de Partidas para Edición
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Pedidos — Partidas (Consulta)**
+  Valida el pedido + resto y regresa **todas** sus partidas en el orden de impresión (`Reng`), más las reglas de edición del detalle (si se pueden agregar comentarios y si se pueden agregar artículos). Es la lectura que alimenta la pantalla de edición del detalle; los cambios se mandan con `POST .../Partidas/Actualiza` (ver `pedcambiopart-ActualizaPartidas.md`).
+  Programa servidor: `pedcambiopart.p` · Procedimiento: `leePartidas` | Complemento de `pedcambio.p` (edición de generales). Origen carácter: `vtab0130.p` opción Detalle → `vtab0131.p` + `vtab0130.i` (alta de comentarios). Módulo `/Ventas/Pedidos/`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Partidas/Consulta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido. Se normaliza a 7 posiciones con ceros
+  **`Resto`** · INTEGER · ❌ — Resto del pedido. Vacío = `0`
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (auditoría)
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Headers
+
+  ```
+  Content-Type: application/json
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Ventas/Pedidos/Partidas/Consulta?IdPedido=2972160&Resto=0&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ### Pedido listo para editar
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Pedido 2972160-0 listo para editar sus partidas.",
+      "ttPartidaEnc": {
+        "ttPartidaEnc": [
+          {
+            "IdPedido": "2972160",
+            "Resto": 0,
+            "IdCliente": 35010,
+            "RazonSocial": "RIO BRAVO ELECTRICOS",
+            "IdEstatus": 4,
+            "EnFirme": true,
+            "PermiteComentarios": true,
+            "PermiteArticulos": false,
+            "MotivoArticulos": "Pedido 2972160 ya autorizado. Cambios de articulos no permitidos.",
+            "Aviso": ""
+          }
+        ]
+      },
+      "ttPartidaLee": {
+        "ttPartidaLee": [
+          {
+            "Orden": 1, "Reng": 10, "Tipo": 5,
+            "IdArticulo": "", "Descr": "OC 13E23786", "Presentacion": "",
+            "CantPed": 0.0, "PUnit": 0.0, "Descto": 0.0, "Importe": 0.0,
+            "IdAlm": "02B", "Movible": true, "Editable": true
+          },
+          {
+            "Orden": 2, "Reng": 20, "Tipo": 1,
+            "IdArticulo": "014714", "Descr": "ENGRAPADORA MET.STD.T.COM SWINGLINE 747 P5522 TIRA COMPLETA", "Presentacion": "PZA",
+            "CantPed": 15.0, "PUnit": 272.0, "Descto": 0.0, "Importe": 4080.0,
+            "IdAlm": "02B", "Movible": false, "Editable": false
+          },
+          {
+            "Orden": 3, "Reng": 30, "Tipo": 1,
+            "IdArticulo": "081630", "Descr": "CINTA ADHESIVA INVISIBLE SCOTCH 6200 19 X 33 MTS. HIGHLAND", "Presentacion": "ROLLO",
+            "CantPed": 10.0, "PUnit": 17.49, "Descto": 0.0, "Importe": 174.9,
+            "IdAlm": "02B", "Movible": false, "Editable": false
+          },
+          {
+            "Orden": 4, "Reng": 40, "Tipo": 1,
+            "IdArticulo": "028343", "Descr": "BATERIA  AA BL/4 ENERGIZER E91GB4 MAX ALCALINA", "Presentacion": "BL",
+            "CantPed": 20.0, "PUnit": 74.63, "Descto": 0.0, "Importe": 1492.6,
+            "IdAlm": "02B", "Movible": false, "Editable": false
+          },
+          {
+            "Orden": 5, "Reng": 50, "Tipo": 1,
+            "IdArticulo": "028344", "Descr": "BATERIA AAA BL/4 ENERGIZER E92GB4 MAX ALCALINA", "Presentacion": "BL",
+            "CantPed": 20.0, "PUnit": 74.63, "Descto": 0.0, "Importe": 1492.6,
+            "IdAlm": "02B", "Movible": false, "Editable": false
+          }
+        ]
+      }
+    }
+  }
+  ```
+
+  ### Pedido cancelado
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "El pedido 2972160-0 esta cancelado; no se pueden modificar sus partidas.",
+      "ttPartidaEnc": { "ttPartidaEnc": [ { "PermiteComentarios": false, "PermiteArticulos": false, "...": "..." } ] },
+      "ttPartidaLee": { "ttPartidaLee": [ "..." ] }
+    }
+  }
+  ```
+
+  La consulta **no** marca error por estatus: siempre regresa las partidas y las banderas le dicen al front qué habilitar.
+
+  ---
+
+  ## 9. Campos de response
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (usuario, folio, resto o pedido inexistente)
+  **`Respuesta`** · STRING — mensaje para el usuario; si no se permite editar trae el motivo, si ya está facturado trae el aviso
+
+  ### ttPartidaEnc (un registro)
+
+  **`IdPedido`** · STRING — folio normalizado
+  **`Resto`** · INTEGER — resto
+  **`IdCliente`** · INTEGER — cliente del pedido
+  **`RazonSocial`** · STRING — razón social del pedido
+  **`IdEstatus`** · INTEGER — `Pedido.Id-Estatus`
+  **`EnFirme`** · BOOLEAN — pedido autorizado (en firme)
+  **`PermiteComentarios`** · BOOLEAN — `true` = se pueden agregar, editar y mover comentarios
+  **`PermiteArticulos`** · BOOLEAN — `true` = se pueden agregar artículos. **Hoy siempre `false`** (aún no habilitado)
+  **`MotivoArticulos`** · STRING — por qué no se permiten artículos (estatus o "Por el momento solo se pueden agregar comentarios al pedido.")
+  **`Aviso`** · STRING — aviso no bloqueante (pedido ya facturado) o el motivo si no se permiten comentarios
+
+  ### ttPartidaLee (una por partida, en orden de impresión)
+
+  **`Orden`** · INTEGER — posición 1..n en el orden de impresión
+  **`Reng`** · INTEGER — `DetPedido.Reng` (orden de impresión y facturación). **Identifica la partida en el POST**; las partidas nuevas van con `Reng` 0
+  **`Tipo`** · INTEGER — `1` Artículo · `2` Artículo sin código · `3`/`4` Cortes · `5` Comentario
+  **`IdArticulo`** · STRING — clave del artículo (vacío en Tipo 2-5)
+  **`Descr`** · STRING — texto del renglón; en Tipo 1 sin texto propio, la descripción del artículo
+  **`Presentacion`** · STRING — presentación (solo Tipo 1)
+  **`CantPed`** · DECIMAL — cantidad pedida
+  **`PUnit`** · DECIMAL — precio unitario
+  **`Descto`** · DECIMAL — % de descuento
+  **`Importe`** · DECIMAL — `CantPed × PUnit × (1 − Descto/100)` en Tipo 1-2; `0` en los demás
+  **`IdAlm`** · STRING — almacén del renglón
+  **`Movible`** · BOOLEAN — `true` = se puede mover de lugar (comentarios Tipo 5)
+  **`Editable`** · BOOLEAN — `true` = su texto se puede cambiar (Tipo > 1, igual que `vtab0131.p`)
+
+  ---
+
+  ## 10. Validaciones del Servicio
+
+  **`"Se requiere el usuario (IdUser)."`**
+  **`"Se requiere el pedido (IdPedido)."`**
+  **`"Resto invalido, verifique."`** — no numérico o negativo
+  **`"Pedido inexistente, verifique..."`**
+
+  ### Reglas de edición (no bloquean la consulta)
+
+  **Comentarios** — igual que `vtab0130.p`: se permiten en cualquier estatus.
+  - Pedido cancelado (`Pedido.Cancelado`) → `PermiteComentarios = false`
+  - Dos partidas con el mismo `Reng` (el carácter lo permite) → `PermiteComentarios = false`: `"El pedido <folio>-<resto> tiene dos partidas con el renglon N; avise al Departamento de Sistemas para corregirlo."`
+  - Ya facturado (`Id-Estatus > 4` o `< -1` con factura) → solo aviso: `"El pedido ya fue facturado, verifique que los cambios realizados no afecten al mismo pedido."`
+
+  **Artículos** — regla del modo carácter (`vtaa0101.i` + browse `vtaa0104/vtaa0105`), lista para cuando se habilite:
+  - Cancelado → no
+  - `EnFirme` → `"Pedido <folio> ya autorizado. Cambios de articulos no permitidos."`
+  - Estatus ≥ 5 si la entrega es 16 / 3 o ya tiene remisión; estatus ≥ 6 en otro caso → `"El estatus del pedido ya no permite cambios de articulos."`
+  - Si pasa todo lo anterior: `"Por el momento solo se pueden agregar comentarios al pedido."` (constante `ALTA-ARTICULOS = false`)
+
+  ---
+
+  ## 11. Auditoría
+
+  `programas/auditoria.p` con área `oeVentas`, módulo `Pedidos`, programa `pedcambiopart`, operación `GET`, recurso `/Ventas/Pedidos/Partidas/Consulta`.
+
+  ---
+
+  ## 12. Registro en el resourceModel
+
+  ```xml
+  <prgs:resource name="_Ventas_Pedidos_Partidas_Consulta" path="/Ventas/Pedidos/Partidas/Consulta">
+    <prgs:operation name="pedcambiopart..leePartidas" verb="GET">
+      <prgs:param name="IdPedido" type="QUERY"/>
+      <prgs:param name="Resto" type="QUERY"/>
+      <prgs:param name="IdUser" type="QUERY"/>
+    </prgs:operation>
+  </prgs:resource>
+  ```
+
+  Cableado a mano en `resourceModel.xml`, `pedcambiopart.pidl` y `adapters.pamf`.
+
+  ---
+
+  ## 13. Plan de Pruebas
+
+  | Caso | Esperado |
+  |------|----------|
+  | Pedido con artículos y comentarios | Todas las partidas en orden de `Reng` |
+  | Pedido con dos partidas en el mismo `Reng` | `PermiteComentarios = false` con motivo |
+  | Pedido cancelado | `PermiteComentarios = false`, motivo en `Respuesta` |
+  | Pedido facturado | `PermiteComentarios = true`, aviso de facturado |
+  | Pedido en firme | `PermiteArticulos = false` con motivo "ya autorizado" |
+  | Folio corto (`2972160` / `C9765`) | Se normaliza igual que la consulta de generales |
+  | Sin `IdUser` | `IdError = true` |
+
+  ---
+
+  **Desarrollado por:** SIS10 - JASS
