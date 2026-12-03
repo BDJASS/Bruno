@@ -1,0 +1,23 @@
+meta {
+  name: Bloqueo Cliente
+  seq: 14
+}
+
+auth {
+  mode: inherit
+}
+
+docs {
+  # Bloqueo de clientes — `/ClienteBloqueo`
+
+  **Tickets:** 4175 (Back) · 4211 (Front) · **Módulo:** Crédito y Cobranza — Gestión de Clientes
+
+  - **GET** `?NumCliente=` → estado de bloqueo del cliente (por RFC y por cliente) y sus asociados de venta y de crédito.
+  - **POST** `?IdUser=` + body JSON `dsClienteBloqueo` → bloquea RFC, cliente y/o asociados.
+  - Ambos responden `IdError` + `Respuesta` (siempre HTTP 200).
+  - El POST valida todo antes de guardar; si algo falla no se guarda nada.
+  - Si algo ya estaba bloqueado no es error: se informa en `Respuesta`.
+  - El servicio **no desbloquea**: `false` = no modificar.
+
+  > ⚠️ Los POST escriben en la BD del ambiente seleccionado (DESARROLLO / PROD).
+}

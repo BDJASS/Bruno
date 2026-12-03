@@ -1,0 +1,209 @@
+meta {
+  name: Consulta
+  type: http
+  seq: 1
+}
+
+get {
+  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo?NumCliente=30145
+  body: none
+  auth: inherit
+}
+
+params:query {
+  NumCliente: 30145
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Consulta de Bloqueo de Cliente
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Consulta de Bloqueo de Cliente**
+  Devuelve el estado de bloqueo de un cliente: si su **RFC** está bloqueado (con motivo, fecha y usuario), si su **número de cliente** está bloqueado, y la lista de sus **asociados de venta y de crédito** con el estado de bloqueo de cada uno.
+  Se usa para precargar la pantalla de bloqueo de Gestión de Clientes: casillas *RFC* y *Cliente*, motivo y asociados ya bloqueados.
+  Endpoint: `/ClienteBloqueo` · Tickets: 4175 (Back) · 4211 (Front)
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`NumCliente`** · INTEGER · ✅ — Número de cliente a consultar (`Cliente.Id-Cliente`)
+  - Ej: `30145` · Vacío o `0` = `IdError = true` (*"El NumCliente es requerido."*)
+  - Si el cliente no existe = `IdError = true` (*"El cliente 30145 no existe."*)
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Método `GET`.
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor                                  |
+  |----------------|----------------------------------------|
+  | `Accept`       | `application/json`                     |
+  | `Content-Type` | `application/json` *(opcional en GET)* |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+      ?NumCliente=30145
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  > Valores ilustrativos.
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "OK",
+    "dsClienteBloqueo": {
+      "dsClienteBloqueo": {
+        "ttClienteBloqueo": [
+          {
+            "NumCliente": 30145,
+            "RazonSocial": "CCT MEXICO",
+            "RFC": "CME9801304Q4",
+            "BloqueoRFC": true,
+            "BloqueoCliente": true,
+            "Motivo": "Facturas vencidas",
+            "FechaBloqueoRFC": "2026-12-02",
+            "UsuarioBloqueoRFC": "JGGR",
+            "FechaBloqueoCliente": "2026-12-02"
+          }
+        ],
+        "ttAsociadoBloqueo": [
+          {
+            "NumAsociado": 35934,
+            "RazonSocial": "CLIENTE ASOCIADO DE EJEMPLO",
+            "RFC": "AAA010101AAA",
+            "TipoAsociado": "Venta",
+            "Bloqueado": false,
+            "FechaBloqueo": null
+          }
+        ]
+      }
+    }
+  }
+  ```
+
+  ### Campos de nivel raíz
+
+  **`IdError`** · BOOLEAN — `false` = consulta correcta; `true` = validación fallida o error
+  **`Respuesta`** · STRING — `"OK"` en éxito; el motivo cuando `IdError = true`
+  **`dsClienteBloqueo`** · DATASET — Contenedor de `ttClienteBloqueo` y `ttAsociadoBloqueo`
+
+  ### Campos de `ttClienteBloqueo`
+
+  Un solo renglón con el estado de bloqueo del cliente.
+
+  **`NumCliente`** · INTEGER — Número de cliente
+  **`RazonSocial`** · STRING — Razón social del cliente
+  **`RFC`** · STRING — RFC del cliente, sin espacios
+  **`BloqueoRFC`** · BOOLEAN — `true` = el RFC del cliente está bloqueado (`blkRFC`); `false` = no
+  **`BloqueoCliente`** · BOOLEAN — `true` = el número de cliente está bloqueado (`blkAut`); `false` = no
+  **`Motivo`** · STRING — Motivo del bloqueo por RFC; vacío si no está bloqueado por RFC
+  **`FechaBloqueoRFC`** · DATE — Fecha del bloqueo por RFC. Formato `YYYY-MM-DD`; `null` si no aplica
+  **`UsuarioBloqueoRFC`** · STRING — Usuario que bloqueó el RFC; vacío si no aplica
+  **`FechaBloqueoCliente`** · DATE — Fecha del bloqueo por cliente. Formato `YYYY-MM-DD`; `null` si no aplica
+
+  ### Campos de `ttAsociadoBloqueo`
+
+  Un renglón por asociado de venta (`Asociado`) y de crédito (`AsocCred`) del cliente, ordenados por `NumAsociado`. Un asociado que es de ambos tipos sale una sola vez.
+
+  **`NumAsociado`** · INTEGER — Número de cliente del asociado
+  **`RazonSocial`** · STRING — Razón social del asociado
+  **`RFC`** · STRING — RFC del asociado, sin espacios
+  **`TipoAsociado`** · STRING — `Venta`, `Credito` o `Venta y Credito`
+  **`Bloqueado`** · BOOLEAN — `true` = el asociado está bloqueado (`blkAut`); `false` = no
+  **`FechaBloqueo`** · DATE — Fecha del bloqueo del asociado. Formato `YYYY-MM-DD`; `null` si no está bloqueado
+
+  ### Response sin asociados
+
+  Cliente sin asociados registrados: `ttAsociadoBloqueo` viene vacío (`[]`); `ttClienteBloqueo` trae el estado del cliente normalmente.
+
+  ### Response de error controlado
+
+  ```json
+  {
+    "IdError": true,
+    "Respuesta": "El cliente 99999 no existe.",
+    "dsClienteBloqueo": { "dsClienteBloqueo": {} }
+  }
+  ```
+
+  Mensajes posibles:
+  - `El NumCliente es requerido.`
+  - `El cliente 99999 no existe.`
+  - `Error al consultar el bloqueo del cliente: <detalle>`
+
+  ---
+
+  ## 9. Evidencia de Ejecución
+
+  *Pendiente de captura por parte del equipo de QA.*
+  Adjuntar screenshot de la herramienta de prueba mostrando:
+  - URL completa con el parámetro `NumCliente`
+  - Status HTTP `200 OK`
+  - Cuerpo de respuesta con `ttClienteBloqueo` y `ttAsociadoBloqueo`
+
+  ---
+
+  ## 10. Fecha de Prueba
+
+  | Ambiente | Fecha         | Ejecutado por |
+  |----------|---------------|---------------|
+  | DEV      | *(pendiente)* | *(pendiente)* |
+
+  ---
+
+  ## 11. Resultado
+
+  | Estado               | Descripción                                             |
+  |----------------------|---------------------------------------------------------|
+  | ⏳ Pendiente prueba  | Pendiente de compilar y desplegar en DEV para probar    |
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  1. **Siempre HTTP 200:** el resultado se lee en `IdError` y `Respuesta`; con error el dataset viene vacío.
+  2. **RFC sin espacios:** el bloqueo por RFC se detecta comparando el RFC del cliente sin espacios contra los RFC bloqueados.
+  3. **Asociados:** se juntan los asociados de venta y de crédito; no se incluye al propio cliente.
+  4. **Mismo dataset que el POST:** `dsClienteBloqueo` es la misma estructura que recibe el bloqueo (`POST /ClienteBloqueo`), así que el front puede reenviar lo que consultó con las casillas y asociados marcados.
+  5. **Autenticación:** el servicio corre sobre OpenEdge PASOE. Si el ambiente requiere autenticación Bearer, incluir el header `Authorization: Bearer <token>`.
+}

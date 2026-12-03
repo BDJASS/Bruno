@@ -1,0 +1,170 @@
+meta {
+  name: Validacion - Sin IdUser
+  type: http
+  seq: 4
+}
+
+post {
+  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "dsClienteBloqueo": {
+      "ttClienteBloqueo": [
+        {
+          "NumCliente": 30145,
+          "BloqueoCliente": true
+        }
+      ]
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Bloqueo de Cliente: Validaciones
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Validaciones del Bloqueo de Cliente**
+  Prueba de validación del `POST /ClienteBloqueo` **sin** `IdUser`. El servicio rechaza la petición antes de tocar la BD: regresa `IdError = true` y **no guarda nada**.
+  Sirve como referencia de todas las validaciones del bloqueo y de sus mensajes.
+  Endpoint: `/ClienteBloqueo` · Tickets: 4175 (Back) · 4211 (Front)
+
+  > ✅ Este request **no escribe** en la BD.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional · En esta prueba se omite a propósito
+
+  **`IdUser`** · STRING · ✅ — Usuario que realiza el bloqueo
+  - No enviado o vacío = `IdError = true`
+
+  ---
+
+  ## 5. Body (`dsClienteBloqueo`)
+
+  ```json
+  {
+    "dsClienteBloqueo": {
+      "ttClienteBloqueo": [
+        {
+          "NumCliente": 30145,
+          "BloqueoCliente": true
+        }
+      ]
+    }
+  }
+  ```
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Content-Type` | `application/json` |
+  | `Accept`       | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+  ```
+
+  Body: el de la sección 5 (sin query string).
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": true,
+    "Respuesta": "El parametro IdUser es requerido."
+  }
+  ```
+
+  ### Campos de nivel raíz
+
+  **`IdError`** · BOOLEAN — `true` = validación fallida; no se guardó nada
+  **`Respuesta`** · STRING — Motivo de la validación
+
+  ### Validaciones del bloqueo (en este orden)
+
+  Se detiene en la primera que falla.
+
+  1. `IdUser` requerido → `El parametro IdUser es requerido.`
+  2. `IdUser` debe existir → `El usuario XXXX no existe.`
+  3. Body con `ttClienteBloqueo` → `No se recibieron los datos del bloqueo (dsClienteBloqueo.ttClienteBloqueo).`
+  4. Un solo cliente → `Solo se permite un cliente por peticion; llegaron 2.`
+  5. `NumCliente` requerido → `El NumCliente es requerido.`
+  6. Cliente existente → `El cliente 30145 no existe.`
+  7. Con `BloqueoRFC = true`:
+     - Cliente con RFC → `El cliente 30145 no tiene RFC registrado; no se puede bloquear por RFC.`
+     - RFC enviado = RFC del cliente → `El RFC enviado (AAA010101AAA) no corresponde al cliente 30145 (RFC CME9801304Q4).`
+     - Sin RFC genérico → `No se permite bloquear el RFC generico XAXX010101000: bloquearia a todos los clientes con ese RFC. Use el bloqueo por cliente.`
+     - Motivo si el RFC no estaba bloqueado → `El Motivo es requerido para bloquear por RFC.`
+  8. Asociados válidos → `Hay un asociado sin NumAsociado valido.` · `El asociado 99999 no existe como cliente.`
+  9. Al menos un bloqueo → `No se indico ningun bloqueo: envie BloqueoRFC = true, BloqueoCliente = true o asociados a bloquear.`
+
+  ---
+
+  ## 9. Evidencia de Ejecución
+
+  *Pendiente de captura por parte del equipo de QA.*
+  Adjuntar screenshot con status HTTP `200 OK`, `IdError = true` y el mensaje de `Respuesta`.
+
+  ---
+
+  ## 10. Fecha de Prueba
+
+  | Ambiente | Fecha         | Ejecutado por |
+  |----------|---------------|---------------|
+  | DEV      | *(pendiente)* | *(pendiente)* |
+
+  ---
+
+  ## 11. Resultado
+
+  | Estado               | Descripción                                             |
+  |----------------------|---------------------------------------------------------|
+  | ⏳ Pendiente prueba  | Pendiente de compilar y desplegar en DEV para probar    |
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  1. **Validación previa:** todas las validaciones se hacen antes de abrir la transacción; con cualquier rechazo la BD no cambia.
+  2. **HTTP 200:** el rechazo no es un error HTTP; se lee en `IdError` y `Respuesta`.
+  3. **Auditoría:** el rechazo también queda en bitácora y en el correo de auditoría como *RECHAZADO*.
+}

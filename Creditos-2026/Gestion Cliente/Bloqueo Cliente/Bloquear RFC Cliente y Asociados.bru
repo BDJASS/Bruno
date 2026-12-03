@@ -1,0 +1,233 @@
+meta {
+  name: Bloquear RFC Cliente y Asociados
+  type: http
+  seq: 2
+}
+
+post {
+  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo?IdUser=JGGR
+  body: json
+  auth: inherit
+}
+
+params:query {
+  IdUser: JGGR
+}
+
+body:json {
+  {
+    "dsClienteBloqueo": {
+      "ttClienteBloqueo": [
+        {
+          "NumCliente": 30145,
+          "RFC": "CME9801304Q4",
+          "BloqueoRFC": true,
+          "BloqueoCliente": true,
+          "Motivo": "Facturas vencidas"
+        }
+      ],
+      "ttAsociadoBloqueo": [
+        { "NumAsociado": 35934 }
+      ]
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Bloqueo de Cliente (RFC, Cliente y Asociados)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Bloqueo de Cliente por RFC, por Número de Cliente y de sus Asociados**
+  Aplica en **una sola transacción** el bloqueo de un cliente por su **RFC** (`blkRFC`), por su **número de cliente** (`blkAut`) y el de los **asociados** seleccionados (`blkAut`).
+  Primero valida todo: si algo no pasa, **no se guarda nada** y regresa `IdError = true` con el motivo. Si algo ya estaba bloqueado **no es error**: se deja como está y se informa en `Respuesta`.
+  Endpoint: `/ClienteBloqueo` · Tickets: 4175 (Back) · 4211 (Front)
+
+  > ⚠️ Este request **escribe en la BD** del ambiente de la URL.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que realiza el bloqueo (`Usuario.Id-User`)
+  - Ej: `"JGGR"` · Debe existir · Se guarda como responsable del bloqueo por RFC
+
+  ---
+
+  ## 5. Body (`dsClienteBloqueo`)
+
+  ```json
+  {
+    "dsClienteBloqueo": {
+      "ttClienteBloqueo": [
+        {
+          "NumCliente": 30145,
+          "RFC": "CME9801304Q4",
+          "BloqueoRFC": true,
+          "BloqueoCliente": true,
+          "Motivo": "Facturas vencidas"
+        }
+      ],
+      "ttAsociadoBloqueo": [
+        { "NumAsociado": 35934 }
+      ]
+    }
+  }
+  ```
+
+  ### `ttClienteBloqueo` (exactamente 1 registro)
+
+  > ✅ = Requerido · ❌ = Opcional · Los demás campos que regresa la consulta se ignoran
+
+  **`NumCliente`** · INTEGER · ✅ — Número de cliente a bloquear (debe existir)
+  **`BloqueoRFC`** · BOOLEAN · ❌ — `true` = bloquear el RFC del cliente; `false`, `null` o ausente = no se modifica
+  **`BloqueoCliente`** · BOOLEAN · ❌ — `true` = bloquear el número de cliente; `false`, `null` o ausente = no se modifica
+  **`Motivo`** · STRING · ❌ — Motivo del bloqueo por RFC
+  - Requerido si `BloqueoRFC = true` y el RFC aún no estaba bloqueado
+  - Si el RFC ya estaba bloqueado y llega un motivo distinto, se actualiza
+  **`RFC`** · STRING · ❌ — Solo se usa para validar
+  - Si se envía debe ser el RFC del cliente en BD (se ignoran espacios) · Vacío = se usa el de BD
+
+  ### `ttAsociadoBloqueo` (0 a N registros)
+
+  **`NumAsociado`** · INTEGER · ✅ — Número de cliente del asociado a bloquear (debe existir como cliente)
+  **`Bloqueado`** · BOOLEAN · ❌ — `true` o ausente = bloquear; `false` = se ignora ese registro
+  - Permite reenviar la lista de la consulta tal cual: solo se bloquean los marcados
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Content-Type` | `application/json` |
+  | `Accept`       | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+       ?IdUser=JGGR
+  ```
+
+  Body: el de la sección 5.
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  Bloqueo nuevo:
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Bloqueo aplicado: RFC CME9801304Q4 bloqueado; cliente 30145 bloqueado; asociados bloqueados: 35934."
+  }
+  ```
+
+  RFC y cliente que ya estaban bloqueados (no es error):
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Bloqueo aplicado: RFC CME9801304Q4 ya estaba bloqueado; cliente 30145 ya estaba bloqueado; asociados bloqueados: 35934."
+  }
+  ```
+
+  ### Campos de nivel raíz
+
+  **`IdError`** · BOOLEAN — `false` = bloqueo aplicado; `true` = validación fallida o error (**no se guardó nada**)
+  **`Respuesta`** · STRING — Resumen de lo que se hizo, o el motivo del error
+
+  ### Response de error controlado
+
+  ```json
+  {
+    "IdError": true,
+    "Respuesta": "El Motivo es requerido para bloquear por RFC."
+  }
+  ```
+
+  Mensajes posibles con `IdError = true`:
+  - `El parametro IdUser es requerido.`
+  - `El usuario XXXX no existe.`
+  - `No se recibieron los datos del bloqueo (dsClienteBloqueo.ttClienteBloqueo).`
+  - `Solo se permite un cliente por peticion; llegaron 2.`
+  - `El NumCliente es requerido.`
+  - `El cliente 30145 no existe.`
+  - `El cliente 30145 no tiene RFC registrado; no se puede bloquear por RFC.`
+  - `El RFC enviado (AAA010101AAA) no corresponde al cliente 30145 (RFC CME9801304Q4).`
+  - `No se permite bloquear el RFC generico XAXX010101000: bloquearia a todos los clientes con ese RFC. Use el bloqueo por cliente.`
+  - `El Motivo es requerido para bloquear por RFC.`
+  - `Hay un asociado sin NumAsociado valido.`
+  - `El asociado 99999 no existe como cliente.`
+  - `No se indico ningun bloqueo: envie BloqueoRFC = true, BloqueoCliente = true o asociados a bloquear.`
+  - `No se aplico el bloqueo (no se guardo nada): <detalle del error>`
+
+  ---
+
+  ## 9. Evidencia de Ejecución
+
+  *Pendiente de captura por parte del equipo de QA.*
+  Adjuntar screenshot de la herramienta de prueba mostrando:
+  - URL con `IdUser` y el body enviado
+  - Status HTTP `200 OK`
+  - `IdError` y `Respuesta`
+  - Consulta posterior (`GET /ClienteBloqueo`) con el RFC, el cliente y los asociados bloqueados
+
+  ---
+
+  ## 10. Fecha de Prueba
+
+  | Ambiente | Fecha         | Ejecutado por |
+  |----------|---------------|---------------|
+  | DEV      | *(pendiente)* | *(pendiente)* |
+
+  ---
+
+  ## 11. Resultado
+
+  | Estado               | Descripción                                             |
+  |----------------------|---------------------------------------------------------|
+  | ⏳ Pendiente prueba  | Pendiente de compilar y desplegar en DEV para probar    |
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  1. **Siempre HTTP 200:** el resultado se lee en `IdError` y `Respuesta`. Un `500` solo ocurre si el body no es un JSON válido o no corresponde al dataset.
+  2. **Todo o nada:** RFC, cliente y asociados se guardan en una sola transacción; con cualquier error no queda nada guardado.
+  3. **Idempotente:** volver a bloquear algo que ya estaba bloqueado no truena ni duplica registros (antes el segundo bloqueo del RFC deshacía toda la petición).
+  4. **RFC del cliente:** se bloquea el RFC registrado en el cliente, no el que manda el front. No se permiten RFC genéricos (`XAXX010101000`, `XEXX010101000`).
+  5. **Asociados:** se omiten duplicados y el propio cliente. Un asociado que no está registrado como asociado de venta ni de crédito del cliente sí se bloquea, pero queda como aviso en la auditoría.
+  6. **No desbloquea:** `false` en `BloqueoRFC`, `BloqueoCliente` o `Bloqueado` significa "no modificar". El desbloqueo se hace en sus opciones propias.
+  7. **Auditoría:** cada petición deja registro en bitácora y se envía un correo de auditoría con lo recibido, el flujo, lo que quedó en BD y la respuesta.
+  8. **Autenticación:** el servicio corre sobre OpenEdge PASOE. Si el ambiente requiere autenticación Bearer, incluir el header `Authorization: Bearer <token>`.
+}

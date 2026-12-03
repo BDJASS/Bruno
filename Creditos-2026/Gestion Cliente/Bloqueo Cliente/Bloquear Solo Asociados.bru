@@ -1,0 +1,208 @@
+meta {
+  name: Bloquear Solo Asociados
+  type: http
+  seq: 3
+}
+
+post {
+  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo?IdUser=JGGR
+  body: json
+  auth: inherit
+}
+
+params:query {
+  IdUser: JGGR
+}
+
+body:json {
+  {
+    "dsClienteBloqueo": {
+      "ttClienteBloqueo": [
+        {
+          "NumCliente": 30145,
+          "BloqueoRFC": false,
+          "BloqueoCliente": false
+        }
+      ],
+      "ttAsociadoBloqueo": [
+        { "NumAsociado": 35934, "Bloqueado": true },
+        { "NumAsociado": 41210, "Bloqueado": false }
+      ]
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Bloqueo de Asociados de un Cliente
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Bloqueo solo de Asociados**
+  Mismo servicio de bloqueo (`POST /ClienteBloqueo`) usado únicamente para bloquear **asociados** del cliente, **sin tocar** el bloqueo por RFC ni por número de cliente.
+  Se bloquean los asociados marcados con `Bloqueado = true` (o sin el campo); los que traen `Bloqueado = false` se ignoran. Así el front puede reenviar la lista que regresó la consulta, solo con los seleccionados marcados.
+  Endpoint: `/ClienteBloqueo` · Tickets: 4175 (Back) · 4211 (Front)
+
+  > ⚠️ Este request **escribe en la BD** del ambiente de la URL. El asociado `41210` es un dato de ejemplo: cámbialo por uno real.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que realiza el bloqueo (`Usuario.Id-User`)
+  - Ej: `"JGGR"` · Debe existir
+
+  ---
+
+  ## 5. Body (`dsClienteBloqueo`)
+
+  ```json
+  {
+    "dsClienteBloqueo": {
+      "ttClienteBloqueo": [
+        {
+          "NumCliente": 30145,
+          "BloqueoRFC": false,
+          "BloqueoCliente": false
+        }
+      ],
+      "ttAsociadoBloqueo": [
+        { "NumAsociado": 35934, "Bloqueado": true },
+        { "NumAsociado": 41210, "Bloqueado": false }
+      ]
+    }
+  }
+  ```
+
+  ### `ttClienteBloqueo` (exactamente 1 registro)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`NumCliente`** · INTEGER · ✅ — Cliente dueño de los asociados (debe existir)
+  **`BloqueoRFC`** · BOOLEAN · ❌ — `false` / ausente = el RFC no se modifica
+  **`BloqueoCliente`** · BOOLEAN · ❌ — `false` / ausente = el número de cliente no se modifica
+
+  ### `ttAsociadoBloqueo` (1 a N registros)
+
+  **`NumAsociado`** · INTEGER · ✅ — Número de cliente del asociado (debe existir como cliente)
+  **`Bloqueado`** · BOOLEAN · ❌ — `true` o ausente = bloquear; `false` = se ignora
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Content-Type` | `application/json` |
+  | `Accept`       | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/ClienteBloqueo
+       ?IdUser=JGGR
+  ```
+
+  Body: el de la sección 5.
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Bloqueo aplicado: asociados bloqueados: 35934."
+  }
+  ```
+
+  Si el asociado ya estaba bloqueado:
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Bloqueo aplicado: asociados que ya estaban bloqueados: 35934."
+  }
+  ```
+
+  ### Campos de nivel raíz
+
+  **`IdError`** · BOOLEAN — `false` = bloqueo aplicado; `true` = validación fallida o error (**no se guardó nada**)
+  **`Respuesta`** · STRING — Resumen de lo que se hizo, o el motivo del error
+
+  ### Response de error controlado
+
+  Todos los asociados en `Bloqueado = false` (no hay nada que bloquear):
+
+  ```json
+  {
+    "IdError": true,
+    "Respuesta": "No se indico ningun bloqueo: envie BloqueoRFC = true, BloqueoCliente = true o asociados a bloquear."
+  }
+  ```
+
+  Otros mensajes posibles:
+  - `El asociado 99999 no existe como cliente.`
+  - `Hay un asociado sin NumAsociado valido.`
+  - `El cliente 30145 no existe.`
+  - `El parametro IdUser es requerido.` · `El usuario XXXX no existe.`
+
+  ---
+
+  ## 9. Evidencia de Ejecución
+
+  *Pendiente de captura por parte del equipo de QA.*
+  Adjuntar screenshot mostrando el body enviado, `IdError`/`Respuesta` y la consulta posterior con el asociado en `Bloqueado = true` y el RFC/cliente sin cambios.
+
+  ---
+
+  ## 10. Fecha de Prueba
+
+  | Ambiente | Fecha         | Ejecutado por |
+  |----------|---------------|---------------|
+  | DEV      | *(pendiente)* | *(pendiente)* |
+
+  ---
+
+  ## 11. Resultado
+
+  | Estado               | Descripción                                             |
+  |----------------------|---------------------------------------------------------|
+  | ⏳ Pendiente prueba  | Pendiente de compilar y desplegar en DEV para probar    |
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  1. **No toca RFC ni cliente:** con `BloqueoRFC` y `BloqueoCliente` en `false` solo se procesan los asociados.
+  2. **Duplicados y propio cliente:** se omiten (no son error).
+  3. **Asociado no registrado:** si el número no es asociado de venta ni de crédito del cliente, igual se bloquea, pero queda como aviso en la auditoría.
+  4. **Todo o nada:** si un asociado no existe, no se bloquea ninguno.
+  5. **No desbloquea:** `Bloqueado = false` significa "ignorar", no "desbloquear".
+}
