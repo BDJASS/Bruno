@@ -1,0 +1,61 @@
+info:
+  name: 2 Catalogo Bancos (Creditos)
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Banco
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Bancos (módulo Créditos, se reutiliza)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Catálogo de Bancos**
+  Llena el combo **Banco** del modal Datos Cheque. Es el mismo catálogo que usa el modal de chequeras de Créditos; no tiene cambios.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Banco
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdBanco`** · STRING · ❌ — Filtra por uno o varios bancos. Vacío = todos
+
+  ---
+
+  ## 5. Campos de la respuesta `ttBanco`
+
+  **`IdBanco`** · INTEGER — Clave del banco (valor del combo)
+  **`Nombre`** · STRING — Nombre del banco (texto del combo)
+  **`NomCto`** · STRING — Nombre corto
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

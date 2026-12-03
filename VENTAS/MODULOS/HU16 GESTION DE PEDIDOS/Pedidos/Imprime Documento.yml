@@ -1,0 +1,308 @@
+info:
+  name: Imprime Documento
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Pedido/ImprimeDocumento?IdDocumento=39630CB&TipoDoc=R&IdImp=8&IdUser=IAE
+  params:
+    - name: IdDocumento
+      value: 39630CB
+      type: query
+    - name: TipoDoc
+      value: R
+      type: query
+    - name: IdImp
+      value: "8"
+      type: query
+    - name: Etiquetas
+      value: ""
+      type: query
+      disabled: true
+    - name: IdUser
+      value: IAE
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Facturación: Imprime Documento
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Facturación de Pedidos — Impresión de la Factura o Remisión y sus Etiquetas**
+  **Imprime** la factura de crédito o la remisión de contado ya timbrada en la impresora que eligió el usuario; después imprime las **etiquetas de embarque** (y las de bultos del almacén `FUG`) cuando aplican y manda un **correo de bitácora** con lo que ocurrió en cada paso. Es el último paso del modo carácter al facturar. **Un solo servicio atiende crédito y contado**; el tipo de documento se indica en `TipoDoc` o se detecta por el folio.
+  Port de `vtac2063.p` (factura) y `vtac2073.p` (remisión) con la selección de impresora de `cieimpr13.p` / `cietpim3.p`, y de las etiquetas de `etia0180.p`, sin pantalla.
+  Programa servidor: `pedimprime.p` · Procedimiento: `imprimeDocumento`. Módulo `/Ventas/Pedidos/`.
+
+  > **Impresión automática (2026-11-12):** [GeneraFactura](pedfactura-GeneraFactura.md) y [GeneraRemisionContado](pedfactura-GeneraRemisionContado.md) ya mandan el documento a la impresora al terminar, sin preguntar al vendedor (ver su sección 10.2). El front **no** llama este servicio. Queda disponible para imprimir un documento que quedó pendiente de impresora o para mandarlo a otra impresora. El catálogo de [Impresoras](pedimprime-Impresoras.md) existe, pero no se usa en el front.
+
+  > En la impresión automática una impresora no válida o un folio sin regla **no** regresan error antes de tiempo: el documento queda pendiente de impresora, las etiquetas se imprimen y la bitácora lo avisa.
+
+  > **Solo se pregunta una impresora:** la del documento. Las etiquetas no preguntan; salen en la impresora de etiquetas fija del almacén, igual que en el carácter.
+
+  > **La impresora se valida antes que todo:** si el número de impresora no es válido, el servicio responde el motivo y no busca el documento, no genera archivos, no imprime y no manda correo.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Pedido/ImprimeDocumento
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que imprime. Vacío → *"Se requiere el usuario (IdUser)."*
+  **`IdDocumento`** · STRING · ✅ — Folio de la factura (`IdFactura`) o de la remisión (`IdRemision`)
+  **`TipoDoc`** · STRING · ❌ — Tipo de documento
+  - `F` Factura de crédito · `R` Remisión de contado · Vacío = se busca el folio primero como factura y luego como remisión
+
+  **`IdImp`** · STRING · ❌ — Número de impresora que captura el vendedor (`IdImp` del catálogo de impresoras)
+  - Vacío = impresora del almacén del usuario (`02B`, `11`, `12`); otro almacén debe mandarla
+  - Es lo primero que se valida: debe existir, estar configurada para imprimir y no ser la `h`
+
+  **`Etiquetas`** · STRING · ❌ — Qué hacer con las etiquetas
+  - Vacío = automático: se imprimen si aplican y no se habían impreso · `SI` = imprimirlas aunque ya se hubieran impreso · `NO` = no imprimirlas (reimpresión del documento)
+
+  ---
+
+  ## 5. Body
+
+  No aplica (todo por query string).
+
+  ---
+
+  ## 6. Headers
+
+  ```
+  Content-Type: application/json
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST .../Pedido/ImprimeDocumento?IdUser=olds&IdDocumento=2136620&TipoDoc=F&IdImp=7&Etiquetas=
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ### Éxito
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Factura 2136620 enviada a la impresora FACTURAS CEDIS (2 impresiones). Etiquetas de embarque impresas."
+    }
+  }
+  ```
+
+  ### Error
+
+  ```json
+  { "response": { "IdError": true, "Respuesta": "La factura 2136620 aun no esta timbrada; no se puede imprimir." } }
+  { "response": { "IdError": true, "Respuesta": "La impresora 99 no existe. Verifique el numero de impresora." } }
+  { "response": { "IdError": true, "Respuesta": "La impresora 15 no esta configurada para imprimir. Elija otra impresora." } }
+  { "response": { "IdError": true, "Respuesta": "Indique la impresora donde se va a imprimir el documento." } }
+  { "response": { "IdError": true, "Respuesta": "No se pudo enviar la factura 2136620 a la impresora FACTURAS CEDIS. Revise la impresora o elija otra. Etiquetas de embarque impresas." } }
+  ```
+
+  ---
+
+  ## 9. Campos de respuesta
+
+  **`IdError`** · BOOLEAN — `true` = el documento no se imprimió (o no salieron todas las impresiones)
+  **`Respuesta`** · STRING — impresora y número de impresiones enviadas, más una frase corta sobre las etiquetas cuando se imprimieron o fallaron; o el motivo del error
+
+  > El detalle completo (cada paso, comando usado, por qué hubo o no etiquetas) va en el correo de bitácora, no en la respuesta.
+
+  ---
+
+  ## 10. Qué hace
+
+  1. **Valida** usuario, folio, tipo y el parámetro `Etiquetas`.
+  2. **Valida la impresora** antes de hacer cualquier otra cosa: la de `IdImp`, o la del almacén del usuario si no llega. Si no es válida termina aquí, sin correo.
+  3. **Busca el documento** en `Factura` o `Remision`.
+  4. **Exige timbre:** el documento debe estar timbrado y vigente. Sin timbre o cancelado no imprime.
+  5. **Calcula las copias** con las reglas del carácter (ver 10.1).
+  6. **Genera el PDF** del CFDI al vuelo y lo convierte al formato de impresión. A los archivos generados se les dan permisos completos para que cualquier usuario del servidor los pueda leer o borrar. El PDF es necesario: la impresora recibe el formato que sale de él, y el PDF no se guarda en ningún lado, se pide al servicio de timbrado en cada impresión (es el paso más lento; ver los tiempos en el correo).
+  7. **Manda las impresiones** a la impresora.
+  8. **Imprime las etiquetas** de embarque y de bultos `FUG` cuando aplican (ver 10.2).
+  9. Registra la operación en auditoría y **manda el correo de bitácora** (ver 10.3).
+
+  ---
+
+  ## 10.1 Reglas de copias (iguales al modo carácter)
+
+  **Factura de crédito**
+
+  - Con transporte: 4 copias.
+  - Sin transporte y RFC de persona moral (12 posiciones): 2 copias.
+  - En otro caso: 1 copia.
+  - **Copia de embarque:** entrega 12 a 19 (excepto 16). No aplica a los usuarios `mecn, saul, sis, franc, sge, gee` ni a folios que empiezan con `4`.
+  - Con 1 copia o con copia de embarque se imprime además un segundo juego: 1 impresión; si es de embarque, 3 impresiones (con 1 copia) o 2 (con más copias).
+
+  **Remisión de contado**
+
+  - Con transporte: 4 copias.
+  - Entrega 16: 3 copias.
+  - En otro caso: 2 copias.
+
+  **Impresora**
+
+  - `IdImp` debe existir en el catálogo y tener comando de impresión.
+  - La impresora `h` no es válida.
+  - Sin `IdImp`: `02B` → CEDIS, `11` → Saltillo, `12` → Chihuahua. Otro almacén responde *"Indique la impresora..."*.
+  - Estas validaciones se hacen antes de buscar el documento; si fallan no hay impresión, archivos ni correo.
+
+  ---
+
+  ## 10.2 Etiquetas (iguales al modo carácter)
+
+  **Etiquetas de embarque**
+
+  - Aplican solo si la entrega es mayor a 10 **o** el almacén del usuario es `02B`.
+  - No se imprimen si algún pedido del documento ya estaba remisionado (se imprimieron al remisionar; evita duplicarlas).
+  - No preguntan impresora. Salen en la impresora de etiquetas del almacén:
+
+  | Almacén | Impresora de etiquetas |
+  |---------|------------------------|
+  | `02B`   | `bar7`; `bar9` si la entrega es 16 o el cliente es 1186 / 32851 |
+  | `12`    | Chihuahua |
+  | Otros   | No imprimen etiqueta de embarque |
+
+  - La etiqueta lleva el usuario que imprime y queda registrada en el control de seguridad de etiquetas.
+
+  **Aviso a CEDIS por pedido remisionado**
+
+  - Cuando las etiquetas no se imprimen porque el pedido ya estaba remisionado, se manda a CEDIS el mismo correo del carácter: asunto `Facturacion de pedido remisionado` y texto *"En la factura X se encontraron pedidos remisionados y no se imprimieron sus etiquetas para evitar impresiones duplicadas"*.
+  - Factura de crédito: almacén `02B` y más de un pedido en la factura.
+  - Remisión de contado: almacén `02B`, o almacén `11` con más de un pedido en la remisión.
+  - Mismo destinatario que el carácter. Único cambio: Sistemas va en copia oculta.
+  - Con `Etiquetas=NO` no se manda. Una reimpresión en automático lo vuelve a mandar.
+  - En el servidor de desarrollo el correo se redirige a Sistemas y no llega a CEDIS.
+
+  **Etiquetas de bultos (`FUG`)**
+
+  - Solo cuando el almacén del usuario es `FUG`: una etiqueta por bulto y la de bultos facturados, por cada pedido del documento, en la impresora de empaque de `FUG`.
+
+  **Parámetro `Etiquetas`**
+
+  - Vacío (automático): las de embarque se imprimen una sola vez por documento; si ya se imprimieron no se repiten.
+  - `SI`: se imprimen aunque ya se hubieran impreso.
+  - `NO`: no se imprimen. Usarlo al reimprimir un documento, sobre todo en `FUG`, donde las etiquetas de bultos no tienen marca de "ya impresas".
+
+  **Las etiquetas no dependen de que la hoja haya salido:** si el documento es imprimible (timbrado e impresora válida) las etiquetas se imprimen aunque falle la impresora de facturas, igual que en el carácter.
+
+  ---
+
+  ## 10.3 Correo de bitácora
+
+  Cada intento de impresión de un documento existente (factura de crédito o remisión de contado) con una impresora válida manda un correo interno a Sistemas (tarjeta estándar ADOSA), se haya impreso o no.
+
+  - **Asunto:** `Bitacora de impresion - Factura 2136620 - OK`, `- CON ERROR` o `- PENDIENTE DE IMPRESORA` (impresión automática sin impresora válida).
+  - **Al facturar es el correo único:** el asunto es `Facturacion de pedido - Factura 2136620 (Pedido ...) - OK`, `- TIMBRADO PENDIENTE`, `- PENDIENTE DE IMPRESORA` o `- IMPRESION CON ERROR`, y abre con la sección "Facturación y timbrado" (timbrado, folio electrónico, motivo si quedó pendiente y resultado).
+  - **Tiempos:** cada paso trae cuántos segundos tardó y los datos traen el tiempo total de la impresión.
+  - **Origen de la impresión:** automática al facturar o solicitada desde este servicio.
+  - **Resultado general** en verde (correcto), rojo (error) o ámbar (pendiente de impresora), con el mismo texto de la `Respuesta`.
+  - **Datos:** documento, pedido(s), cliente, vendedor, monto, impresora, impresiones enviadas, cuántos procesos adicionales se ejecutaron y cuáles, número de archivos generados, quién imprimió, almacén, fecha y hora.
+  - **Qué ocurrió, paso a paso:** un renglón numerado por cada paso de la impresión del documento, con su detalle y su resultado a color:
+
+  | Resultado | Color | Significado |
+  |-----------|-------|-------------|
+  | Correcto  | Verde | El paso salió bien |
+  | Aviso     | Ámbar | Salió, pero el comando regresó una advertencia |
+  | Error     | Rojo  | El paso falló |
+  | No aplica | Gris  | El paso no correspondía o se omitió, con el motivo |
+
+  Pasos: impresora, documento timbrado, copias, PDF del CFDI, formato de impresión e impresión del documento.
+
+  - **Procesos adicionales:** lo que se ejecutó además de imprimir el documento, cada uno con su detalle y su resultado: *Ejecutado* (verde), *Ejecutado con aviso* (ámbar), *Falló* (rojo) o *No se ejecutó* (gris, con el motivo). Son las etiquetas de embarque, el aviso a CEDIS (solo con pedido remisionado) y las etiquetas de bultos `FUG`.
+  - **Archivos generados:** ruta completa y tamaño de cada archivo que se creó en el servidor:
+
+  | Proceso | Archivo |
+  |---------|---------|
+  | PDF del CFDI | `/usr3/tmp/<serie><folio fiscal>.pdf` |
+  | PostScript del PDF | `/usr3/tmp/<serie><folio fiscal>.ps` |
+  | Formato de impresión | `/usr3/tmp/<folio>f.ps` y, con segundo juego, `<folio>f1.ps` |
+  | Etiquetas de embarque | `/tmp/EER<usuario><hora>.lst` |
+  | Etiquetas de bultos `FUG` | `/tmp/BltR<usuario><hora>...lst` y `/tmp/EFbR<usuario><hora>...lst` |
+
+  ---
+
+  ## 10.4 Diferencias contra el carácter
+
+  - El carácter no revisa si el envío a la impresora falló; este servicio sí avisa cuando el comando de impresión no existe o no se pudo ejecutar.
+  - El aviso a CEDIS por pedido remisionado sale al imprimir (el carácter lo manda al facturar) y lleva a Sistemas en copia oculta.
+  - Las etiquetas de bultos `FUG` salen al imprimir; el carácter las saca al facturar. Para el usuario es el mismo momento.
+  - No aplican a un documento generado por REST: ticket de venta (`TipoVenta = 1`), comprobantes anteriores al timbrado actual (el servicio responde que se impriman desde la reimpresión del sistema) y bitácora de reimpresión.
+
+  ---
+
+  ## 11. Notas técnicas / QA (antes de producción)
+
+  1. **Compilar en PDSOE** `pedimprime.p` y `programas/etia0180_rest.p` (usa `programas/etia0181_rest.i` a `etia0185_rest.i`), y publicar. El binding se registró a mano en `resourceModel.xml`, `pedimprime.pidl` y `adapters.pamf`.
+  2. El usuario del servicio PASOE debe poder ejecutar `pdftops`, `facpdf` y los comandos de las impresoras (facturas y etiquetas), y escribir en `/usr3/tmp` y `/tmp`. Si alguno falta, el paso sale en rojo en la bitácora con el código que regresó el comando.
+  3. Usa del servidor: `regenerarpdf_factura.p`, `regenerarpdf_remision.p` y, solo en `FUG`, `etic0033.p` y `etic0040.p`.
+  4. **Probar en DEV** imprimiendo una factura y una remisión y comparar el número de hojas y las etiquetas contra el carácter.
+
+  ---
+
+  ## 12. Plan de Pruebas
+
+  | # | Caso | Esperado |
+  |---|------|----------|
+  | P1 | Sin `IdUser` o sin `IdDocumento` | Mensaje de dato requerido; sin correo |
+  | P2 | Factura timbrada, `TipoDoc=F`, `IdImp` válido | Sale impresa; correo de bitácora en verde |
+  | P3 | Remisión timbrada, `TipoDoc=R` | Sale impresa con 2, 3 o 4 copias según entrega/transporte |
+  | P4 | Folio sin `TipoDoc` | Detecta si es factura o remisión |
+  | P5 | Documento sin timbre | `"...aun no esta timbrada..."`; bitácora en rojo en el paso 2 |
+  | P6 | `IdImp` inexistente | `"La impresora ... no existe..."`; no imprime, no genera archivos y no manda correo |
+  | P6b | `IdImp` inexistente y folio inexistente | Responde primero el error de la impresora |
+  | P7 | Sin `IdImp`, usuario de `02B` | Imprime en la impresora de CEDIS |
+  | P8 | Usuario `02B`, pedido no remisionado | Etiqueta de embarque impresa; bitácora lo indica |
+  | P9 | Pedido ya remisionado | Sin etiqueta; bitácora: "ya estaba remisionado" |
+  | P9b | Remisionado, `02B`, varios pedidos | Llega el aviso a CEDIS con copia oculta a Sistemas; paso "Aviso a CEDIS" en verde |
+  | P9c | Remisionado, factura de un solo pedido | Sin aviso; paso "Aviso a CEDIS" en gris |
+  | P10 | Segunda llamada del mismo documento | Hojas otra vez; etiquetas no se repiten |
+  | P11 | Segunda llamada con `Etiquetas=SI` | Etiquetas se repiten |
+  | P12 | `Etiquetas=NO` | Sin etiquetas; bitácora: "omitidas" |
+  | P13 | Entrega 10 o menor, usuario de otro almacén | Sin etiqueta; bitácora: "no aplican" |
+  | P14 | Comparar contra el carácter | Mismo número de hojas y misma etiqueta |
+  | P15 | Revisar el correo de bitácora | Trae "Procesos adicionales" y "Archivos generados" con rutas y tamaños; los archivos existen en el servidor |
+  | P16 | Facturar crédito, folio que inicia en `2` | Sale en la impresora `8` sin preguntar; bitácora `OK` con origen automático |
+  | P17 | Facturar crédito, folio que inicia en `3` | Sale en la impresora `J2` |
+  | P18 | Facturar contado, penúltima letra `C` / `F` | Sale en la `8` / `J2` |
+  | P18b | Facturar (crédito o contado) un pedido del almacén `11` | Sale en la impresora `SATEF`, sin importar el folio |
+  | P18c | Facturar (crédito o contado) un pedido del almacén `12` | Sale en la impresora `CHFAC`, sin importar el folio |
+  | P19 | Facturar con folio fuera de las reglas | La factura se genera normal; bitácora `PENDIENTE DE IMPRESORA`; etiquetas sí salen |
+  | P20 | Impresora `8` o `J2` no dada de alta | Igual que P19: no detiene la facturación |
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

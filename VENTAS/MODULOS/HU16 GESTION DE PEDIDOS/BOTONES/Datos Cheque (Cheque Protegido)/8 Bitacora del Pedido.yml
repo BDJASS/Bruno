@@ -1,0 +1,44 @@
+info:
+  name: 8 Bitacora del Pedido
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Bitacora?IdPedido=2012239&Resto=0
+  params:
+    - name: IdPedido
+      value: "2012239"
+      type: query
+    - name: Resto
+      value: "0"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Verificación — Bitácora del pedido después de guardar el cheque
+
+  Servicio existente (Bitácora Pedidos); se usa para comprobar lo que grabó el POST.
+
+  **Campos que debe mostrar el guardado del cheque** (solo los que cambiaron):
+
+  | Campo | Descr |
+  |------:|-------|
+  | 1240 | `Id-BancoChP` |
+  | 1250 | `CuentaChP` |
+  | 1260 | `NumChP` |
+  | 1270 | `AutChP` |
+  | 1360 | `UsuarioChP` |
+  | 1090 | `PagAnt (cheque protegido)` |
+
+  Cada renglón trae `ValorOld`, `ValorNuevo`, `IdUser`, `FecReg` y `Hora`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

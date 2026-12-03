@@ -1,7 +1,0 @@
-info:
-  name: Pedidos Cancelados
-  type: folder
-  seq: 1
-
-request:
-  auth: inherit

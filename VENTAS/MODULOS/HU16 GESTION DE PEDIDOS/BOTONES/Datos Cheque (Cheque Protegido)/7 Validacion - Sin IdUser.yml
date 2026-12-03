@@ -1,0 +1,45 @@
+info:
+  name: 7 Validacion - Sin IdUser
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido
+  body:
+    type: json
+    data: |
+      {
+        "ttChequeProtIn": [
+          {
+            "IdPedido": "2012239",
+            "Resto": 0,
+            "IdBanco": 2,
+            "CtaCheq": "0123456789",
+            "NumCheq": "4521",
+            "Autorizacion": 9999
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Validación — Sin IdUser
+
+  No escribe nada.
+
+  **Esperado:**
+
+  ```json
+  { "response": { "IdError": true, "Respuesta": "Se requiere el usuario (IdUser)." } }
+  ```
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

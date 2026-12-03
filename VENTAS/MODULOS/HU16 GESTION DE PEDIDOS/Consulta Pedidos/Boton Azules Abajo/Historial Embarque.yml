@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/HistorialEmbarque?IdUser=olds&IdPedido=2974643&Resto=0
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/HistorialEmbarque?IdUser=olds&IdPedido=2963996&Resto=0
   params:
     - name: IdUser
       value: olds
       type: query
     - name: IdPedido
-      value: "2974643"
+      value: "2963996"
       type: query
     - name: Resto
       value: "0"
@@ -23,6 +23,7 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true
 
 docs: |
   # Servicio REST — Historial de Embarques de un Pedido

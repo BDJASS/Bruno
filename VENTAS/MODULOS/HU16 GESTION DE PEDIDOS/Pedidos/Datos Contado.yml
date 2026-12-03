@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Pedido/DatosGeneralesContado?IdPedido=2981608&Resto=0&IdUser=olds
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Pedido/DatosGeneralesContado?IdPedido=2009089&Resto=0&IdUser=olds
   params:
     - name: IdPedido
-      value: "2981608"
+      value: "2009089"
       type: query
     - name: Resto
       value: "0"
@@ -23,6 +23,7 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true
 
 docs: |
   # Servicio REST — Facturación Contado: GET Completo

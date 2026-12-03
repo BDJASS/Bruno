@@ -1,0 +1,149 @@
+info:
+  name: 1 Consulta Datos Cheque
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido?IdPedido=2001945&Resto=0
+  params:
+    - name: IdPedido
+      value: "2001945"
+      type: query
+    - name: Resto
+      value: "0"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Pedidos: Consulta Datos del Cheque Protegido
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Pedidos — Datos del Cheque Protegido (consulta)**
+  Regresa los datos del cheque protegido guardados en el pedido-resto para llenar el modal del botón **Datos Cheque** de Gestión de Pedidos.
+  Ticket 4212 (back) · Ticket 4213 (front). Reemplaza la consulta del call center.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido; acepta folios con letra (p. ej. `N182442`)
+  **`Resto`** · STRING · ❌ — Resto del pedido. Vacío = `0`
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Headers
+
+  ```
+  Content-Type: application/json
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Ventas/Pedidos/ChequeProtegido?IdPedido=2012239&Resto=0
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  *Ejemplo ilustrativo.*
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Cheque protegido.",
+      "ttChequeProt": {
+        "ttChequeProt": [
+          {
+            "IdPedido": "2012239", "Resto": 0, "IdCliente": 18312,
+            "FEFormaPago": "02", "IdCond": 0, "PagAnt": false,
+            "IdBanco": 2, "NomBanco": "BANAMEX",
+            "CtaCheq": "0123456789", "NumCheq": "4521", "Autorizacion": 9999,
+            "Protegido": true,
+            "Usuario": "OLDS", "UsuarioNom": "NOMBRE DEL USUARIO",
+            "Fecha": "2026-12-03", "Hora": "10:15:22"
+          }
+        ]
+      }
+    }
+  }
+  ```
+
+  Sin datos capturados: mismo renglón con `IdBanco = 0`, `Protegido = false` y `Respuesta = "El pedido no tiene datos de cheque protegido."`
+
+  ---
+
+  ## 9. Campos de la respuesta `ttChequeProt`
+
+  **`IdPedido`** · STRING — Folio del pedido
+  **`Resto`** · INTEGER — Resto
+  **`IdCliente`** · INTEGER — Cliente del pedido (para consultar sus chequeras)
+  **`FEFormaPago`** · STRING — Forma de pago; el botón aplica solo con `02`
+  **`IdCond`** · INTEGER — Condición (`0` = contado)
+  **`PagAnt`** · BOOLEAN — Pago anticipado
+  **`IdBanco`** · INTEGER — Banco del cheque (`0` = sin capturar)
+  **`NomBanco`** · STRING — Nombre del banco
+  **`CtaCheq`** · STRING — Cuenta bancaria
+  **`NumCheq`** · STRING — Número de cheque
+  **`Autorizacion`** · INTEGER — Autorización de la protección
+  **`Protegido`** · BOOLEAN — `true` = tiene autorización (> 0)
+  **`Usuario`** · STRING — Usuario que capturó la protección
+  **`UsuarioNom`** · STRING — Nombre del usuario
+  **`Fecha`** · DATE — Fecha de la protección
+  **`Hora`** · STRING — Hora (`HH:MM:SS`)
+
+  ---
+
+  ## 10. Validaciones
+
+  **Sin `IdPedido`** → `IdError: true` — `"Se requiere el IdPedido."`
+  **Resto no numérico** → `IdError: true` — `"Numero de resto invalido."`
+  **Pedido-resto inexistente** → `IdError: true` — `"Folio de pedido-resto inexistente, verifique..."`
+
+  ---
+
+  ## 11. Resultado
+
+  ⏳ Pendiente: mapeo REST, compilar y publicar en DEV.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

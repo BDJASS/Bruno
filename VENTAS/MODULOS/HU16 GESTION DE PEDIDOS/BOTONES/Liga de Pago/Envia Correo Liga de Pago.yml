@@ -5,10 +5,10 @@ info:
 
 http:
   method: POST
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/EnviaCorreo?IdPedido=2983121&Resto=0&IdUser=olds&Mail=desarrollo10@adosa.com.mx&Contenido=
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/EnviaCorreo?IdPedido=2993942&Resto=0&IdUser=olds&Mail=desarrollo10@adosa.com.mx
   params:
     - name: IdPedido
-      value: "2983121"
+      value: "2993942"
       type: query
     - name: Resto
       value: "0"
@@ -20,8 +20,9 @@ http:
       value: desarrollo10@adosa.com.mx
       type: query
     - name: Contenido
-      value: ""
+      value: e
       type: query
+      disabled: true
   auth: inherit
 
 settings:
@@ -29,6 +30,7 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true
 
 docs: |
   # Servicio REST — Pedidos: Envía Liga de Pago por Correo

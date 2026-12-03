@@ -5,28 +5,44 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Gestion/Consulta?IdUser=olds&IdPedido=2002555
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Gestion/Consulta?IdUser=jpom&IdPedido=2997747
   params:
+    - name: IdUser
+      value: jpom
+      type: query
     - name: ctFecRegIni
-      value: 01/08/2026
+      value: 20/10/2026
       type: query
       disabled: true
     - name: ctFecRegFin
-      value: 07/09/2026
+      value: 21/11/2026
+      type: query
+      disabled: true
+    - name: IdCliente
+      value: "55303"
+      type: query
+      disabled: true
+    - name: ReqCte
+      value: "123456789"
+      type: query
+      disabled: true
+    - name: IdPedido
+      value: "2997747"
+      type: query
+    - name: Pendiente
+      value: "true"
       type: query
       disabled: true
     - name: IdEstatus
       value: "99"
       type: query
       disabled: true
-    - name: IdUser
-      value: olds
-      type: query
-    - name: IdPedido
-      value: "2002555"
-      type: query
     - name: Ubicaciones
       value: 11T
+      type: query
+      disabled: true
+    - name: IdVendedor
+      value: "1235"
       type: query
       disabled: true
   auth: inherit
@@ -54,6 +70,8 @@ docs: |
   > Ajuste 2026-11-03 (ticket 3796): se agrega `Adelantado` (factura por adelantado) para el indicador "FA" del grid.
 
   > Ajuste 2026-11-05 (ticket 3819): se agregan los datos de **Solicitud de Cancelación** (`SolCanc`, `SolCancUsu`, `SolCancNom`, `SolCancFec`, `SolCancHora`, `SolCancMotivo`), de **Cancelación del pedido por CEDIS** (`PedCanc`, `CancUsu`, `CancNom`, `CancFec`, `CancHora`) y del **documento de venta** (`IdFactura`, `FecFactura`, `IdFuente`). Los parámetros de entrada y el formato de respuesta (`IdError`, `Respuesta`, `ttPedidoLee`) no cambian.
+
+  > Ajuste 2026-11-30 (ticket 4167): se agrega `PasoReja` para el botón **Pausa en reja** del grid. Regla confirmada por Ing. Francisco: `PasoReja = true` → botón de pausa **apagado**; `PasoReja = false` → botón de pausa **prendido**; `PausaReja = true` → se puede **quitar** la pausa (ver sección 13, punto 11). Los parámetros de entrada no cambian.
 
   ---
 
@@ -86,9 +104,12 @@ docs: |
   **`ctFecRegIni`** · STRING · ⚠️ — Fecha inicial de registro (`MM/DD/YYYY`) · **Obligatoria si NO se envía `IdPedido`**
   **`ctFecRegFin`** · STRING · ⚠️ — Fecha final de registro (`MM/DD/YYYY`) · **Obligatoria si NO se envía `IdPedido`**
 
-  > ⚠️ = Condicional. Si no se especifica `IdPedido`, el rango de fechas (`ctFecRegIni` **y** `ctFecRegFin`) es obligatorio.
+  > ⚠️ = Condicional. Si no se especifica `IdPedido`, el rango de fechas (`ctFecRegIni` **y** `ctFecRegFin`) es obligatorio, salvo con `Pendiente = true` o con búsqueda por `ReqCte` + `IdCliente`.
   **`IdEstatus`** · STRING · ❌ — Estatus del pedido
-  **`ReqCte`** · STRING · ❌ — Requisición del cliente
+  **`ReqCte`** · STRING · ❌ — Requisición del cliente / O.C. (coincidencia exacta)
+  - Sin `IdPedido`, **exige `IdCliente`**; sin cliente responde `IdError: true` — `"Para buscar por requisicion del cliente (O.C.) es necesario indicar el numero de cliente."`
+  - Con cliente la lectura es directa (índice `ReqCte + Id-Cliente`), las fechas son opcionales y puede regresar varios pedidos (ticket 4150)
+  - Vendedor, RFC, fechas, ubicaciones, `IdEstatus` y `Pendiente` se aplican como filtro adicional
   **`Ubicaciones`** · STRING · ❌ — Ubicaciones de venta (`Id-UbiVta`) permitidas en el listado por rango de fechas. Lista separada por comas
   - Vacío = `11T,12F,12T,COM,ESP,GER,MFR,MLA,MLO` (ubicaciones de operación propia)
   - **No aplica** cuando se busca por `IdPedido`: el folio puede pertenecer a cualquier otra ubicación y es válido consultarlo
@@ -144,6 +165,7 @@ docs: |
         "Pagado": false,
         "PagAnt": false,
         "PausaReja": false,
+        "PasoReja": false,
         "IdLiga": "",
         "Ubi": "MLA",
         "Plazo": 0,
@@ -184,6 +206,7 @@ docs: |
         "Pagado": false,
         "PagAnt": false,
         "PausaReja": false,
+        "PasoReja": true,
         "IdLiga": "",
         "Ubi": "MLA",
         "Plazo": 30,
@@ -230,7 +253,8 @@ docs: |
   **`BckOrd`** · INT — Política de backorder (`Pedido.bckOrd`)
   **`Pagado`** · BOOLEAN — `true` = pedido pagado
   **`PagAnt`** · BOOLEAN — `true` = pago anticipado
-  **`PausaReja`** · BOOLEAN — `true` = el pedido tiene pausa en reja (`Pedido.PausaReja`)
+  **`PausaReja`** · BOOLEAN — `true` = el pedido tiene pausa en reja (`Pedido.PausaReja`); habilita **Quitar pausa** (ticket 4167)
+  **`PasoReja`** · BOOLEAN — `true` = el pedido ya pasó reja → botón **Pausa en reja apagado**; `false` = no ha pasado → botón **prendido** (`EstPedido.PasoReja`; sin registro en `EstPedido` = `false`) (ticket 4167)
   **`IdLiga`** · STRING — Ligas del pedido (`Pedido.Id-Liga`); **vacío = no ligado**, con valor = ligado (prefijo `F` = liga de facturación, `E` = liga de embarque)
   **`Ubi`** · STRING — Ubicación de venta del pedido (`Pedido.Id-UbiVta`)
   **`Plazo`** · INT — Plazo del pedido (`Pedido.Plazo`)
@@ -270,6 +294,7 @@ docs: |
   | Pedido/Resto/Vendedor/Cliente/Estatus no numéricos | `IdError: true` — mensaje correspondiente |
   | Fechas inválidas | `IdError: true` — `"Fecha inicial invalida."` / `"Fecha final invalida."` |
   | Sin `IdPedido` y sin rango de fechas completo | `IdError: true` — `"Si no se especifica el pedido, el rango de fechas (ctFecRegIni y ctFecRegFin) es obligatorio."` |
+  | `ReqCte` sin `IdPedido` ni `IdCliente` | `IdError: true` — `"Para buscar por requisicion del cliente (O.C.) es necesario indicar el numero de cliente."` |
   | Folio (7 dígitos) inexistente | `IdError: true` — `"No existe pedido con ese folio."` o motivo de cancelación (`LogBaja`) |
 
   ---
@@ -313,6 +338,15 @@ docs: |
   8. **Solicitud de Cancelación / Cancelación (ticket 3819):** se leen del mismo registro `Pedido` que ya recorre la consulta, así que no hay consulta extra por renglón; solo se busca el nombre en `Empleado` (por `Iniciales`, mismo criterio que `/Ventas/Pedidos/SolicitudCancelacion`) cuando la bandera está activa y hay usuario. Los datos de cada bloque se envían únicamente si su bandera es `true`. `CancHora` queda vacío porque `Pedido` solo tiene `Cancelado`, `FecCancel` y `UsuarioCanc`; para llenarlo haría falta agregar un campo de hora de cancelación a la tabla y grabarlo en el proceso de cancelación de CEDIS.
   9. **`FecFactura` (ticket 3819):** `Pedido.Id-Factura` puede ser folio de factura o de remisión y el pedido no indica cuál. Se busca primero en `Factura` (`Id-Factura` + `Id-Cliente` del pedido) y, si no existe, en `Remision` (`Id-Remision` + `Id-Cliente`); se toma su `FecReg`. El `Id-Cliente` evita tomar un folio igual de otro cliente. Se devuelve la fecha aunque el documento esté cancelado. Sin folio o sin documento → `null`.
   10. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
+  11. **Botón Pausa en reja (ticket 4167, 2026-11-30):** el botón se había inhabilitado por la matriz de botones por estatus; el Ing. Francisco confirmó que se gobierna con 2 campos que el front coloca en este grid:
+
+      | Condición          | Pausa    | Quitar pausa |
+      |--------------------|----------|--------------|
+      | `PasoReja = true`  | Apagado  | —            |
+      | `PasoReja = false` | Prendido | —            |
+      | `PausaReja = true` | —        | Prendido     |
+
+      `PasoReja` reusa el mismo sondeo de `EstPedido` de `TieneSeguimiento` / `FacturaSI` (sin lecturas extra). Sin registro en `EstPedido` sale `false`, pero en ese caso `PUT /Ventas/Pedidos/PausaReja` responde *"Verifique que el pedido no haya pasado reja."* (exige `EstPedido.PasoReja = FALSE`); por eso se recomienda prender **Pausa** solo con `TieneSeguimiento = true`, `PasoReja = false` y `PausaReja = false`. **Quitar pausa** (`DELETE /Ventas/Pedidos/PausaReja`) solo con `PausaReja = true`. Ejemplo: `GET .../Ventas/Pedidos/Gestion/Consulta?IdUser=jpom&IdPedido=2011921`.
 
   ---
   **Desarrollado por:** SIS10 - JASS

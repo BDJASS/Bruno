@@ -1,0 +1,158 @@
+info:
+  name: Impresoras
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Pedido/Impresoras?IdUser=olds
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Facturación: Impresoras
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Facturación de Pedidos — Catálogo de Impresoras**
+  Devuelve las impresoras del sistema para que el front pregunte **en qué impresora** se imprime la factura de crédito o la remisión de contado, igual que la pantalla *"Impresora"* del modo carácter al terminar de facturar. Marca como **predeterminada** la impresora del almacén del usuario (la de la impresión automática de CEDIS).
+  **Solo lectura.** Se usa junto con [ImprimeDocumento](pedimprime-ImprimeDocumento.md).
+  Programa servidor: `pedimprime.p` · Procedimiento: `listaImpresoras`. Módulo `/Ventas/Pedidos/`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Pedido/Impresoras
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que va a imprimir. De su almacén sale la impresora predeterminada.
+
+  ---
+
+  ## 5. Body
+
+  No aplica (todo por query string).
+
+  ---
+
+  ## 6. Headers
+
+  ```
+  Content-Type: application/json
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Pedido/Impresoras?IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ### Éxito (nombres y números de ejemplo)
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "3 impresora(s).",
+      "ttImpresora": {
+        "ttImpresora": [
+          { "IdImp": "7",  "Nombre": "FACTURAS CEDIS", "TipoForma": 5, "Predeterminada": true },
+          { "IdImp": "17", "Nombre": "VENTAS",         "TipoForma": 1, "Predeterminada": false },
+          { "IdImp": "25", "Nombre": "CREDITO",        "TipoForma": 1, "Predeterminada": false }
+        ]
+      }
+    }
+  }
+  ```
+
+  ### Error
+
+  ```json
+  { "response": { "IdError": true, "Respuesta": "Se requiere el usuario (IdUser)." } }
+  { "response": { "IdError": true, "Respuesta": "El usuario xxx no existe." } }
+  ```
+
+  ---
+
+  ## 9. Campos de respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar
+  **`Respuesta`** · STRING — número de impresoras o motivo del error
+
+  ### `ttImpresora`
+
+  **`IdImp`** · STRING — Número de impresora; es el valor que se manda en `IdImp` al imprimir
+  **`Nombre`** · STRING — Nombre de la impresora
+  **`TipoForma`** · INTEGER — Tipo de forma de la impresora (informativo; `5` = facturas)
+  **`Predeterminada`** · BOOLEAN — `true` = impresora del almacén del usuario; el front la deja preseleccionada
+
+  ---
+
+  ## 10. Reglas y comportamiento
+
+  1. Lista **todas** las impresoras registradas, ordenadas por número. El carácter acepta cualquiera (su filtro por tipo de forma está desactivado).
+  2. No se listan la impresora `h` (el carácter la rechaza al imprimir) ni las que no tienen comando de impresión.
+  3. **Predeterminada por almacén del usuario** (la misma de la impresión automática del carácter):
+
+  | Almacén | Impresora |
+  |---------|-----------|
+  | `02B`   | CEDIS     |
+  | `11`    | Saltillo  |
+  | `12`    | Chihuahua |
+
+  4. Otro almacén no tiene predeterminada: el usuario debe elegir.
+  5. El comando de impresión no se regresa; es interno del servidor.
+
+  ---
+
+  ## 11. Registro en el resourceModel
+
+  Recurso `/Pedido/Impresoras`, verbo **GET**, operación `pedimprime..listaImpresoras`, parámetro `IdUser`. Registrado a mano en `resourceModel.xml`, `pedimprime.pidl` y `adapters.pamf`; falta compilar y publicar.
+
+  ---
+
+  ## 12. Plan de Pruebas
+
+  | # | Caso | Esperado |
+  |---|------|----------|
+  | P1 | Sin `IdUser` | `"Se requiere el usuario (IdUser)."` |
+  | P2 | Usuario de `02B` | Lista con la impresora de CEDIS en `Predeterminada = true` |
+  | P3 | Usuario de otro almacén | Lista sin predeterminada |
+  | P4 | Comparar contra el carácter | Mismos números de impresora que acepta la pantalla |
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -1,0 +1,178 @@
+info:
+  name: 4 Guardar Cheque - Con Chequera
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido?IdUser=olds
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+  body:
+    type: json
+    data: |
+      {
+        "ttChequeProtIn": [
+          {
+            "IdPedido": "2001945",
+            "Resto": 0,
+            "IdBanco": 2,
+            "CtaCheq": "0123456789",
+            "NumCheq": "4521",
+            "Autorizacion": 9999
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Pedidos: Guardar Datos del Cheque Protegido
+
+  > ⚠️ Escribe en la BD del ambiente seleccionado (pedido y bitácora).
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Pedidos — Guardar Cheque Protegido**
+  Valida y graba banco, cuenta, número de cheque y autorización de la protección en el pedido-resto, con bitácora y auditoría. Botón **Datos Cheque** de Gestión de Pedidos.
+  Ticket 4212 (back) · Ticket 4213 (front). Reemplaza el guardado del call center.
+  Este ejemplo: chequera elegida del grid del cliente → Autorización `9999`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que captura (debe existir); se graba como usuario de la protección
+
+  ---
+
+  ## 5. Body `ttChequeProtIn` (1 registro)
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido; acepta folios con letra
+  **`Resto`** · INTEGER · ✅ — Resto del pedido seleccionado (el call center no lo mandaba)
+  **`IdBanco`** · INTEGER · ✅ — Banco (debe existir en el catálogo)
+  **`CtaCheq`** · STRING · ✅ — Cuenta bancaria, máx. 20
+  **`NumCheq`** · STRING · ✅ — Número de cheque, máx. 10
+  **`Autorizacion`** · INTEGER · ✅ — Autorización de la protección, `1` a `999999`; `9999` si viene de chequera
+
+  ---
+
+  ## 6. Headers
+
+  ```
+  Content-Type: application/json
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  { "response": { "IdError": false, "Respuesta": "Datos del cheque protegido guardados correctamente." } }
+  ```
+
+  Con pago anticipado de contado:
+
+  ```json
+  { "response": { "IdError": false, "Respuesta": "Datos del cheque protegido guardados correctamente. Se quito el pago anticipado del pedido." } }
+  ```
+
+  ---
+
+  ## 8. Reglas
+
+  - **Forma de pago** del pedido debe ser `02` (cheque nominativo).
+  - **Pedido cancelado** → rechaza.
+  - **Chequera bloqueada** por Créditos (mismo banco y cuenta con bloqueo) → rechaza.
+  - **Cliente sin chequera** → graba igual y lo avisa en la respuesta.
+  - **Pago anticipado:** contado (`IdCond 0`) + forma de pago `02` + pago anticipado → al proteger se quita el pago anticipado.
+  - Graba usuario, fecha y hora de la protección.
+  - Pedido abierto por otro usuario → responde quién lo tiene.
+
+  ---
+
+  ## 9. Validaciones (mensajes)
+
+  **Sin `IdUser`** → `"Se requiere el usuario (IdUser)."`
+  **Usuario inexistente** → `"El usuario XXX no existe."`
+  **Body vacío** → `"No se recibieron los datos del cheque."`
+  **Sin `IdPedido`** → `"Se requiere el IdPedido."`
+  **Banco 0 o vacío** → `"Seleccione el banco del cheque."`
+  **Banco inexistente** → `"El banco N no existe en el catalogo."`
+  **Sin cheque** → `"Capture el numero de cheque."`
+  **Cheque > 10** → `"El numero de cheque admite maximo 10 caracteres."`
+  **Sin cuenta** → `"Capture la cuenta bancaria del cheque."`
+  **Cuenta > 20** → `"La cuenta bancaria admite maximo 20 caracteres."`
+  **Autorización fuera de rango** → `"Capture la autorizacion de la proteccion del cheque (1 a 999999)."`
+  **Pedido inexistente** → `"Folio de pedido-resto inexistente, verifique..."`
+  **Pedido cancelado** → `"El pedido esta cancelado."`
+  **Forma de pago ≠ 02** → `"La forma de pago del pedido no es cheque nominativo (02); no aplica cheque protegido."`
+  **Chequera bloqueada** → `"La chequera seleccionada esta bloqueada por Creditos; confirme la informacion."`
+
+  Todas con `IdError: true`.
+
+  ---
+
+  ## 10. Bitácora
+
+  Se graba en la bitácora del pedido (consulta `8 Bitacora del Pedido`), solo si el valor cambia:
+
+  | Campo | Dato |
+  |------:|------|
+  | 1240 | Banco |
+  | 1250 | Cuenta |
+  | 1260 | Número de cheque |
+  | 1270 | Autorización |
+  | 1360 | Usuario |
+  | 1090 | Pago anticipado |
+
+  ---
+
+  ## 11. Plan de Pruebas
+
+  **P1** Pedido FP 02 con chequera del cliente → guarda; bitácora con banco/cuenta/cheque/autorización
+  **P2** Cliente sin chequera (request 5) → guarda y avisa
+  **P3** Chequera bloqueada → rechaza
+  **P4** Pedido contado con pago anticipado → guarda y quita el pago anticipado (bitácora 1090)
+  **P5** Pedido con FP distinta de 02 → rechaza
+  **P6** Pedido cancelado → rechaza
+  **P7** Sin autorización (request 6) / sin IdUser (request 7) → rechaza
+  **P8** Resto distinto de 0 → graba en ese resto, no en el 0
+  **P9** Guardar dos veces con los mismos datos → la bitácora no repite renglones (solo usuario si cambia)
+
+  ---
+
+  ## 12. Resultado
+
+  ⏳ Pendiente: mapeo REST, compilar y publicar en DEV.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

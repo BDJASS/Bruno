@@ -1,0 +1,51 @@
+info:
+  name: 6 Validacion - Sin Autorizacion
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido?IdUser=olds
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+  body:
+    type: json
+    data: |
+      {
+        "ttChequeProtIn": [
+          {
+            "IdPedido": "2012239",
+            "Resto": 0,
+            "IdBanco": 2,
+            "CtaCheq": "0123456789",
+            "NumCheq": "4521",
+            "Autorizacion": 0
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Validación — Sin autorización de la protección
+
+  No escribe nada: se rechaza antes de tocar el pedido.
+
+  **Esperado:**
+
+  ```json
+  { "response": { "IdError": true, "Respuesta": "Capture la autorizacion de la proteccion del cheque (1 a 999999)." } }
+  ```
+
+  Sin autorización el cheque no se considera protegido (mismo criterio que el cambio de pedido). En el call center sí dejaba grabar y quitaba el pago anticipado.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

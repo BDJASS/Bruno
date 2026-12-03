@@ -1,0 +1,80 @@
+info:
+  name: 3 Chequeras del Cliente (Creditos)
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/GestionCliente/Chequera/Consulta?IdCliente=18312
+  params:
+    - name: IdCliente
+      value: "18312"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Chequeras del Cliente (módulo Créditos, se reutiliza)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Chequeras del Cliente**
+  Llena el grid **Chequeras del Cliente** del modal Datos Cheque. Es la misma consulta de Gestión de Clientes → Chequera de Créditos; no tiene cambios. El `IdCliente` sale de la consulta del cheque (`1 Consulta Datos Cheque`).
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/GestionCliente/Chequera/Consulta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdCliente`** · INTEGER · ✅ — Cliente del pedido
+
+  ---
+
+  ## 5. Campos de la respuesta
+
+  **`IdError`** · BOOLEAN — `true` = cliente inexistente
+  **`Respuesta`** · STRING — Mensaje
+
+  `ttBancoCliente` (0 a 3 renglones; solo posiciones con banco):
+
+  **`IdCliente`** · INTEGER — Cliente
+  **`Posicion`** · INTEGER — `1`, `2` o `3`
+  **`IdBanco`** · INTEGER — Banco de la chequera
+  **`CuentaBancaria`** · STRING — Cuenta
+  **`Bloqueado`** · BOOLEAN — `true` = bloqueada por Créditos
+
+  ---
+
+  ## 6. Uso en el modal
+
+  - Al seleccionar una chequera: llenar Banco y Cuenta y poner Autorización = `9999`.
+  - `Bloqueado = true` → no dejar seleccionarla: *"Chequera bloqueada por Créditos, confirme la información"*. El POST también la rechaza.
+  - Sin chequeras (lista vacía) → se capturan Banco, Cuenta y Autorización a mano.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

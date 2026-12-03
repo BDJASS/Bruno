@@ -105,7 +105,7 @@ docs: |
             "CalleNo": "AV REFORMA 100", "Colonia": "CENTRO", "Poblacion": "PUEBLA", "Estado": "PUEBLA",
             "RFC": "CXX010101ABC", "Tel": "2221234567", "Fax": "",
             "Cotizacion": "0044120", "TipoPrecio": "", "IdCond": 30, "Condicion": "30 DIAS",
-            "Bultos": 3, "Tarimas": 0, "BultosEditable": false, "IdEntrega": 12, "Entrega": "OCURRE", "ImpFlete": 0,
+            "Bultos": 3, "Tarimas": 0, "IdEntrega": 12, "Entrega": "OCURRE", "ImpFlete": 0,
             "Notas1": "", "Notas2": "", "EsCredito": true, "TipoFactura": "CREDITO",
             "IdRFiscal": "601", "IdUsoCFDI": "G03", "IdTran": 184, "Plazo": 30, "FecVence": "2026-09-10",
             "SerieFolio": "FACCEDIS", "FolioTentativo": "0012345 (tentativo)", "IvaZona": 16, "EsFrontera": false,
@@ -123,14 +123,15 @@ docs: |
         ],
         "ttFacturaDet": [
           { "Reng": 10, "IdArticulo": "A00123", "Descr": "LAPIZ ADHESIVO 40 GR", "IdColor": 0, "IdPres": 2,
-            "Tipo": 1, "Cant": 24, "PrecUnit": 18.50, "Descto": 0, "Importe": 444.00, "PorcIVA": 16, "IVA": 71.04, "IdAlm": "02B" }
+            "Tipo": 1, "Cant": 24, "PrecUnit": 18.50, "Descto": 0, "Importe": 444.00, "PorcIVA": 16, "IVA": 71.04, "IdAlm": "02B",
+            "IdPedido": "6012345", "Resto": 0 }
         ]
       }
     }
   }
   ```
 
-  Bloqueos (`IdError=true`): pedido inexistente · ya facturado · solicitud de cancelación · `*** GRAFICO` · RFC < 12 · **pedido de contado** (`Id-Cond = 0`, cliente 3 con su mensaje).
+  Bloqueos (`IdError=true`): pedido inexistente · ya facturado · solicitud de cancelación · `*** GRAFICO` · RFC < 12 · **pedido ligado sin mantenimiento completo** (mismo mensaje que el POST) · **pedido de contado** (`Id-Cond = 0`, cliente 3 con su mensaje).
 
   ---
 
@@ -144,7 +145,7 @@ docs: |
   **`IdCliente`** · INT · **`RazonSocial`** · STRING · **`Propietario`** · STRING
   **`CalleNo`** · **`Colonia`** · **`Poblacion`** · **`Estado`** · STRING — domicilio **fiscal**
   **`RFC`** · **`Tel`** · **`Fax`** · STRING · **`Cotizacion`** · STRING · **`TipoPrecio`** · STRING
-  **`IdCond`** · INT · **`Condicion`** · STRING · **`Bultos`** · **`Tarimas`** · INT · **`BultosEditable`** · BOOL (ver §10.1)
+  **`IdCond`** · INT · **`Condicion`** · STRING · **`Bultos`** · **`Tarimas`** · INT
   **`IdEntrega`** · INT · **`Entrega`** · STRING · **`ImpFlete`** · DEC · **`Notas1`** · **`Notas2`** · STRING (notas del pedido)
   **`EsCredito`** · BOOL (`true`) · **`TipoFactura`** · STRING (`CREDITO`) · **`IdRFiscal`** · **`IdUsoCFDI`** · STRING · **`IdTran`** · INT
   **`Plazo`** · INT · **`FecVence`** · DATE · **`SerieFolio`** · STRING · **`FolioTentativo`** · STRING (espiado, no consumido)
@@ -162,8 +163,9 @@ docs: |
   ### `ttFacturaDet` — renglones (🔒 CONSULTA)
   **`Reng`** · INT · **`IdArticulo`** · STRING · **`Descr`** · STRING · **`IdColor`** · **`IdPres`** · INT · **`Tipo`** · INT
   **`Cant`** · DEC · **`PrecUnit`** · DEC · **`Descto`** · INT (%) · **`Importe`** · DEC · **`PorcIVA`** · DEC · **`IVA`** · DEC · **`IdAlm`** · STRING
+  **`IdPedido`** · STRING · **`Resto`** · INT — *(2026-11-19)* pedido del que viene el renglón (pedidos ligados o corrugado)
 
-  > Los renglones **no se editan**; se calculan de `DetPedido` (Cant = CantEnt si > 0, si no CantPed; Importe = Cant × PrecUnit × (1−Descto/100)). Al facturar, `generaFactura` los **re-lee** de la BD (no confía en lo que mande el front).
+  > Los renglones **no se editan**; se calculan de `DetPedido` con las mismas reglas que `generaFactura` (ver §10.2). Importe = Cant × PrecUnit × (1−Descto/100). Al facturar, `generaFactura` los **re-lee** de la BD (no confía en lo que mande el front).
 
   ---
 
@@ -192,6 +194,22 @@ docs: |
   - Regresar ambos valores en `ttFacturaGral` al POST; el POST graba lo capturado.
 
   **Aviso de corte** — Si el pedido tiene un artículo a corte sin cantidad entregada y el almacén del usuario no le ha dado mantenimiento a ese corte, la `Respuesta` termina con `AVISO: No se ha dado mantenimiento al corte del pedido.` No bloquea.
+
+  ---
+
+  ## 10.2 Detalle igual al de la facturación: pedidos ligados (2026-11-19)
+
+  > Pendiente de compilar y probar. Caso que lo originó: pedido **2009089** ligado en facturación (liga `F0053920`) con **2009564** (gastos de envío). El modo carácter juntaba los dos y esta consulta solo mostraba los renglones del 2009089.
+
+  `ttFacturaDet` se arma con **las mismas fuentes y reglas que el POST** (`generaFactura`), así que lo que se ve es lo que se va a facturar:
+
+  - **Pedidos ligados en facturación** (`Id-Liga` que empieza con `F`): se juntan los renglones de **todos** los ligados empacados (estatus 4). La `Respuesta` agrega `Pedidos ligados en facturacion, se facturan juntos: <lista>.`
+  - Si un ligado **no tiene mantenimiento completo** (o no van todos juntos), el GET regresa `IdError=true` con el **mismo mensaje del POST** y el dataset vacío.
+  - **Corrugado:** renglones de todos los pedidos del corrugado. **Adelantado** (o sin empacar): solo el pedido, por la cantidad pedida.
+  - **Almacenes con / sin entrega:** un artículo aparece solo si su almacén tiene entregas y el renglón trae `CantEnt > 0` (o es MMT/MAS por lo pedido). Los renglones `Tipo >= 2` siempre van (en corrugado `Tipo > 2`). La mercancía de `02B` no aparece si el usuario no es de 02B. Factura resumida (usuarios/clientes de remisión) = un renglón `REMISION pedido-resto` por pedido.
+  - **Cantidad:** `CantEnt` si es mayor que 0; si no, `CantPed` (adelantado: siempre `CantPed`).
+  - Cada renglón trae **`IdPedido`** / **`Resto`** del pedido de donde viene.
+  - Los totales son la suma de los renglones; los ajustes de seguro, descuento, IVA plano y frontera se aplican al facturar.
 
   ---
 

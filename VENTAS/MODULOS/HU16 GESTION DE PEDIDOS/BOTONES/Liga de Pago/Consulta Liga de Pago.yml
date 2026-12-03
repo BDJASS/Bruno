@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/Consulta?IdPedido=2983121&Resto=0&IdUser=olds
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/Consulta?IdPedido=2993942&Resto=0&IdUser=olds
   params:
     - name: IdPedido
-      value: "2983121"
+      value: "2993942"
       type: query
     - name: Resto
       value: "0"
@@ -23,6 +23,7 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true
 
 docs: |
   # Servicio REST — Pedidos: Consulta de Ligas de Pago

@@ -1,0 +1,7 @@
+info:
+  name: Datos Cheque (Cheque Protegido)
+  type: folder
+  seq: 15
+
+request:
+  auth: inherit

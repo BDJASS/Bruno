@@ -1,0 +1,58 @@
+info:
+  name: 5 Guardar Cheque - Sin Chequera (captura manual)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido?IdUser=olds
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+  body:
+    type: json
+    data: |
+      {
+        "ttChequeProtIn": [
+          {
+            "IdPedido": "2012239",
+            "Resto": 0,
+            "IdBanco": 12,
+            "CtaCheq": "9988776655",
+            "NumCheq": "000731",
+            "Autorizacion": 482915
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Guardar Cheque Protegido — cliente SIN chequera registrada
+
+  > ⚠️ Escribe en la BD del ambiente seleccionado.
+
+  Caso que pidió Ventas: el cliente no tiene chequera (o la cuenta no coincide con ninguna) y aun así se protege el cheque. Banco, cuenta y autorización se capturan a mano.
+
+  **Esperado:**
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Datos del cheque protegido guardados correctamente. El cliente no tiene registrada esa chequera (banco/cuenta); se guardo con los datos capturados."
+    }
+  }
+  ```
+
+  Contrato completo en `4 Guardar Cheque - Con Chequera`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

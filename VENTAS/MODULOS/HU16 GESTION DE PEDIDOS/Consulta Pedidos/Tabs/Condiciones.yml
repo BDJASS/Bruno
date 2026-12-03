@@ -1,17 +1,17 @@
 info:
   name: Condiciones
   type: http
-  seq: 4
+  seq: 5
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/Condiciones?IdUser=olds&IdPedido=0322707&Resto=0
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/Condiciones?IdUser=olds&IdPedido=2011921&Resto=0
   params:
     - name: IdUser
       value: olds
       type: query
     - name: IdPedido
-      value: "0322707"
+      value: "2011921"
       type: query
     - name: Resto
       value: "0"

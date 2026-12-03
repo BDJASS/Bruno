@@ -5,10 +5,10 @@ info:
 
 http:
   method: POST
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/Genera?IdPedido=2983121&Resto=0&IdUser=olds
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/LigaPago/Genera?IdPedido=3082102&Resto=0&IdUser=olds
   params:
     - name: IdPedido
-      value: "2983121"
+      value: "3082102"
       type: query
     - name: Resto
       value: "0"
@@ -23,6 +23,7 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true
 
 docs: |
   # Servicio REST — Pedidos: Genera Liga de Pago
