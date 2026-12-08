@@ -1,0 +1,34 @@
+meta {
+  name: Por Vendedor y Fechas
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{RestADOSACyc}}/ConsultaFact?Vendedor=0123&FechaIni=2026-11-01&FechaFin=2026-11-30
+  body: none
+  auth: inherit
+}
+
+params:query {
+  Vendedor: 0123
+  FechaIni: 2026-11-01
+  FechaFin: 2026-11-30
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Consulta de Facturas — Por Vendedor y Fechas
+
+  Remisiones y facturas del vendedor en el rango de fechas.
+
+  Documentación completa: request **Por Folio (Factura Global)**, pestaña Docs de la carpeta o `ConsultaFact.md` en esta carpeta.
+
+  **Ticket:** 4266
+
+  **Desarrollado por:** SIS10 - JASS
+}

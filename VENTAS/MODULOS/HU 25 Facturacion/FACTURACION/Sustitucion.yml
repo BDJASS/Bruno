@@ -5,10 +5,10 @@ info:
 
 http:
   method: POST
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/FacturaContado/Sustituye?IdUser=olds
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/FacturaContado/Sustituye?IdUser=JPOM
   params:
     - name: IdUser
-      value: olds
+      value: JPOM
       type: query
   body:
     type: json
@@ -16,47 +16,47 @@ http:
       {
             "ttFactura": [
               {
-               "IdRemision": "35672CB",
-                "FecReg": "2026-11-12",
-                "IdVendedor": "5220",
-                "NombreVendedor": "MARIA HERMINIA RODRIGUEZ BRAVO",
-                "IdCliente": 26,
-                "RazonSocial": "FIDEL ALEJANDRO AYALA NOVAK",
-                "RFC": "AANF731127GK1",
-                "NomEmpresa": "",
+                 "IdRemision": "38871CB",
+                "FecReg": "2026-11-19",
+                "IdVendedor": "0100",
+                "NombreVendedor": "INTERNET SITIO WEB",
+                "IdCliente": 3,
+                "RazonSocial": "ASOCIACION PARA EL FOMENTO Y APOYO DEL DESARROLLO DEPORTIVO DE NADADORES CASA AIIRO",
+                "RFC": "AFA220915CR7",
+                "NomEmpresa": "ASOCIACION PARA EL FOMENTO Y APOYO DEL DESARROLLO DEPORTIVO DE NADADORES CASA AIIRO",
                 "RSocietario": "",
-                "IdRFiscal": "605",
-                "DescrRFiscal": "Sueldos y Salarios e Ingresos Asimilados a Salarios",
-                "CalleNo": "CIPRES NORTE 2410",
-                "Colonia": "MODERNA",
-                "IdCiudad": 118,
-                "NombreCiudad": "MONTERREY",
-                "NombreEstado": "NUEVO LEON",
-                "CP": "64532",
-                "RazonSocial1": "",
-                "Email": "",
-                "CalleNo1": "",
-                "Colonia1": "",
-                "Ciudad1": "",
-                "Estado1": "",
-                "CP1": "",
+                "IdRFiscal": "601",
+                "DescrRFiscal": "General de Ley Personas Morales",
+                "CalleNo": "LOMA ESCONDIDA 30",
+                "Colonia": " OTRA NO ESPECIFICADA EN EL CATALOGO",
+                "IdCiudad": 48,
+                "NombreCiudad": "COATEPEC",
+                "NombreEstado": "VERACRUZ",
+                "CP": "91612",
+                "RazonSocial1": "PAOLA LOPEZ",
+                "Email": "entornoaiiro@gmail.com",
+                "CalleNo1": "LOMA ESCONDIDA 30",
+                "Colonia1": "6 DE ENERO",
+                "Ciudad1": "COATEPEC",
+                "Estado1": "VERACRUZ",
+                "CP1": "91612",
                 "Referencia": "",
-                "Attn": "",
-                "IdEntrega": 4,
-                "DescrEntrega": "ESTAN X MERCANCIA",
-                "IdTran": 0,
-                "NombreTransporte": "",
+                "Attn": "PAOLA LOPEZ",
+                "IdEntrega": 17,
+                "DescrEntrega": "FLETE PAGADO ENT.DOM",
+                "IdTran": 38,
+                "NombreTransporte": "ESTAFETA",
                 "Observaciones1": "",
                 "Observaciones2": "",
-                "Requisicion": "",
-                "FEFormaPago": "01",
-                "DescrFormaPago": "EFECTIVO",
-                "IdUsoCFDI": "S01",
-                "TieneUUID": true,
-                "UUID": "7C10D05A-4B37-4D23-966F-159CD03EC793",
-                "SustIdRemision": "10798CB",
-                "Monto": 0.0,
-                "Editable": false,
+                "Requisicion": "N125739",
+                "FEFormaPago": "28",
+                "DescrFormaPago": "TARJETA DE DEBITO",
+                "IdUsoCFDI": "G03",
+                "TieneUUID": false,
+                "UUID": "",
+                "SustIdRemision": "",
+                "Monto": 4903.8,
+                "Editable": true,
                 "ForzarFiscal": false
               }
             ]

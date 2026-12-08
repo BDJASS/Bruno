@@ -1,0 +1,138 @@
+info:
+  name: Actualiza
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/MotivoSolCanc/Actualiza?Id=3&Descr=CLIENTE YA NO REQUIERE LA MERCANCIA&IdUser=olds
+  params:
+    - name: Id
+      value: "3"
+      type: query
+    - name: Descr
+      value: "CLIENTE YA NO REQUIERE LA MERCANCIA"
+      type: query
+    - name: IdUser
+      value: "olds"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Motivos de Solicitud de Cancelación: Actualiza
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Actualización de un Motivo de Solicitud de Cancelación**
+  Cambia la descripción de un motivo existente.
+  Programa: `motivosolcanc.p` · Procedimiento: `actualizaMotivoSolCanc`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/MotivoSolCanc/Actualiza
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Id`** · INTEGER · ✅ — Id del motivo a modificar.
+
+  **`Descr`** · STRING · ✅ — Nueva descripción; no se puede repetir con otro motivo.
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la operación (auditoría).
+
+  ---
+
+  ## 5. Body
+
+  No aplica — los parámetros viajan en el **Query String** (ver secciones 4 y 7).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  PUT .../Catalogo/MotivoSolCanc/Actualiza?Id=3&Descr=CLIENTE YA NO REQUIERE LA MERCANCIA&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Registro actualizado: 3 - CLIENTE YA NO REQUIERE LA MERCANCIA."
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error; `false` si la operación fue correcta.
+  **`Respuesta`** · CHARACTER — Mensaje amigable de resultado.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - **`IdUser` es obligatorio**; si viene vacío o nulo → `"Se requiere el usuario (IdUser)."`.
+  - **`Id` obligatorio** y mayor a cero → `"Se requiere el Id del registro."`.
+  - **`Descr` obligatoria** → `"La descripcion del motivo no puede estar vacia."`.
+  - **Descripción única** contra los demás motivos → `"Existe un registro con la misma descripcion."`.
+  - Si el motivo no existe → `"No se encontro el motivo."`.
+  - **Bloqueo por concurrencia:** si el registro está ocupado → `"Registro ocupado, intente de nuevo."` (`EXCLUSIVE-LOCK NO-WAIT`).
+  - Correcto → `"Registro actualizado: N - <Descr>."`.
+  - Las solicitudes de cancelación ya registradas guardan el **texto** del motivo, así que no cambian.
+  - La operación deja auditoría (`programas/auditoria.p`, área `oeVentas`, módulo `CatalogosPedidos`).
+  - Ante un error no controlado → `IdError = true` y `Respuesta` = `"Error al actualizar: <detalle>"`; la operación se deshace (`UNDO, THROW`).
+
+  ---
+
+  ## 11. Servicios Relacionados
+
+  - Consulta: `motivosolcanc-ConsultaMotivoSolCanc.md` (`GET /Catalogo/MotivoSolCanc/Consulta`).
+  - Alta: `motivosolcanc-AltaMotivoSolCanc.md` (`POST /Catalogo/MotivoSolCanc/Alta`).
+  - Elimina: `motivosolcanc-EliminaMotivoSolCanc.md` (`DELETE /Catalogo/MotivoSolCanc/Elimina`).
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  - Tabla `MotivoSolCanc` (`Id-Motivo` entero, `Descr` carácter) dada de alta en desarrollo el 08/12/2026; los 4 recursos están registrados en el binding REST (`resourceModel.xml`, `motivosolcanc.pidl`, `adapters.pamf`). Ticket AB#4253 (relacionado AB#4161).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

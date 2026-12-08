@@ -1,0 +1,134 @@
+info:
+  name: Alta
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/MotivoSolCanc/Alta?Descr=CLIENTE YA NO REQUIERE EL MATERIAL&IdUser=olds
+  params:
+    - name: Descr
+      value: "CLIENTE YA NO REQUIERE EL MATERIAL"
+      type: query
+    - name: IdUser
+      value: "olds"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Motivos de Solicitud de Cancelación: Alta
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Alta de un Motivo de Solicitud de Cancelación**
+  Crea un motivo con Id consecutivo automático (mayor Id + 1).
+  Programa: `motivosolcanc.p` · Procedimiento: `creaMotivoSolCanc`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/MotivoSolCanc/Alta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Descr`** · STRING · ✅ — Descripción del motivo; no se puede repetir.
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la operación (auditoría).
+
+  ---
+
+  ## 5. Body
+
+  No aplica — los parámetros viajan en el **Query String** (ver secciones 4 y 7).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST .../Catalogo/MotivoSolCanc/Alta?Descr=CLIENTE YA NO REQUIERE EL MATERIAL&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Registro creado: 3 - CLIENTE YA NO REQUIERE EL MATERIAL.",
+    "NuevoId": 3
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`NuevoId`** · INTEGER — Id asignado al motivo (`0` si no se creó).
+  **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error; `false` si la operación fue correcta.
+  **`Respuesta`** · CHARACTER — Mensaje amigable de resultado.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - **`IdUser` es obligatorio**; si viene vacío o nulo → `"Se requiere el usuario (IdUser)."`.
+  - **`Descr` obligatoria** → `"La descripcion del motivo no puede estar vacia."`.
+  - **Descripción única** (sin distinguir mayúsculas) → `"Existe un registro con la misma descripcion."`.
+  - **Id automático:** mayor `Id-Motivo` + 1; el primero es `1`.
+  - La descripción se guarda con `TRIM`.
+  - Correcto → `"Registro creado: N - <Descr>."` y `NuevoId = N`.
+  - La operación deja auditoría (`programas/auditoria.p`, área `oeVentas`, módulo `CatalogosPedidos`).
+  - Ante un error no controlado → `IdError = true` y `Respuesta` = `"Error al dar de alta: <detalle>"`; la operación se deshace (`UNDO, THROW`).
+
+  ---
+
+  ## 11. Servicios Relacionados
+
+  - Consulta: `motivosolcanc-ConsultaMotivoSolCanc.md` (`GET /Catalogo/MotivoSolCanc/Consulta`).
+  - Actualiza: `motivosolcanc-ActualizaMotivoSolCanc.md` (`PUT /Catalogo/MotivoSolCanc/Actualiza`).
+  - Elimina: `motivosolcanc-EliminaMotivoSolCanc.md` (`DELETE /Catalogo/MotivoSolCanc/Elimina`).
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  - Tabla `MotivoSolCanc` (`Id-Motivo` entero, `Descr` carácter) dada de alta en desarrollo el 08/12/2026; los 4 recursos están registrados en el binding REST (`resourceModel.xml`, `motivosolcanc.pidl`, `adapters.pamf`). Ticket AB#4253 (relacionado AB#4161).
+  - Si dos altas llegan al mismo tiempo pueden calcular el mismo Id; el índice único de la tabla hace que la segunda falle con error controlado.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

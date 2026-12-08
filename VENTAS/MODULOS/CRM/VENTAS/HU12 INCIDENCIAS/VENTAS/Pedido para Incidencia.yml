@@ -87,7 +87,8 @@ docs: |
       ],
       "ttPedArt": [
         { "Renglon": 1, "IdArticulo": "044868", "Articulo": "PAPEL BOND CARTA",
-          "Cantidad": 12, "IdPres": 0, "Presentacion": "PIEZA", "PUnit": 120.83, "Importe": 1450.00 }
+          "Cantidad": 12, "IdPres": 0, "Presentacion": "PIEZA", "PUnit": 120.83, "Importe": 1450.00,
+          "CortePedido": "CORTE A 31.2 X 32 CMS S-8 C-1 SOB / SOBRANTE CORTE A 32.7 X 10 CMS" }
       ]
     }
   }
@@ -98,13 +99,16 @@ docs: |
   ## 7. Campos de la Respuesta
 
   **`ttPedEnc` (encabezado, 1 fila)** — `IdPedido`, `Resto`, `FecReg`, `IdFactura`, `IdCliente`, `Cliente` (razón social), `RFC`, `Direccion` (compuesta del cliente), `Sucursal`, `IdVendedor`, `Vendedor` (nombre vía `Empleado`).
-  **`ttPedArt` (partidas)** · N — `Renglon`, `IdArticulo`, `Articulo` (descr.), `Cantidad` (CantPed), `IdPres`/`Presentacion` (vía `ArtPres`), `PUnit`, `Importe`. Solo artículos (`DetPedido.Tipo` 1-2).
+  **`ttPedArt` (partidas)** · N — `Renglon`, `IdArticulo`, `Articulo` (descr.), `Cantidad` (CantPed), `IdPres`/`Presentacion` (vía `ArtPres`), `PUnit`, `Importe`, `CortePedido`. Una fila por artículo (`DetPedido.Tipo` 1-2); los comentarios (Tipo 5) no se regresan.
+
+  **`CortePedido`** · STRING — Corte registrado en el pedido para ese artículo (solo lectura). Los cortes son renglones Tipo 3/4 capturados debajo del artículo (el artículo marca en `TpoCorte` el tipo del corte del siguiente renglón); se unen completos con ` / `. Sin corte = `""` (el front pinta "—"). Ticket 3972.
 
   ---
 
   ## 8. Notas
 
   - Si el pedido no existe → `IdError = true` con el mensaje correspondiente.
+  - Los renglones de corte NO agregan filas: `Renglon` y el número de artículos son los mismos que antes del ticket 3972.
   - El front toma estos datos para el alta; el detalle real de la incidencia se crea en `/Incidencia/Alta` con las partidas que sobrevivan.
 
   ---

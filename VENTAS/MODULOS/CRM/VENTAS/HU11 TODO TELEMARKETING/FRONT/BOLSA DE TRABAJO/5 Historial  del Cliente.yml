@@ -1,0 +1,177 @@
+info:
+  name: 5 Historial  del Cliente
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Historial?IdUser=olds&IdCliente=52297
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdCliente
+      value: "52297"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  **Documentación del servicio** (actualizada 04/12/2026)
+
+  ---
+
+  # Servicio REST — To-Do TeleMarketing · Historial del cliente (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Historial del cliente (modal «Ver Historial»)**
+  Datos del cliente, su venta del año actual (**YTD**) y del mismo periodo del año pasado (**PYTD**), y los **3 productos que compra con mayor frecuencia** (SRS, hoja HU.-11, celda F161), del que más compra hacia abajo.
+  Los productos salen del mismo reporte de donde viene la venta del grid: `ventas001erp.p` / `GetDetalleProducto` (Ventas por Cliente Comparativo, al dar clic en un cliente). Las cifras son idénticas a las del reporte.
+  Programa: `todotm.p` · Procedimiento: `leeHistorial`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Historial
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta. Debe ser un vendedor activo (`Vendedor.Iniciales`).
+  **`IdCliente`** · INTEGER · ✅ — Cliente del renglón del grid.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/TodoTM/Historial?IdUser=olds&IdCliente=15
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "OK",
+      "dsHistorial": {
+        "ttHistInfo": [{
+          "IdCliente": 15, "RazonSocial": "PAPELERIA EL SOL SA DE CV", "RFC": "PSO010101AB1",
+          "Segmento": "05", "Telefono": "8112345678", "Correo": "compras@elsol.com",
+          "IdVendedor": "5197", "Vendedor": "JUAN PEREZ LOPEZ",
+          "VentaPYTD": 182400.50, "VentaYTD": 177420.00
+        }],
+        "ttHistProd": [
+          { "Renglon": 1, "Codigo": "044868", "IdColor": 0, "ColorDesc": "", "Descripcion": "PAPEL BOND CARTA",
+            "VentaPYTD": 7500.00, "VentaYTD": 7994.20, "NumCompras": 14, "FecUltCompra": "2026-10-24" },
+          { "Renglon": 2, "Codigo": "051220", "IdColor": 3, "ColorDesc": "AZUL", "Descripcion": "FOLDER CARTA",
+            "VentaPYTD": 9800.00, "VentaYTD": 12650.00, "NumCompras": 11, "FecUltCompra": "2026-10-15" },
+          { "Renglon": 3, "Codigo": "030115", "IdColor": 0, "ColorDesc": "", "Descripcion": "CINTA CANELA 48MM",
+            "VentaPYTD": 3100.00, "VentaYTD": 2875.50, "NumCompras": 9, "FecUltCompra": "2026-10-20" }
+        ],
+        "ttHistCompra": [
+          { "Renglon": 1, "TipoDoc": "F", "Folio": "A123456", "Fecha": "2026-10-24", "SubTotal": 15200.00, "Total": 17632.00 },
+          { "Renglon": 2, "TipoDoc": "R", "Folio": "R98765",  "Fecha": "2026-10-20", "SubTotal": 2300.00,  "Total": 2668.00 },
+          { "Renglon": 3, "TipoDoc": "F", "Folio": "A122901", "Fecha": "2026-10-15", "SubTotal": 9800.00,  "Total": 11368.00 }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (validación o error).
+  **`Respuesta`** · STRING — `OK`, o el aviso cuando el cliente no tiene compras en los periodos.
+
+  ### Encabezado (`ttHistInfo`) — un registro
+
+  **`IdCliente`** · INTEGER — Cliente.
+  **`RazonSocial`** · STRING — Razón social.
+  **`RFC`** · STRING — RFC.
+  **`Segmento`** · STRING — Clave de segmento (`Cliente.Id-Segmento`).
+  **`Telefono`** · STRING — `Cliente.Tel1`.
+  **`Correo`** · STRING — `Cliente.e-mail`.
+  **`IdVendedor`** · STRING — Vendedor del cliente.
+  **`Vendedor`** · STRING — Nombre del vendedor (`Empleado.Nombre`).
+  **`VentaPYTD`** · DECIMAL — Venta del periodo del año pasado, sin IVA.
+  **`VentaYTD`** · DECIMAL — Venta del año actual, sin IVA.
+
+  ### Top 3 de productos (`ttHistProd`) — hasta 3 registros, ordenados
+
+  **`Renglon`** · INTEGER — Lugar en el top: `1` = el que compra con más frecuencia.
+  **`Codigo`** · STRING — Artículo.
+  **`IdColor`** · INTEGER — Color.
+  **`ColorDesc`** · STRING — Descripción del color.
+  **`Descripcion`** · STRING — Descripción del artículo.
+  **`VentaPYTD`** · DECIMAL — Venta del producto en el periodo del año pasado.
+  **`VentaYTD`** · DECIMAL — Venta del producto en el año actual.
+  **`NumCompras`** · INTEGER — En cuántos documentos distintos (facturas y remisiones) aparece el producto.
+  **`FecUltCompra`** · DATE — Fecha del documento más reciente con el producto.
+
+  ### Últimas compras registradas (`ttHistCompra`) — hasta 3 registros, más reciente primero
+
+  **`Renglon`** · INTEGER — `1` = la compra más reciente.
+  **`TipoDoc`** · STRING — `F` factura · `R` remisión.
+  **`Folio`** · STRING — Folio del documento.
+  **`Fecha`** · DATE — Fecha del documento.
+  **`SubTotal`** · DECIMAL — Monto sin IVA, en pesos.
+  **`Total`** · DECIMAL — Monto facturado con IVA, en pesos (el «monto facturado» del timeline).
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - `IdUser` e `IdCliente` obligatorios; el usuario debe ser vendedor activo y el cliente existir.
+  - **Corte:** el de la cartera (`CarteraTM.FecCorte`, ayer). Si el cliente no está en la cartera, ayer. Así la venta del encabezado es la misma del grid.
+  - **Ventanas** (las del reporte): YTD = del 1 de enero al corte; PYTD = del 1 de enero del año pasado al mismo día del año pasado (29 de febrero → 28).
+  - **Qué cuenta:** facturas no canceladas (en moneda extranjera se pasan a pesos con su tipo de cambio) y remisiones de contado no canceladas; renglones con importe mayor a cero. Importes **sin IVA**.
+  - **Top 3:** los productos con más `NumCompras`; si empatan, el de mayor venta (YTD + PYTD). Si el cliente compró menos de 3 productos, salen los que haya.
+  - **Encabezado:** la venta es la del grid (`CarteraTM`); si el cliente no está en la cartera, se suma en línea con las mismas reglas.
+  - **Diferencia con el SRS:** el SRS dice «histórico completo» y «pedidos facturados». Aquí se usan las ventanas del reporte (año actual y mismo periodo del año pasado) y los documentos facturados o de contado, para que cuadre con el grid.
+  - **Últimas compras** (SRS F112-I114): las 3 facturas o remisiones no canceladas más recientes del cliente, **sin límite de fecha** (no usan las ventanas YTD/PYTD). Facturas en moneda extranjera pasan a pesos con su tipo de cambio. Si tiene menos de 3, salen las que haya. Si no tiene ninguna, `Respuesta` = «El cliente no tiene compras registradas.».
+  - Solo lectura: no graba nada.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/TodoTM/Cartera` — grid de donde sale el `IdCliente`.
+  - `ventas001erp.p` / `GetDetalleProducto` — reporte reutilizado para los productos.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

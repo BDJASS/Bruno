@@ -116,14 +116,15 @@ docs: |
         ],
         "ttFacturaDet": [
           { "Reng": 10, "IdArticulo": "B00777", "Descr": "CUADERNO PROFESIONAL", "Tipo": 1,
-            "Cant": 10, "PrecUnit": 86.00, "Descto": 0, "Importe": 860.00, "PorcIVA": 16, "IVA": 137.60, "IdAlm": "02B" }
+            "Cant": 10, "PrecUnit": 86.00, "Descto": 0, "Importe": 860.00, "PorcIVA": 16, "IVA": 137.60, "IdAlm": "02B",
+            "IdPedido": "6012345", "Resto": 0 }
         ]
       }
     }
   }
   ```
 
-  Bloqueos (`IdError=true`): pedido inexistente · ya facturado · cancelación · `*** GRAFICO` · RFC < 12 · **pedido de crédito** (`Id-Cond > 0`) · **cliente de frontera** (renglón Tipo 1 con `0 < PorcIVA < 15`).
+  Bloqueos (`IdError=true`): pedido inexistente · ya facturado · cancelación · `*** GRAFICO` · RFC < 12 · **pedido ligado sin mantenimiento completo** (mismo mensaje que el POST) · **pedido de crédito** (`Id-Cond > 0`) · **cliente de frontera** (renglón Tipo 1 con `0 < PorcIVA < 15`).
 
   ---
 
@@ -161,6 +162,24 @@ docs: |
   - Regresar ambos valores en `ttFacturaGral` al POST; el POST graba lo capturado.
 
   **Aviso de corte** — Si el pedido tiene un artículo a corte sin cantidad entregada y el almacén del usuario no le ha dado mantenimiento a ese corte, la `Respuesta` termina con `AVISO: No se ha dado mantenimiento al corte del pedido.` No bloquea.
+
+  > **2026-11-30 · SIS10 JASS** — El aviso **no sale** cuando el pedido va **por adelantado** (marcado, o sin empacar y sin nada entregado). En el sistema anterior ese caso lo atiende la facturación por adelantado, que no revisa cortes: el corte se hace cuando se surte.
+
+  ---
+
+  ## 10.2 Detalle igual al de la facturación: pedidos ligados (2026-11-19)
+
+  > Pendiente de compilar y probar. Caso que lo originó: pedido **2009089** ligado en facturación (liga `F0053920`) con **2009564** (gastos de envío). El modo carácter juntaba los dos y esta consulta solo mostraba los renglones del 2009089.
+
+  `ttFacturaDet` se arma con **las mismas fuentes y reglas que el POST** (`generaRemisionContado`), así que lo que se ve es lo que se va a remisionar:
+
+  - **Pedidos ligados en facturación** (`Id-Liga` que empieza con `F`): se juntan los renglones de **todos** los ligados empacados (estatus 4). La `Respuesta` agrega `Pedidos ligados en facturacion, se facturan juntos: <lista>.`
+  - Si un ligado **no tiene mantenimiento completo** (o no van todos juntos), el GET regresa `IdError=true` con el **mismo mensaje del POST** y el dataset vacío.
+  - **Corrugado:** renglones de todos los pedidos del corrugado. **Adelantado** (o sin empacar): solo el pedido, por la cantidad pedida.
+  - **Almacenes con / sin entrega:** un artículo aparece solo si su almacén tiene entregas y el renglón trae `CantEnt > 0` (o es MMT/MAS por lo pedido). Los renglones `Tipo > 2` (cortes y comentarios) siempre van.
+  - **Cantidad:** `CantEnt` si hay entrega (o `Tipo > 2` / almacén `01E`); si no, `CantPed`. El IVA del renglón se lleva a la tasa de la empresa cuando es distinta de 0.
+  - Cada renglón trae **`IdPedido`** / **`Resto`** del pedido de donde viene.
+  - Los totales son la suma de los renglones; los ajustes de política de venta, pronto pago y caja se aplican al facturar.
 
   ---
 

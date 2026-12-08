@@ -1,0 +1,142 @@
+info:
+  name: Consulta
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/MotivoSolCanc/Consulta?IdUser=olds
+  params:
+    - name: Id
+      value: ""
+      type: query
+      disabled: true
+    - name: IdUser
+      value: olds
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Motivos de Solicitud de Cancelación: Consulta
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Consulta del Catálogo de Motivos de Solicitud de Cancelación de Pedidos**
+  Regresa todo el catálogo de motivos o un motivo por su Id, ordenado alfabéticamente por descripción.
+  Programa: `motivosolcanc.p` · Procedimiento: `leeMotivoSolCanc`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/MotivoSolCanc/Consulta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Id`** · INTEGER · ❌ — Id del motivo a consultar. `0` o vacío = todo el catálogo.
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la operación (auditoría).
+
+  ---
+
+  ## 5. Body
+
+  No aplica — los parámetros viajan en el **Query String** (ver secciones 4 y 7).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Catalogo/MotivoSolCanc/Consulta?Id=&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Consulta ejecutada correctamente.",
+    "ttMotivo": [
+      {
+        "Id": 2,
+        "Descr": "CLIENTE YA NO REQUIERE EL MATERIAL"
+      },
+      {
+        "Id": 1,
+        "Descr": "ERROR EN LA CAPTURA DEL PEDIDO"
+      }
+    ]
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta (ttMotivo)
+
+  **`Id`** · INTEGER — Id del motivo (consecutivo).
+  **`Descr`** · CHARACTER — Descripción del motivo.
+
+  **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error; `false` si la operación fue correcta.
+  **`Respuesta`** · CHARACTER — Mensaje amigable de resultado.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - **`IdUser` es obligatorio**; si viene vacío o nulo → `"Se requiere el usuario (IdUser)."`.
+  - Si `Id` es mayor a cero y el motivo no existe → `IdError = true`, `"No se encontro el motivo N."`.
+  - Consulta correcta → `"Consulta ejecutada correctamente."`.
+  - Lectura `NO-LOCK`, ordenada por `Descr`.
+  - Error no controlado → `"Error en la consulta: <detalle>"`.
+
+  ---
+
+  ## 11. Servicios Relacionados
+
+  - Alta: `motivosolcanc-AltaMotivoSolCanc.md` (`POST /Catalogo/MotivoSolCanc/Alta`).
+  - Actualiza: `motivosolcanc-ActualizaMotivoSolCanc.md` (`PUT /Catalogo/MotivoSolCanc/Actualiza`).
+  - Elimina: `motivosolcanc-EliminaMotivoSolCanc.md` (`DELETE /Catalogo/MotivoSolCanc/Elimina`).
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  - Tabla `MotivoSolCanc` (`Id-Motivo` entero, `Descr` carácter) dada de alta en desarrollo el 08/12/2026; los 4 recursos están registrados en el binding REST (`resourceModel.xml`, `motivosolcanc.pidl`, `adapters.pamf`). Ticket AB#4253 (relacionado AB#4161).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

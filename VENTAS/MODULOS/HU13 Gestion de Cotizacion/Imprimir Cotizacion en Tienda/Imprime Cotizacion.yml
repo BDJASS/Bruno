@@ -5,10 +5,10 @@ info:
 
 http:
   method: POST
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCotizacion/Imprime?IdCot=0123456&IdTienda=1&IdUser=olds
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCotizacion/Imprime?IdCot=2163676&IdTienda=1&IdUser=olds
   params:
     - name: IdCot
-      value: "0123456"
+      value: "2163676"
       type: query
     - name: IdTienda
       value: "1"

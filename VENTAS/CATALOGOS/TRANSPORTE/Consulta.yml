@@ -1,0 +1,146 @@
+info:
+  name: Consulta
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Transporte/Consulta?Busqueda=&IdUser=olds
+  params:
+    - name: Busqueda
+      value: ""
+      type: query
+    - name: IdUser
+      value: "olds"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Transportes: Consulta
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Consulta del Catálogo de Transportes**
+  Regresa el catálogo de transportes ordenado por clave, con búsqueda opcional por nombre (contiene).
+  Programa: `cattransporte.p` · Procedimiento: `leeTransporte`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Transporte/Consulta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Busqueda`** · STRING · ❌ — Texto a buscar dentro del nombre del transporte (contiene, sin distinguir mayúsculas). Vacío = todos.
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la operación (auditoría).
+
+  ---
+
+  ## 5. Body
+
+  No aplica — los parámetros viajan en el **Query String** (ver secciones 4 y 7).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Catalogo/Transporte/Consulta?Busqueda=&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Consulta ejecutada correctamente.",
+    "ttTransporte": [
+      {
+        "IdTran": 0,
+        "Nombre": "ADOSA",
+        "Direccion": "",
+        "IdRutaEmb": 0
+      },
+      {
+        "IdTran": 12,
+        "Nombre": "TRANSPORTES DEL NORTE",
+        "Direccion": "AV. DE LAS INDUSTRIAS 4501",
+        "IdRutaEmb": 3
+      }
+    ]
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta (ttTransporte)
+
+  **`IdTran`** · INTEGER — Clave del transporte (0-999); el legado la muestra a 3 dígitos (`999`).
+  **`Nombre`** · CHARACTER — Nombre del transporte (`x(30)`).
+  **`Direccion`** · CHARACTER — Dirección (campo `NomLargo`, `x(70)`).
+  **`IdRutaEmb`** · INTEGER — Ruta de embarque asignada; `0` = sin ruta.
+
+  **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error; `false` si la operación fue correcta.
+  **`Respuesta`** · CHARACTER — Mensaje amigable de resultado.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - **`IdUser` es obligatorio**; si viene vacío o nulo → `"Se requiere el usuario (IdUser)."`.
+  - `Busqueda` filtra con `MATCHES "*texto*"` sobre `Transporte.Nombre`.
+  - Consulta correcta → `"Consulta ejecutada correctamente."` (lista vacía si no hay coincidencias).
+  - Lectura `NO-LOCK`, ordenada por `Id-Tran`.
+  - Error no controlado → `"Error en la consulta: <detalle>"`.
+
+  ---
+
+  ## 11. Servicios Relacionados
+
+  - Alta: `cattransporte-AltaTransporte.md` (`POST /Catalogo/Transporte/Alta`).
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  - Ticket AB#4252 (relacionado AB#4157). Portado del programa de modo carácter `coma0300.p`.
+  - Ya existe otra consulta de transportes, `GET /Ventas/Catalogo/Transporte` (`ventas-cat-transporte.p`); el front debe usar una sola.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

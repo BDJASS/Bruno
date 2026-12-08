@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Pedido/Captura/Consulta?IdCliente=31630&IdUser=olds
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Pedido/Captura/Consulta?IdCliente=25733&IdUser=olds
   params:
     - name: IdCliente
-      value: "31630"
+      value: "25733"
       type: query
     - name: IdUser
       value: olds
@@ -119,6 +119,7 @@ docs: |
   ## 10. Campos de `ttEmbarquePed` (direcciones de embarque — CliEmb)
 
   **`IdCliente`** · INTEGER — Cliente.
+  **`IdCliEmb`** · STRING — Clave de la dirección de embarque (`CliEmb.Id-CliEmb`, ej. `"MAZATLAN"`); vacío si la dirección no tiene clave. *(Ticket 4113)*
   **`RazonSocial`** · STRING — Razón social de la dirección.
   **`CalleNo`** · STRING — Calle y número.
   **`Colonia`** · STRING — Colonia.

@@ -6,16 +6,18 @@ info:
 request:
   auth: inherit
 
-docs: |
-  # HU-11 To-Do TeleMarketing · Servicios para el FRONT
+docs:
+  content: |
+    # HU-11 To-Do TeleMarketing · Servicios para el FRONT
 
-  Servicios que consume la pantalla del To-Do, separados por las secciones del SRS. Base: `http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas`
+    Servicios que consume la pantalla del To-Do, separados por las secciones del SRS. Base: `http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas`
 
-  - **MI CARTERA ACTIVA** — Cartera, Historial, Envía Correo, No Molestar (catálogo, marcar y quitar).
-  - **BOLSA DE TRABAJO** — Bolsa, Historial de Rescate (cuentas no registradas), vendedores y Asignar.
-  - **CUENTAS RECIEN ASIGNADAS** — consulta, Reasignar (motivos y responsables), Aceptar, Recuperación de Inactivos, Ligar cliente, y correo / No Molestar para cuentas sin alta.
+    - **MI CARTERA ACTIVA** — Cartera, Historial, Envía Correo, No Molestar (catálogo, marcar y quitar).
+    - **BOLSA DE TRABAJO** — Bolsa, Historial de Rescate (cuentas no registradas), vendedores y Asignar.
+    - **CUENTAS RECIEN ASIGNADAS** — consulta, Reasignar (motivos y responsables), Aceptar, Recuperación de Inactivos, Ligar cliente, y correo / No Molestar para cuentas sin alta.
 
-  Los procesos que llenan la información (InConcert, llamadas, correos, cartera y bolsa nocturnas) están en **PROCESOS INTERNOS**; el front no los usa.
+    Los procesos que llenan la información (InConcert, llamadas, correos, cartera y bolsa nocturnas) están en **PROCESOS INTERNOS**; el front no los usa.
 
-  ---
-  **Desarrollado por:** SIS10 - JASS
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

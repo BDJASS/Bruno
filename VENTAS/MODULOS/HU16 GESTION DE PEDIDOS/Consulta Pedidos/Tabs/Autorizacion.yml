@@ -103,7 +103,10 @@ docs: |
         "PagAnt": false,
         "Pagado": true,
         "FecPag": "2026-08-08",
-        "PagInfo": "TRANSFERENCIA REF 8842"
+        "PagInfo": "TRANSFERENCIA REF 8842",
+        "FacPagada": false,
+        "FecPagFac": null,
+        "RefPagFac": ""
       }
     ]
   }
@@ -118,6 +121,14 @@ docs: |
   **`Pagado`** · BOOLEAN — `true` = pedido pagado
   **`FecPag`** · DATE — Fecha de pago
   **`PagInfo`** · STRING — Información adicional del pago
+
+  #### Pago de la factura de crédito (ticket 4209)
+
+  > Solo pedidos de crédito (`Pedido.Id-Cond <> 0`). En crédito, `Pagado`/`FecPag` se refieren al pago previo del pedido, no a la cartera. Contado y pago anticipado regresan `false` / `null` / `""`.
+
+  **`FacPagada`** · BOOLEAN — `true` = la factura del pedido-resto (`Pedido.Id-Factura`) ya está liquidada en cartera; `false` = sin facturar, con saldo pendiente, pago en tránsito o factura cancelada
+  **`FecPagFac`** · DATE — Fecha del último abono aplicado a la factura (fecha de liquidación); `null` si no está pagada
+  **`RefPagFac`** · STRING — Documento del último abono (folio del acuse / nota); vacío si no está pagada
 
   ---
 
@@ -158,7 +169,15 @@ docs: |
 
   1. **Salida de una sola tabla:** `ttAutorizacion` con un registro por pedido.
   2. **Datos crudos del pedido:** `AutPor` y `UsrPag` son las claves de usuario tal como las guarda el pedido (no el nombre del empleado).
-  3. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
+  3. **Pago de la factura de crédito (ticket 4209):** la factura de crédito entra a cartera como cargo `Id-MC = 1` con `RefSaldo` = folio; los abonos (`Id-MC > 3`) usan el mismo `RefSaldo`. Lectura por índice `idx-cli` (`Id-Cliente` + `RefSaldo`):
+     - Factura cancelada (`Factura.FecCancel`) → no pagada.
+     - Cargo en `MovCliente` con `Saldo > 0.01` → no pagada.
+     - Cargo en `MovCliente` con `Saldo <= 0.01` → pagada, salvo que algún abono tenga acuse **no depositado** (`Acuse.Estatus <> 4`, mismo criterio del estado de cuenta y los reportes; la devolución `Id-MC 65` no lleva acuse) → se toma como pago en tránsito y queda no pagada.
+     - Cargo ya depurado en `HistMovCte` → pagada; la fecha es la del último abono y, si no hay abonos, `HistMovCte.FecCierre`.
+     - Sin cargo en ninguna tabla → no pagada (pedido sin facturar).
+
+     Cada resto es un pedido con su propia factura, así que la bandera se evalúa por pedido-resto. La regla vive en `programas/facpagadacred.i` y la comparte la consulta de Gestión de Pedidos (`FacPagada`).
+  4. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
 
   ---
   **Desarrollado por:** SIS10 - JASS

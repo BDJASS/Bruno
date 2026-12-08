@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/FacturaContado/Consulta?IdRemision=63240AK&IdUser=olds&Confirmar=true
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/FacturaContado/Consulta?IdRemision=38711CB&IdUser=JPOM&Confirmar=true
   params:
     - name: IdRemision
-      value: 63240AK
+      value: 38711CB
       type: query
     - name: IdUser
-      value: olds
+      value: JPOM
       type: query
     - name: Confirmar
       value: "true"

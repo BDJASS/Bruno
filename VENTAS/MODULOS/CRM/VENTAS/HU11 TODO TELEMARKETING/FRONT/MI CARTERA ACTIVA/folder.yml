@@ -6,20 +6,22 @@ info:
 request:
   auth: inherit
 
-docs: |
-  # I. Mi Cartera Activa
+docs:
+  content: |
+    # I. Mi Cartera Activa
 
-  | Pantalla / botón | Request |
-  |---|---|
-  | Grid con KPIs | 1 Cartera |
-  | 📂 Ver Historial | 2 Historial |
-  | ✉ Enviar Correo | 3 Envia Correo |
-  | 🚫 No Molestar: lista de motivos | 4 Catalogo No Molestar |
-  | 🚫 No Molestar: guardar | 5 No Molestar |
-  | Quitar No Molestar (no lo pide el SRS) | 6 Reactiva No Molestar |
+    | Pantalla / botón | Request |
+    |---|---|
+    | Grid con KPIs | 1 Cartera |
+    | 📂 Ver Historial | 2 Historial |
+    | ✉ Enviar Correo | 3 Envia Correo |
+    | 🚫 No Molestar: lista de motivos | 4 Catalogo No Molestar |
+    | 🚫 No Molestar: guardar | 5 No Molestar |
+    | Quitar No Molestar (no lo pide el SRS) | 6 Reactiva No Molestar |
 
-  - Meta, Avance y Prioridad los calcula el front con lo que trae Cartera.
-  - 📞 💬 📄 (Llamadas, WhatsApp, Cotizaciones) solo muestran el número de Cartera; no llaman a ningún servicio de registro. El +1 de Cotización lo pinta el front cuando el alta de cotización responde OK.
+    - Meta, Avance y Prioridad los calcula el front con lo que trae Cartera.
+    - 📞 💬 📄 (Llamadas, WhatsApp, Cotizaciones) solo muestran el número de Cartera; no llaman a ningún servicio de registro. El +1 de Cotización lo pinta el front cuando el alta de cotización responde OK.
 
-  ---
-  **Desarrollado por:** SIS10 - JASS
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

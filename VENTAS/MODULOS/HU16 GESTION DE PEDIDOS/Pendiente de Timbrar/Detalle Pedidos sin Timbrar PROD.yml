@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Gestion/PorTimbrarDetalle?IdUser=olds
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Gestion/PorTimbrarDetalle?IdUser=jpom
   params:
     - name: IdUser
-      value: olds
+      value: jpom
       type: query
   auth: inherit
 

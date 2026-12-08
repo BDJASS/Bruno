@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Bolsa?IdUser=olds
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Bolsa?IdUser=flc
   params:
     - name: IdUser
-      value: olds
+      value: flc
       type: query
     - name: Busqueda
       value: ""
@@ -31,7 +31,6 @@ http:
       type: query
       disabled: true
   auth: inherit
-
 
 settings:
   encodeUrl: true
@@ -126,12 +125,14 @@ docs: |
           "RazonSocial": "ACEROS DEL NORTE SA DE CV", "Segmento": "INDUSTRIA",
           "Correo": "compras@aceros.com", "Telefono": "8112345678",
           "FecUltCompra": "2025-03-14", "MontoUltCompra": 18500.00, "MontoTotal": 412000.00,
-          "NumCompras": 22, "MesesSinComprar": 19, "PromCompra": 22888.89, "SinAlta": false },
+          "NumCompras": 22, "MesesSinComprar": 19, "PromCompra": 22888.89, "SinAlta": false,
+          "IdClase": 2, "TipoCliente": "CORPORATIVO" },
         { "Orden": 2, "Tipo": "N", "Llave": "PEMJ800101AB1", "IdCliente": 0, "RFC": "PEMJ800101AB1",
           "RazonSocial": "JUAN PEREZ MARTINEZ", "Segmento": "",
           "Correo": "", "Telefono": "8187654321",
           "FecUltCompra": "2026-08-02", "MontoUltCompra": 3200.00, "MontoTotal": 15700.00,
-          "NumCompras": 6, "MesesSinComprar": 0, "PromCompra": 0.00, "SinAlta": true }
+          "NumCompras": 6, "MesesSinComprar": 0, "PromCompra": 0.00, "SinAlta": true,
+          "IdClase": 0, "TipoCliente": "" }
       ]
     }
   }
@@ -175,6 +176,8 @@ docs: |
   **`MesesSinComprar`** · INTEGER — Meses completos desde la última compra hasta el corte. `0` en `N`.
   **`PromCompra`** · DECIMAL — Promedio de compra (solo `R`).
   **`SinAlta`** · BOOLEAN — `true` = cliente no registrado: el front muestra la etiqueta «Sin Alta en Adosa». En `N` no hay vendedor, segmento ni tipo de cliente.
+  **`IdClase`** · INTEGER — Clase del cliente (`Cliente.Id-ClaseCte`). Solo `R`; `0` en `N`.
+  **`TipoCliente`** · STRING — «Tipo Cliente» del modal **Recuperación de Inactivos** (SRS F172) = descripción de la clase (`ClaseCte.Descr`). Solo `R`; vacío en `N` (SRS J172: no aplica a tipo 3) o si la clase no existe en el catálogo. El color del badge lo decide el front según la clase.
 
   **Qué mostrar según el tipo:** en `R` la columna de monto es **«Monto última compra»** (`MontoUltCompra`); en `N` es **«Monto total de compra»** (`MontoTotal`), como pide el SRS.
 

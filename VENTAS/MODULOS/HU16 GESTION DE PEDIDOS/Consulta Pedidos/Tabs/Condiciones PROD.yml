@@ -109,7 +109,8 @@ docs: |
           "Adelantado": false,
           "SurtParcial": true,
           "TC": false,
-          "Observaciones": "ENTREGAR EN HORARIO DE OFICINA"
+          "Observaciones": "CLIENTE PIDE LLAMAR ANTES DE ENTREGAR",
+          "Notas": "ENTREGAR EN HORARIO DE OFICINA"
         }
       ],
       "ttCondEntrega": [
@@ -140,7 +141,8 @@ docs: |
   **`Adelantado`** · BOOLEAN — `true` = pedido adelantado
   **`SurtParcial`** · BOOLEAN — `true` = permite surtido parcial
   **`TC`** · BOOLEAN — `true` = maneja tarjeta de crédito
-  **`Observaciones`** · STRING — Observaciones del pedido (concatena las 2 líneas)
+  **`Observaciones`** · STRING — Memo / notas internas del pedido (`Pedido.Observaciones`, concatena las 2 líneas)
+  **`Notas`** · STRING — Observaciones capturadas en el pedido, las que se imprimen (`Pedido.Notas`, concatena las 2 líneas; vacío si no hay)
 
   ### Campos de `ttCondEntrega` (1 registro — condiciones de entrega)
 
@@ -188,7 +190,7 @@ docs: |
   ## 13. Observaciones Técnicas
 
   1. **`FormaPago` (columna nueva):** descripción legible de `FEFormaPago` según el catálogo SAT (misma equivalencia de `vtaa0111.i` / `facverpago.p`): `01`=EFECTIVO, `02`=CHEQUE, `03`=TRANSFERENCIA, `04`=TARJETA DE CREDITO, `28`=TARJETA DE DEBITO, `99`=OTROS. Si `FEFormaPago` trae varias claves separadas por comas, la descripción se arma igual (separada por comas).
-  2. **`Observaciones`:** concatena `Pedido.Observaciones[1]` y `[2]` en un solo texto.
+  2. **`Observaciones` y `Notas` (ticket 4163):** en la captura los nombres están cruzados: lo que el usuario teclea como *Observaciones* (se imprime) se guarda en `Pedido.Notas` y viaja aquí en **`Notas`**; lo que teclea como *Memo / notas internas* se guarda en `Pedido.Observaciones` y viaja en **`Observaciones`**. Cada campo concatena sus 2 líneas y van por separado (no se juntan entre sí).
   3. **Dataset de 2 tablas independientes:** `ttCondiciones` y `ttCondEntrega`.
   4. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
 

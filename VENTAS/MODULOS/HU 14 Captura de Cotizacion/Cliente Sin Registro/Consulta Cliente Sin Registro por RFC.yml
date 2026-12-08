@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Cliente/SinRegistro/Consulta?RFC=XAXX010101000
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Cliente/SinRegistro/Consulta?RFC=BVP9903264K3
   params:
     - name: RFC
-      value: XAXX010101000
+      value: BVP9903264K3
       type: query
   auth: inherit
 

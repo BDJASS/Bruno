@@ -1,0 +1,35 @@
+meta {
+  name: Por Cliente y Fechas
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{RestADOSACyc}}/ConsultaFact?Cliente=30145&FechaIni=2026-11-01&FechaFin=2026-11-30
+  body: none
+  auth: inherit
+}
+
+params:query {
+  Cliente: 30145
+  FechaIni: 2026-11-01
+  FechaFin: 2026-11-30
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Consulta de Facturas — Por Cliente y Fechas
+
+  Remisiones (contado) y facturas (crédito) del cliente en el rango de fechas.
+  En remisiones `FacGlobal` trae el folio de la Factura Global; en facturas sale vacía.
+
+  Documentación completa: request **Por Folio (Factura Global)**, pestaña Docs de la carpeta o `ConsultaFact.md` en esta carpeta.
+
+  **Ticket:** 4266
+
+  **Desarrollado por:** SIS10 - JASS
+}

@@ -16,7 +16,7 @@ http:
       {
         "ttChequeProtIn": [
           {
-            "IdPedido": "2001945",
+            "IdPedido": "6192041",
             "Resto": 0,
             "IdBanco": 2,
             "CtaCheq": "0123456789",

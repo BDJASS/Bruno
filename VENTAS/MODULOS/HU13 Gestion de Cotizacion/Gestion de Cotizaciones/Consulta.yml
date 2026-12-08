@@ -49,6 +49,8 @@ docs: |
   Grid principal de gestión de cotizaciones. Filtra por folio, vendedor, cliente, RFC y/o rango de fechas y retorna la lista de cotizaciones con sus datos resumidos, ordenada de la **más reciente a la más antigua**.
   Programa servidor: `cotizacion2.p` · Procedimiento: `leeCotizaciones` | Basado en: `cotizacion2.p` (modo carácter)
 
+  > Ajuste 2026-11-24 (ticket 3777): nuevo campo **`TipoCliente`** (`Credito` / `Contado`) según el límite de crédito del cliente, para el identificador del grid. Ver Observación 8.
+
   ---
 
   ## 2. Método HTTP
@@ -89,6 +91,10 @@ docs: |
   **`Estatus`** · STRING · ❌ — Filtra por estatus calculado
   - Valores: `Cancelada` · `Autorizada` · `PendAut` · `Pedido` · `Caduca` · Vacío = todos
 
+  **`Ubicaciones`** · STRING · ❌ — Ubicaciones de venta de la cotización (`Cot.Id-UbiVta`), una o varias separadas por coma
+  - Ej: `MLO` · `MLO,MLA,MFR` · Vacío = todas (sin filtro)
+  - Se combina con fechas, vendedor, cliente, RFC y estatus; sin `IdVendedor` regresa las cotizaciones de todos los vendedores de esas ubicaciones. No aplica en la búsqueda por folio.
+
   > **Regla 1:** Debe enviarse **al menos uno** de `IdCot`, `IdCliente` o `IdVendedor` (no los tres vacíos).
   > **Regla 2:** Si **no** se busca por `IdCot`, el rango de fechas (`FecRegIni` y `FecRegFin`) es **obligatorio**.
 
@@ -117,6 +123,9 @@ docs: |
 
   # Por folio (ignora fechas)
   GET .../GestionCotizacion/Consulta?IdCot=2084315
+
+  # Por ubicaciones de venta (todos sus vendedores) con rango de fechas
+  GET .../GestionCotizacion/Consulta?Ubicaciones=MLO,MLA,MFR&FecRegIni=2026-12-01&FecRegFin=2026-12-07
   ```
 
   ---
@@ -134,17 +143,23 @@ docs: |
         "IdCliente": 55921,
         "RazonSocial": "DISTRIBUIDORA DEL VALLE SA DE CV",
         "IdVendedor": "JLM",
-        "VendNombre": "JUAN LOPEZ MARTINEZ",
+        "VendNombre": "JUAN LOPEZ",
         "PartDetCot": 5,
         "Tot": 18450.75,
         "Vigencia": "2026-07-03",
         "Estatus": "Autorizada",
         "IDPedido": "",
         "Autorizada": true,
+        "AutPor": "OSC",
+        "FechaAut": "2026-06-18",
         "Cancelada": false,
         "UsuarioCanc": "",
+        "FechaCanc": null,
         "Motivo": "",
-        "MargenBruto": 0
+        "IdSegmento": "D1",
+        "Segmento": "DISTRIBUIDOR",
+        "MargenBruto": 0,
+        "MargenV": 0
       },
       {
         "IdCot": "2084190",
@@ -152,17 +167,23 @@ docs: |
         "IdCliente": 55921,
         "RazonSocial": "DISTRIBUIDORA DEL VALLE SA DE CV",
         "IdVendedor": "JLM",
-        "VendNombre": "JUAN LOPEZ MARTINEZ",
+        "VendNombre": "JUAN LOPEZ",
         "PartDetCot": 2,
         "Tot": 3120.00,
         "Vigencia": "2026-06-25",
         "Estatus": "Pedido",
         "IDPedido": "P301455",
         "Autorizada": true,
+        "AutPor": "OSC",
+        "FechaAut": "2026-06-10",
         "Cancelada": false,
         "UsuarioCanc": "",
+        "FechaCanc": null,
         "Motivo": "",
-        "MargenBruto": 0
+        "IdSegmento": "D1",
+        "Segmento": "DISTRIBUIDOR",
+        "MargenBruto": 0,
+        "MargenV": 0
       },
       {
         "IdCot": "2084102",
@@ -170,17 +191,25 @@ docs: |
         "IdCliente": 55921,
         "RazonSocial": "DISTRIBUIDORA DEL VALLE SA DE CV",
         "IdVendedor": "JLM",
-        "VendNombre": "JUAN LOPEZ MARTINEZ",
+        "VendNombre": "JUAN LOPEZ",
         "PartDetCot": 3,
         "Tot": 9870.50,
         "Vigencia": "2026-06-20",
         "Estatus": "PendAut",
         "IDPedido": "",
         "Autorizada": false,
+        "AutPor": "",
+        "FechaAut": null,
         "Cancelada": false,
         "UsuarioCanc": "",
+        "FechaCanc": null,
         "Motivo": "",
-        "MargenBruto": 12.48
+        "IdSegmento": "D1",
+        "Segmento": "DISTRIBUIDOR",
+        "MargenBruto": 12.48,
+        "MargenV": 11.1,
+        "IdFuente": 0,
+        "TipoCliente": "Credito"
       }
     ]
   }
@@ -193,17 +222,25 @@ docs: |
   **`IdCliente`** · INT — Clave del cliente
   **`RazonSocial`** · STRING — Razón social del cliente
   **`IdVendedor`** · STRING — Clave del vendedor
-  **`VendNombre`** · STRING — Nombre del empleado vendedor; vacío si no se localizó
+  **`VendNombre`** · STRING — Primer nombre + primer apellido del vendedor (ej. `JUAN RAMON GARZA LOPEZ` → `JUAN GARZA`; con 2 palabras o menos va igual); vacío si no se localizó
   **`PartDetCot`** · INT — Número de partidas (detalle con `Tipo` 1 o 2)
   **`Tot`** · DECIMAL — Total de la cotización
   **`Vigencia`** · DATE — **Fecha de vencimiento** (`FecReg` + días de vigencia), no el número de días
   **`Estatus`** · STRING — `Cancelada` · `Autorizada` · `PendAut` · `Pedido` · `Caduca`
   **`IDPedido`** · STRING — Pedido generado a partir de la cotización; vacío si no aplica
   **`Autorizada`** · BOOLEAN — `true` = la cotización está autorizada (`Cot.Autorizada`)
+  **`AutPor`** · STRING — Usuario que autorizó la cotización (`Cot.AutPor`); vacío si no está autorizada *(Ticket 3569)*
+  **`FechaAut`** · DATE — Fecha de autorización (`Cot.FecAut`); `null` si no está autorizada *(Ticket 3569)*
   **`Cancelada`** · BOOLEAN — `true` = la cotización está cancelada (`Cot.Cancelado`)
   **`UsuarioCanc`** · STRING — Usuario que canceló la cotización (`Cot.UsuarioCanc`); vacío si no está cancelada
+  **`FechaCanc`** · DATE — Fecha de cancelación (`Cot.FecCanc`); `null` si no está cancelada *(Ticket 3569)*
   **`Motivo`** · STRING — Motivo de la cancelación (`Cot.Motivo`); vacío si no está cancelada
-  **`MargenBruto`** · DECIMAL — Margen bruto "M1" de la cotización completa (%). **Solo se calcula cuando `Estatus` = `PendAut`**; para cualquier otro estatus se retorna `0`. Mismo cálculo que el servicio `Detalle` (`cotdetalle.p` / autorización `vtaa0076.i`): `M1% = ((Σ Importe / Σ costo×cant) − 1) × 100`, considerando solo partidas `Tipo = 1` y usando `CostoEsp` cuando es > 0
+  **`IdSegmento`** · STRING — Segmento **actual** del cliente (`Cliente.Id-Segmento`, maestro); vacío si el cliente no tiene segmento *(Ticket 3569)*
+  **`Segmento`** · STRING — Descripción del segmento (`Segmento.Descr`); vacío si no se localizó *(Ticket 3569)*
+  **`MargenBruto`** · DECIMAL — Margen bruto "M1" de la cotización completa (%), **sobre costo**, en **todos los estatus**. Se toma de `Cot.MargenC` (grabado al crear la cotización); en cotizaciones anteriores a ese cambio (`Cot.TotCosto = 0`) se calcula al vuelo con el mismo cálculo del servicio `Detalle` (`cotdetalle.p` / `vtaa0076.i`): `M1% = ((Σ Importe / Σ costo×cant) − 1) × 100`, solo partidas `Tipo = 1` y `CostoEsp` cuando es > 0
+  **`MargenV`** · DECIMAL — Margen de la cotización (%) **sobre venta**, en todos los estatus: `Cot.MargenV` o, si no está grabado, `(1 − Σ costo×cant / Σ Importe) × 100`. Ej. 12.5 % sobre costo = 11.11 % sobre venta
+  **`IdFuente`** · INT — Origen de la cotización (`Cot.Id-Fuente`)
+  **`TipoCliente`** · STRING — 🆕 Condición **del cliente**: `Credito` si tiene límite de crédito (`Cliente.Limite > 0`); `Contado` si no tiene límite o el cliente no existe en el catálogo *(Ticket 3777)*
 
   > El resultado se entrega ordenado por **fecha y folio descendentes** (la cotización más reciente es el primer registro).
 
@@ -263,8 +300,13 @@ docs: |
   3. **Estatus calculado:** `Cancelada` (cancelado), `Pedido` (existe pedido ligado), `Autorizada`/`PendAut` (según autorización) o `Caduca` (`FecReg` + vigencia < hoy).
   4. **Orden de salida:** el temp-table usa índice primario `FecReg DESC, IdCot DESC`, por lo que el primer registro es la cotización más reciente.
   5. **Tabla de salida ligera:** `ttCotLista` solo contiene las columnas del grid; el detalle completo se obtiene con el servicio `Detalle`.
-  6. **Margen bruto solo en pendientes:** `MargenBruto` se calcula únicamente para cotizaciones con estatus `PendAut` (las que requieren autorización); en el resto viaja en `0`. A diferencia del servicio `Detalle`, aquí no se valida el usuario (`Cotizacion-Margen-Usuarios`) porque la consulta no recibe `iduser`.
-  7. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
+  6. **Márgenes en todos los estatus:** `MargenBruto` (sobre costo) y `MargenV` (sobre venta) viajan en todos los estatus; antes `MargenBruto` solo se calculaba en `PendAut`. Se leen de `Cot.MargenC` / `Cot.MargenV`, grabados al crear la cotización; para cotizaciones anteriores (`Cot.TotCosto = 0`) se calculan al vuelo. Aquí no se valida el usuario (`Cotizacion-Margen-Usuarios`) porque la consulta no recibe `iduser`.
+  7. **Autorización, cancelación y segmento (Ticket 3569):** `AutPor`/`FechaAut`, `FechaCanc` e `IdSegmento` tienen el mismo origen que en el servicio `Detalle` (`cotdetalle.p`: `ttCondVenta` y `ttClienteDet`). El segmento se toma del **maestro de clientes actual**, no de la cotización, por lo que puede diferir del que tenía el cliente al cotizar.
+  8. **`TipoCliente` (Ticket 3777, solicitud del Ing. Francisco):** identificador Crédito / Contado del grid.
+     - **Criterio:** condición registrada **para el cliente** en el maestro actual: `Cliente.Limite > 0` → `Credito`; si no → `Contado`. Es el mismo criterio y los mismos valores que `TipoCliente` en Gestión de Clientes (CYC) y que el tipo de cliente de la consulta por segmento.
+     - **No** es la condición de la cotización (`Cot.Plazo`): un cliente de crédito puede cotizar de contado y aquí se sigue mostrando `Credito`.
+     - **Sin costo extra:** reutiliza la lectura de `Cliente` que ya se hace para el segmento. Sale en todas las búsquedas (folio, vendedor, cliente, RFC y fechas).
+  9. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
 
   ---
   **Desarrollado por:** SIS10 - JASS

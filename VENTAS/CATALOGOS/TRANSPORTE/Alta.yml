@@ -1,0 +1,150 @@
+info:
+  name: Alta
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Transporte/Alta?IdTran=45&Nombre=FLETES RAPIDOS&Direccion=C. 31 No. 2200&IdRutaEmb=3&IdUser=olds
+  params:
+    - name: IdTran
+      value: "45"
+      type: query
+    - name: Nombre
+      value: "FLETES RAPIDOS"
+      type: query
+    - name: Direccion
+      value: "C. 31 No. 2200"
+      type: query
+    - name: IdRutaEmb
+      value: "3"
+      type: query
+    - name: IdUser
+      value: "olds"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Transportes: Alta
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Alta de un Transporte**
+  Crea un transporte con la clave que captura el usuario; la ruta de embarque es opcional.
+  Programa: `cattransporte.p` · Procedimiento: `creaTransporte`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Transporte/Alta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdTran`** · INTEGER · ✅ — Clave del transporte, capturada por el usuario: de `0` a `999` y sin repetirse.
+
+  **`Nombre`** · STRING · ✅ — Nombre del transporte (`x(30)`).
+
+  **`Direccion`** · STRING · ❌ — Dirección; se guarda en `Transporte.NomLargo` (`x(70)`).
+
+  **`IdRutaEmb`** · INTEGER · ❌ — Ruta de embarque. Vacío o `0` = sin ruta; si viene, debe existir en el catálogo de rutas.
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la operación (auditoría).
+
+  ---
+
+  ## 5. Body
+
+  No aplica — los parámetros viajan en el **Query String** (ver secciones 4 y 7).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST .../Catalogo/Transporte/Alta?IdTran=45&Nombre=FLETES RAPIDOS&Direccion=C. 31 No. 2200&IdRutaEmb=3&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Registro creado: 045 - FLETES RAPIDOS.",
+    "NuevoId": 45
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`NuevoId`** · INTEGER — Clave del transporte creado (`0` si no se creó).
+  **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error; `false` si la operación fue correcta.
+  **`Respuesta`** · CHARACTER — Mensaje amigable de resultado.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - **`IdUser` es obligatorio**; si viene vacío o nulo → `"Se requiere el usuario (IdUser)."`.
+  - **`IdTran` obligatorio** → `"La clave es obligatoria."`; de 0 a 999 → `"La clave debe ser numerica de maximo 3 digitos."`.
+  - **`Nombre` obligatorio** → `"El nombre es obligatorio."`.
+  - `IdRutaEmb` negativo → `"La ruta de embarque no puede ser negativa."`.
+  - `IdRutaEmb` mayor a cero que no existe → `"La ruta de embarque N no existe."`.
+  - **Clave única** → si ya existe: `"La clave NNN ya existe."`. Si otra alta graba la misma clave al mismo tiempo, responde el mismo mensaje (no un error técnico).
+  - Los textos se guardan con `TRIM`.
+  - Correcto → `"Registro creado: NNN - <Nombre>."` y `NuevoId`.
+  - La operación deja auditoría (`programas/auditoria.p`, área `oeVentas`, módulo `CatalogosPedidos`).
+  - Ante un error no controlado → `IdError = true` y `Respuesta` = `"Error al dar de alta: <detalle>"`; la operación se deshace (`UNDO, THROW`).
+
+  ---
+
+  ## 11. Servicios Relacionados
+
+  - Consulta: `cattransporte-ConsultaTransporte.md` (`GET /Catalogo/Transporte/Consulta`).
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  - Ticket AB#4252 (relacionado AB#4157). Portado del programa de modo carácter `coma0300.p`.
+  - El catálogo REST solo tiene Consulta y Alta (alcance del AB#4157).
+  - No se limita la longitud de `Nombre` ni `Direccion`: la pantalla del legado los captura con formato `X(200)` aunque el diccionario diga `x(30)`/`x(70)`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

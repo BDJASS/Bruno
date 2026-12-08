@@ -5,10 +5,13 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Cartera?IdUser=beag
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Cartera?IdUser=olds&Grupo=MLA
   params:
     - name: IdUser
-      value: beag
+      value: olds
+      type: query
+    - name: Grupo
+      value: MLA
       type: query
   auth: inherit
 
@@ -54,6 +57,10 @@ docs: |
   **`IdUser`** · STRING · ✅ — Usuario que consulta (= `Vendedor.Iniciales`). De ahí se obtiene su ubicación de venta (`Vendedor.id-ubivta`: MLO, MLA, MFR, 11T, 12T, COM, ESP).
   - Ej: `"olds"`
 
+  **`Grupo`** · STRING · ❌ — Ubicación de venta a consultar. Vacío = la del usuario (como siempre).
+  - Valores: `MLO` · `MLA` · `MFR` · `11T` · `12T` · `COM` · `ESP` (mayúsculas o minúsculas)
+  - Otro grupo distinto al suyo: **solo responsables** (hoy `OLDS`, `MLLR`, `JPOM`; ver sección 12)
+
   ---
 
   ## 5. Body
@@ -75,6 +82,7 @@ docs: |
 
   ```
   GET .../Ventas/TodoTM/Cartera?IdUser=olds
+  GET .../Ventas/TodoTM/Cartera?IdUser=olds&Grupo=MLA
   ```
 
   ---
@@ -95,18 +103,22 @@ docs: |
           "FecCorte": "2026-10-02",
           "MesMTD": "01/10/2026 al 02/10/2026",
           "AplicaLlamadasWA": true,
-          "Clientes": 2
+          "Clientes": 2,
+          "PuedeElegirGrupo": true,
+          "Grupos": "MLO,MLA,MFR,11T,12T,COM,ESP"
         }
       ],
       "ttCartera": [
         { "IdCliente": 1234, "RazonSocial": "ACEROS DEL NORTE SA DE CV", "IdVendedor": "OLDS",
           "VentaPYTD": 1250000.50, "VentaYTD": 1410300.00,
           "Llamadas": 3, "WhatsApp": 1, "Correos": 2, "Cotizaciones": 1, "Pedidos": 0,
-          "SinTelefono": false, "SinCorreo": false, "NoMolestar": false },
+          "SinTelefono": false, "SinCorreo": false, "NoMolestar": false,
+          "Recuperado": true, "FecRecuperacion": "2026-11-15" },
         { "IdCliente": 5678, "RazonSocial": "TUBERIAS Y CONEXIONES SA", "IdVendedor": "MARP",
           "VentaPYTD": 0.00, "VentaYTD": 85000.00,
           "Llamadas": 0, "WhatsApp": 0, "Correos": 0, "Cotizaciones": 0, "Pedidos": 0,
-          "SinTelefono": true, "SinCorreo": false, "NoMolestar": true }
+          "SinTelefono": true, "SinCorreo": false, "NoMolestar": true,
+          "Recuperado": false, "FecRecuperacion": null }
       ]
     }
   }
@@ -129,6 +141,8 @@ docs: |
   **`MesMTD`** · STRING — Periodo de los conteos del mes, ya con texto (`01/10/2026 al 02/10/2026`).
   **`AplicaLlamadasWA`** · BOOLEAN — `false` cuando la ubicación no muestra Llamadas ni WhatsApp (hoy COM; se parametriza en la tabla `URL`, ver sección 12). En ese caso el servicio **ya entrega `Llamadas` y `WhatsApp` en `null`**: el front solo debe ocultar las columnas. El dato sí se guarda en `CarteraTM` por si la ubicación se habilita después.
   **`Clientes`** · INTEGER — Total de clientes del grid.
+  **`PuedeElegirGrupo`** · BOOLEAN — `true` = el usuario es responsable: el front muestra el filtro **Grupo**.
+  **`Grupos`** · STRING — Grupos que puede consultar, separados por coma (opciones del combo). Responsable = todos los de la cartera; vendedor = solo el suyo.
 
   ### `ttCartera` (1 renglón por cliente)
 
@@ -145,6 +159,8 @@ docs: |
   **`SinTelefono`** · BOOLEAN — `true` = ninguno de los teléfonos del cliente trae solo números (10 dígitos o más): no se pueden contar llamadas ni WhatsApp.
   **`SinCorreo`** · BOOLEAN — `true` = el cliente no tiene un correo válido: no se pueden contar correos.
   **`NoMolestar`** · BOOLEAN — `true` = el cliente tiene una marca "No Molestar" vigente (ver `todotm-NoMolestar.md`). El front lo usa para encender/apagar el icono 🚫 junto al nombre. Se consulta en vivo: aparece en cuanto se marca, sin esperar a la corrida nocturna. **El catálogo de motivos NO viene en este servicio:** el front lo pide a `GET /Catalogo/Simple/Consulta?IdUser=&Catalogo=MotivoDesactNR`.
+  **`Recuperado`** · BOOLEAN — `true` = el cliente se recuperó desde la Bolsa de Trabajo (su asignación en Cuentas Recién Asignadas se cerró como **Recuperado**). El front muestra el badge «Cliente Recuperado | Fecha de Recuperación» (SRS H30); `false` = no se muestra.
+  **`FecRecuperacion`** · DATE — Fecha en que la cuenta se registró como recuperada en Recién Asignadas (la más reciente si se recuperó más de una vez). `null` si nunca se recuperó. Se consulta en vivo.
 
   ---
 
@@ -169,6 +185,8 @@ docs: |
   - `IdUser` obligatorio. Debe ser un vendedor **activo** (`Vendedor.Iniciales`).
   - El grid es **compartido**: todos los vendedores de la misma ubicación ven los mismos clientes (se filtra por ubicación, no por vendedor).
   - Ubicaciones con acceso: MLO, MLA, MFR, 11T, 12T, COM, ESP. Otra ubicación → `IdError=true`.
+  - **Filtro `Grupo`:** vacío = la ubicación del usuario. Un responsable puede mandar cualquier grupo con acceso y ve esa cartera completa; si no es vendedor activo, debe mandar `Grupo` (sin él → `IdError=true`, «selecciona el grupo a consultar»). Un vendedor que no es responsable solo puede mandar su propio grupo; otro → «Solo los responsables pueden consultar la cartera de otro grupo.». Grupo inválido → `IdError=true` con la lista de grupos válidos.
+  - `Factor` y `AplicaLlamadasWA` del encabezado son los del grupo consultado.
   - **Universo:** solo los clientes que salen en el reporte de ventas de la ubicación (los que tienen venta en el año actual o en el anterior). La cartera se rearma cada noche, así que un cliente nuevo entra al día siguiente.
   - **Datos al día anterior:** todo se calcula de noche con corte **ayer**. No hay información del día en curso.
   - **MTD** = del día 1 del mes de hoy al corte. **El día 1 de cada mes** el corte cae en el mes anterior: Llamadas, WhatsApp, Correos, Cotizaciones y Pedidos quedan en `0`. La venta YTD/PYTD la arma el reporte de ventas con la fecha de corte (ayer), sin cálculo adicional.
@@ -186,6 +204,10 @@ docs: |
   **`Id-URL`** · el siguiente consecutivo libre.
 
   Para habilitar Llamadas/WhatsApp en COM se quita la ubicación de `Valor`: el siguiente GET ya las trae, porque el proceso nocturno las guarda siempre.
+
+  **`Parametro`** · `TodoTM-Responsables` — Usuarios que pueden consultar la cartera de cualquier grupo con el filtro `Grupo`. Sin ese registro (o en blanco) el servicio usa `JPOM,OLDS,MLLR`.
+  **`Valor`** · `IdUser` separados por coma. Para agregar o quitar un responsable basta con editar el registro, sin compilar.
+  **`Descr`** · `To-Do: responsables que eligen Grupo en Cartera`
 
   ---
   ---

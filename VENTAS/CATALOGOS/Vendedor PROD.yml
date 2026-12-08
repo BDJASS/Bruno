@@ -5,14 +5,20 @@ info:
 
 http:
   method: GET
-  url: 192.0.1.9:8816/RestADOSACyc/rest/RestADOSACyc/Vendedor?Nombre=flo&Modulo=5
+  url: 192.0.1.9:8816/RestADOSACyc/rest/RestADOSACyc/Vendedor
   params:
+    - name: Agenda
+      value: "TRUE"
+      type: query
+      disabled: true
+    - name: Iniciales
+      value: ""
+      type: query
+      disabled: true
     - name: Nombre
-      value: flo
+      value: Ana
       type: query
-    - name: Modulo
-      value: "5"
-      type: query
+      disabled: true
   auth: inherit
 
 settings:
@@ -50,10 +56,12 @@ docs: |
 
   **`Iniciales`** · STRING · ❌ — Iniciales exactas del vendedor (`Vendedor.Iniciales`)
   - Ej: `"GRGM"` · Vacío = todos
+  - En modo Agenda cambia de sentido: ver `Agenda`
 
   **`Agenda`** · STRING · ❌ — Activa el catálogo de Agenda
   - Cualquier valor (`1`, `true`, `si`) = modo Agenda · Vacío, `0`, `no`, `n`, `false`, `f` = modo normal
   - En modo Agenda solo aplica además `Iniciales`; `Modulo`, `Nombre` y `TipoVen` se ignoran
+  - `Agenda` + `Iniciales`: devuelve los vendedores de Agenda de la **misma ubicación de venta** (`IdUbivta`) que el vendedor de esas iniciales (se toma el vendedor activo; si no hay activo, el primero que exista). Si no existe vendedor con esas iniciales, la lista sale vacía
 
   ---
 
@@ -118,7 +126,7 @@ docs: |
   GET /Vendedor?Iniciales=JPL
   GET /Vendedor?Modulo=5&TipoVen=1
   GET /Vendedor?Agenda=1
-  GET /Vendedor?Agenda=1&Iniciales=GRGM
+  GET /Vendedor?Agenda=1&Iniciales=GRGM   (vendedores de Agenda con la misma IdUbivta que GRGM)
   ```
 
   ---

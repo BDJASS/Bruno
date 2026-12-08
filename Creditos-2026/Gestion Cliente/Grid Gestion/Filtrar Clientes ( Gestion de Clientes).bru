@@ -5,16 +5,16 @@ meta {
 }
 
 get {
-  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/FiltrarClientes?Activo=true&Ubicaciones=ESP
+  url: 192.0.1.9:8816/RestADOSACyc/rest/RestADOSACyc/FiltrarClientes?Activo=true&Clase=1
   body: none
   auth: inherit
 }
 
 params:query {
   Activo: true
-  Ubicaciones: ESP
+  Clase: 1
+  ~Ubicaciones: ESP
   ~IdVendedor: 0060
-  ~Clase: 1
   ~IdResponsable: 33
   ~IdCliente: 575
 }

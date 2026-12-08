@@ -15,7 +15,6 @@ http:
       type: query
   auth: inherit
 
-
 settings:
   encodeUrl: true
   timeout: 0

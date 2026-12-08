@@ -82,9 +82,12 @@ docs: |
 
   **`IdUser`** · STRING · ✅ — Usuario que envía. Su correo (`Usuario.e-Mail`) va en **CC** y como **Reply-To**: la respuesta del cliente le llega a él. Debe tenerlo registrado.
   **`IdCliente`** · INTEGER · ✅/❌ — Cliente al que se le suma el correo. Vacío o `0` para una cuenta sin alta.
-  **`Para`** · STRING · ✅ — Uno o varios correos separados por coma (también acepta `;`). Máximo 10; se validan y se quitan repetidos.
+  **`Para`** · STRING · ✅ — Uno o varios correos separados por coma (también acepta `;`). Máximo 10; se validan uno por uno (ver sección 10) y se quitan repetidos.
   - Ej: `"compras@cliente.com,ana@cliente.com"`
-  **`Asunto`** · STRING · ❌ — Vacío = `Seguimiento ADOSA`. Máximo 150.
+  **`Asunto`** · STRING · ✅ — **Obligatorio** (ya no hay asunto por defecto). Debe traer letras o números; máximo 150. Es también el título del banner del correo.
+  - Se **limpia** antes de validar: guion largo/raya → `-`, comillas curvas → `"` `'`, `…` → `...`; se quitan emojis, símbolos fuera de Latin-1 y las palabras formadas solo por `?` (carácter que se perdió en el camino: `ADOSA ?? Estamos` → `ADOSA Estamos`). Acentos, ñ y ¿ ¡ se conservan.
+  - Con acentos o ñ el encabezado se codifica (RFC 2047, UTF-8) para que no llegue con `??`.
+  - **Front:** mandar el asunto codificado en UTF-8 en la URL (`encodeURIComponent`).
   **`Origen`** · STRING · ❌ — Pestaña desde la que se envía: `CARTERA`, `BOLSA` o `ASIGNADAS`. Se guarda en la bitácora de acciones (`AccionTM`).
   **`TipoBolsa`** · STRING · ❌ — Solo cuentas **sin alta**: `N`.
   **`Llave`** · STRING · ❌ — Solo cuentas sin alta: el RFC.
@@ -93,7 +96,7 @@ docs: |
 
   ## 5. Body
 
-  El texto del correo es **obligatorio** y va en el body (máximo 5,000 caracteres):
+  El texto del correo es **obligatorio**, debe traer información (letras o números, no solo espacios o signos) y va en el body (máximo 5,000 caracteres):
 
   ```json
   {
@@ -110,6 +113,8 @@ docs: |
   - Un salto de línea pasa a salto de línea del correo; **una línea en blanco separa párrafos**; se respetan las sangrías.
   - Acentos y ñ se codifican, así que se ven bien en cualquier cliente de correo.
   - Se agrega la **firma** del usuario: nombre, departamento, teléfono y correo (`Usuario`).
+
+  **Diseño (2026-12-07):** el correo sale con la tarjeta estándar de ADOSA: banner azul con el logo (liga a adosa.com.mx), el **asunto como título** y «Le atiende: <nombre del agente>»; debajo, el texto del agente en una tarjeta blanca, su firma y un pie con «responda este correo y le llegará directamente a su asesor». El logo va incrustado en el correo (no depende de internet). El front no cambia: sigue mandando solo el texto.
 
   ---
 
@@ -154,7 +159,16 @@ docs: |
 
   ## 10. Reglas y Validaciones
 
-  - `IdUser`, `IdCliente`, `Para` y el texto del body son obligatorios. El usuario y el cliente deben existir.
+  - `IdUser`, `IdCliente` (o `TipoBolsa`+`Llave`), `Para`, `Asunto` y el texto del body son obligatorios. El usuario y el cliente deben existir.
+  - **Orden:** primero se validan los datos que manda el front (destinatarios, asunto y texto); solo si pasan se consulta usuario/cliente/cuenta y se envía. Nada se envía ni se registra si algo falla.
+  - **Correos (`Para`):** cada uno debe tener una sola `@`, sin espacios ni acentos, sin puntos dobles ni punto al inicio/fin del usuario; caracteres permitidos `a-z 0-9 . _ % + - '`; el dominio con al menos un punto y una extensión de solo letras (2 o más). Mayúsculas se aceptan (se pasan a minúsculas).
+  - **Dominios mal escritos:** se rechazan los errores frecuentes y se sugiere el correcto: `gmial.com`, `gmai.com`, `gamil.com`, `gmail.co`, `hotmial.com`, `hotmal.com`, `outlok.com`, `yaho.com`, `yahoo.com.mz`, … y extensiones `.con`, `.cmo`, `.comm`, `.cpm`, `.xom`, … (`empresa.com.con` → `empresa.com.mx`).
+  - **Mensajes de validación:**
+    - «Captura el correo del destinatario.» · «El correo X no tiene @; revisa como esta escrito.»
+    - «El correo X esta mal escrito; revisa que no tenga espacios, acentos, puntos dobles y que termine en una extension valida (.com, .mx, ...).»
+    - «El correo X parece mal escrito: quiza quisiste decir Y.»
+    - «Captura el asunto del correo.» · «El asunto no puede pasar de 150 caracteres (trae N).»
+    - «Captura el texto del correo.» · «El texto del correo no tiene informacion; captura el mensaje para el cliente.»
   - **No Molestar:** un cliente marcado no recibe correo (`IdError = true`).
   - **El contador solo sube si el servidor de correo aceptó el envío.** Aceptado no es «entregado».
   - Cada envío exitoso deja también un renglón en `AccionTM` (`Tipo = CORREO`).

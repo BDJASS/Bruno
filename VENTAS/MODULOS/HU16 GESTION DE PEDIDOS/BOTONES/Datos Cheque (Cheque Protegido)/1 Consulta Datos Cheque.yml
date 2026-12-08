@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido?IdPedido=2001945&Resto=0
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/ChequeProtegido?IdPedido=6192041&Resto=0
   params:
     - name: IdPedido
-      value: "2001945"
+      value: "6192041"
       type: query
     - name: Resto
       value: "0"

@@ -118,8 +118,9 @@ docs: |
 
   ## 9. Campos de la Respuesta
 
-  **ttIncEnc (encabezado)** — datos generales: `Folio`, `Origen` (V/C), `Id-Cliente`/`Cliente`/`RFC`/`Direccion`/`Sucursal`, `Id-Vendedor`/`Vendedor`, `ModoCaptura` (A/P), `Estatus`+`EstatusDescr`, `Id-Responsable`/`Responsable`, `Observaciones`, `NotasAtencion`, `NumGuia`, costos (`CostoMerma`/`CostoFlete`/`CostoCostos`/`CostoTotal`), `SLAClase`, `FecHoraReg`/`FecHoraProceso`/`FecHoraResol`/`FecHoraLimiteSLA`, `EnviaCorreoCte`.
-  **ttIncDet (artículos)** · N por incidencia — `Renglon`, `IdArticulo`/`Articulo`, `Cantidad`, `Presentacion`, `IdProblema`/`DescProblema`, `IdSolucion`/`DescSolucion`, `Flete`, `Merma`, `CostoMerma`, `Comentario`.
+  **ttIncEnc (encabezado)** — datos generales: `Folio`, `Origen` (V/C), `Id-Cliente`/`Cliente`/`RFC`/`Direccion`/`Sucursal`, `Id-Vendedor`/`Vendedor`, `ModoCaptura` (A/P), `Estatus`+`EstatusDescr`, `Id-Responsable`/`Responsable`, `Observaciones`, `NotasAtencion`, `NumGuia`, costos (`CostoMerma`/`CostoFlete`/`CostoCostos`/`CostoTotal`), `SLAClase`, `FecHoraReg`/`FecHoraProceso`/`FecHoraResol`/`FecHoraLimiteSLA`, `EnviaCorreoCte`, `IdPedido`.
+  Dirección del CEDIS destino para el correo al cliente (catálogo Almacen, almacén 02B; vacíos si no hay datos), ticket 3840: `CedisNombre`, `CedisCalle`, `CedisColonia`, `CedisCiudad`, `CedisEstado`, `CedisCP`, `CedisColCdEdoCP` (colonia, ciudad, estado y C.P. en una línea).
+  **ttIncDet (artículos)** · N por incidencia — `Renglon`, `IdArticulo`/`Articulo`, `Cantidad`, `Presentacion`, `IdProblema`/`DescProblema`, `IdSolucion`/`DescSolucion`, `Flete`, `Merma`, `CostoMerma`, `Comentario`, `CortePedido` (corte del pedido, solo lectura), `CorteRecibido` (capturado si el problema es de corte) — ticket 3972.
   **ttIncCausa (causas raíz)** · N por renglón — `Renglon`, `IdCausaRaiz`/`CausaRaiz`, `EsPreseleccion`.
   **ttIncSeg (checklist de atención)** · 1 fila por actividad — `Renglon`, `IdSolucion`, `IdActividad`/`Actividad`, `Area`, `EstadoAct` (`P`=Pendiente · `C`=Completado · `N`=No aplica), `Comentario`.
   **ttIncDoc (documentos — METADATOS)** · N por incidencia — `IdDoc`, `Etapa` (`A`=alta · `R`=resolución), `Nombre`, `Extension`, `TipoMime`, `Tamano` (bytes), `FecReg`. **NO incluye el binario.**

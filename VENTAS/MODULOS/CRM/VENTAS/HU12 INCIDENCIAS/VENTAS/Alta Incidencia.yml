@@ -61,14 +61,17 @@ settings:
   maxRedirects: 5
   forwardAuthorizationHeader: true
 
-docs: |-
+docs: |
   # Servicio REST — Alta de Incidencia (Ventas)
 
   ---
 
   ## 1. Título del Servicio
 
-  **Alta de Incidencia (HU-12-1)** Registra una incidencia desde **Ventas**. Como el front **ya seleccionó el pedido**, el servicio **NO** recibe los datos del cliente/vendedor/factura: los **relee del** `Pedido` (por `IdPedido` + `Resto`) y de sus catálogos. Del front solo se toman: el pedido, las banderas de captura, las **partidas** que el usuario dejó (puede quitar renglones) y, opcionalmente, **documentos** de cualquier tipo. Genera folio `INC-AAAA-NNNN`, deja `Estatus = 1` (Abierta) y calcula `CostoTotal = CostoMerma + CostoFlete`. Programa: `incalta.p` · Procedimiento: `creaIncidencia`.
+  **Alta de Incidencia (HU-12-1)**
+  Registra una incidencia desde **Ventas**. Como el front **ya seleccionó el pedido**, el servicio **NO** recibe los datos del cliente/vendedor/factura: los **relee del `Pedido`** (por `IdPedido` + `Resto`) y de sus catálogos. Del front solo se toman: el pedido, las banderas de captura, las **partidas** que el usuario dejó (puede quitar renglones) y, opcionalmente, **documentos** de cualquier tipo.
+  Genera folio `INC-AAAA-NNNN`, deja `Estatus = 1` (Abierta) y calcula `CostoTotal = CostoMerma + CostoFlete`.
+  Programa: `incalta.p` · Procedimiento: `creaIncidencia`.
 
   ---
 
@@ -94,7 +97,7 @@ docs: |-
   - **Obligatorios mínimos del encabezado:** `IdUser`, `IdPedido`. `Resto` por defecto `0`.
   - **Banderas lógicas obligatorias (no nulas):** `EnviaCorreoCte` y `SoloInterno` deben venir como `true`/`false`. Si llegan nulas → error (el front debe mandar el valor que aplique).
   - **Al menos una partida.**
-  - **Por cada partida:** `IdProblema` **e** `IdSolucion` son **obligatorios** y se validan contra catálogo:<br/>
+  - **Por cada partida:** `IdProblema` **e** `IdSolucion` son **obligatorios** y se validan contra catálogo:
     - `IdProblema` debe existir y estar activo (`Problema`).
     - `IdSolucion` debe existir y estar activa (`Solucion`).
     - El par problema-solución debe estar relacionado (`ProblemaSolucion`); si no, error.
@@ -104,7 +107,7 @@ docs: |-
     - `A` = **por Artículo** (default): el usuario está en la sección de artículos y elige renglones puntuales del pedido.
     - `P` = **por Pedido**: la incidencia es del pedido completo.
     - En **ambos** casos el front **debe enviar las partidas** (en `P` es, cuando menos, para mostrarlas); de esas partidas se crea el detalle.
-  - **Documentos:** opcionales en el alta (cualquier tipo). Si se manda la tabla `ttDocInc`, **cada documento debe traer** `Nombre` **y** `Extension` (se valida antes de crear la incidencia; si falla no se crea nada). También se pueden seguir subiendo después con `/Incidencia/Documento/Alta` (`incdocalta.p`).
+  - **Documentos:** opcionales en el alta (cualquier tipo). Si se manda la tabla `ttDocInc`, **cada documento debe traer `Nombre` y `Extension`** (se valida antes de crear la incidencia; si falla no se crea nada). También se pueden seguir subiendo después con `/Incidencia/Documento/Alta` (`incdocalta.p`).
 
   ---
 
@@ -137,7 +140,9 @@ docs: |-
           "IdProblema": 11,
           "IdSolucion": 20,
           "CostoMerma": 1450.00,
-          "Comentario": ""
+          "Comentario": "",
+          "CortePedido": "CORTE A 31.2 X 32 CMS S-8 C-1 SOB",
+          "CorteRecibido": "CORTE A 31 X 32 CMS"
         }
       ],
       "ttDocInc": [
@@ -156,10 +161,10 @@ docs: |-
 
   ## 6. Headers
 
-  | Header | Valor |
-  | --- | --- |
-  | `Accept` | `application/json` |
-  | `Content-Type` | `application/json` |
+  | Header         | Valor                |
+  |----------------|----------------------|
+  | `Accept`       | `application/json`   |
+  | `Content-Type` | `application/json`   |
 
   ---
 
@@ -177,45 +182,43 @@ docs: |-
 
   ## 8. Campos del Body
 
-  **Encabezado (**`ttEncInc`**)**
+  **Encabezado (`ttEncInc`)**
+  - **`IdUser`** · STRING · ✅ — Usuario que da de alta
+  - **`IdPedido`** · STRING · ✅ — Pedido (7 dígitos). De aquí se releen cliente/vendedor/factura
+  - **`Resto`** · INTEGER · ❌ — Resto del pedido (default `0`)
+  - **`Origen`** · STRING · ❌ — `V` = Ventas (default)
+  - **`ModoCaptura`** · STRING · ❌ — `A` por artículo (default) · `P` por pedido
+  - **`Observaciones`** · STRING · ❌ — Nota libre
+  - **`EnviaCorreoCte`** · BOOLEAN · ✅ — `true`/`false`; **no nulo**
+  - **`SoloInterno`** · BOOLEAN · ✅ — `true`/`false`; **no nulo** (incidencia interna de Ventas, no visible a CEDIS)
 
-  - `IdUser` · STRING · ✅ — Usuario que da de alta
-  - `IdPedido` · STRING · ✅ — Pedido (7 dígitos). De aquí se releen cliente/vendedor/factura
-  - `Resto` · INTEGER · ❌ — Resto del pedido (default `0`)
-  - `Origen` · STRING · ❌ — `V` = Ventas (default)
-  - `ModoCaptura` · STRING · ❌ — `A` por artículo (default) · `P` por pedido
-  - `Observaciones` · STRING · ❌ — Nota libre
-  - `EnviaCorreoCte` · BOOLEAN · ✅ — `true`/`false`; **no nulo**
-  - `SoloInterno` · BOOLEAN · ✅ — `true`/`false`; **no nulo** (incidencia interna de Ventas, no visible a CEDIS)
-
-  **Partidas (**`ttArtInc`**)** · ≥ 1
-
-  - `IdArticulo` · STRING · ✅ — Código del artículo (del pedido)
-  - `Articulo` · STRING · ❌ — Descripción (snapshot)
-  - `Cantidad` · DECIMAL · ❌ — Cantidad afectada
-  - `IdPres` · INTEGER · ❌ — Presentación
-  - `Presentacion` · STRING · ❌ — Texto
-  - `IdProblema` · INTEGER · ✅ — Debe existir/activo en `Problema`
-  - `IdSolucion` · INTEGER · ✅ — Debe existir/activa en `Solucion` y ligada al problema (`ProblemaSolucion`)
-  - `CostoMerma` · DECIMAL · ❌ — Valor de la mercancía; solo se usa si la solución genera merma
-  - `Comentario` · STRING · ❌ — Nota de la partida
-
+  **Partidas (`ttArtInc`)** · ≥ 1
+  - **`IdArticulo`** · STRING · ✅ — Código del artículo (del pedido)
+  - **`Articulo`** · STRING · ❌ — Descripción (snapshot)
+  - **`Cantidad`** · DECIMAL · ❌ — Cantidad afectada
+  - **`IdPres`** · INTEGER · ❌ — Presentación
+  - **`Presentacion`** · STRING · ❌ — Texto
+  - **`IdProblema`** · INTEGER · ✅ — Debe existir/activo en `Problema`
+  - **`IdSolucion`** · INTEGER · ✅ — Debe existir/activa en `Solucion` y ligada al problema (`ProblemaSolucion`)
+  - **`CostoMerma`** · DECIMAL · ❌ — Valor de la mercancía; solo se usa si la solución genera merma
+  - **`Comentario`** · STRING · ❌ — Nota de la partida
+  - **`CortePedido`** · STRING · ❌ — Corte del pedido tal como lo regresó `/Incidencia/Pedido` (solo lectura, se guarda como referencia)
+  - **`CorteRecibido`** · STRING · ❌ — Corte que recibió el cliente; solo se guarda si el problema es de corte (nombre contiene "corte"), si no se limpia
   > `Flete` y `Merma` **no se envían**: el servidor los toma de la Solución.
 
-  **Documentos (**`ttDocInc`**)** · 0..N (opcional) — la tabla puede no enviarse; **pero si se envía, cada documento requiere** `Nombre` **y** `Extension`.
-
-  - `Nombre` · STRING · ✅ (si hay documento) — Nombre del archivo. Si falta → `"Cada documento requiere Nombre."`.
-  - `Extension` · STRING · ✅ (si hay documento) — `pdf`, `jpg`, `png`, `xlsx`, … Si falta → `"Cada documento requiere Extension (<nombre>)."`.
-  - `TipoMime` · STRING · ❌ — MIME (default `application/octet-stream`)
-  - `Contenido` · STRING(Base64) · ✅ (si hay documento) — Binario del archivo. Se guarda con `Etapa = "A"`
+  **Documentos (`ttDocInc`)** · 0..N (opcional) — la tabla puede no enviarse; **pero si se envía, cada documento requiere `Nombre` y `Extension`**.
+  - **`Nombre`** · STRING · ✅ (si hay documento) — Nombre del archivo. Si falta → `"Cada documento requiere Nombre."`.
+  - **`Extension`** · STRING · ✅ (si hay documento) — `pdf`, `jpg`, `png`, `xlsx`, … Si falta → `"Cada documento requiere Extension (<nombre>)."`.
+  - **`TipoMime`** · STRING · ❌ — MIME (default `application/octet-stream`)
+  - **`Contenido`** · STRING(Base64) · ✅ (si hay documento) — Binario del archivo. Se guarda con `Etapa = "A"`
 
   ---
 
   ## 9. Campos de Salida
 
-  - `IdError` · BOOLEAN — `true` si falló una validación o hubo error
-  - `Respuesta` · CHARACTER — Mensaje de resultado / error
-  - `Folio` · CHARACTER — Folio generado `INC-AAAA-NNNN` (vacío si no se creó)
+  - **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error
+  - **`Respuesta`** · CHARACTER — Mensaje de resultado / error
+  - **`Folio`** · CHARACTER — Folio generado `INC-AAAA-NNNN` (vacío si no se creó)
 
   ---
 
@@ -228,5 +231,4 @@ docs: |-
   - `"La solucion 20 no corresponde al problema 11."`
 
   ---
-
   **Desarrollado por:** SIS10 - JASS

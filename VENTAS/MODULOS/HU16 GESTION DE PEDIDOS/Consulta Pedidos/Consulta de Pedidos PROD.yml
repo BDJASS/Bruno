@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Gestion/Consulta?ctFecRegIni=01/11/2026&ctFecRegFin=23/11/2026&IdUser=olds&IdPedido=1075337
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedidos/Gestion/Consulta?ctFecRegIni=23/11/2026&ctFecRegFin=23/11/2026&IdUser=olds
   params:
     - name: ctFecRegIni
-      value: 01/11/2026
+      value: 23/11/2026
       type: query
     - name: ctFecRegFin
       value: 23/11/2026
@@ -23,6 +23,7 @@ http:
     - name: IdPedido
       value: "1075337"
       type: query
+      disabled: true
     - name: Ubicaciones
       value: 11T
       type: query
@@ -212,7 +213,8 @@ docs: |
         "CancHora": "",
         "IdFactura": "A123456",
         "FecFactura": "2026-08-08",
-        "IdFuente": 0
+        "IdFuente": 0,
+        "FacPagada": true
       }
     ]
   }
@@ -269,6 +271,7 @@ docs: |
   **`IdFactura`** · STRING — Folio del documento de venta del pedido (`Pedido.Id-Factura`); puede ser factura o remisión; vacío si no se ha facturado
   **`FecFactura`** · DATE — Fecha (`FecReg`) del documento de `IdFactura`: se busca en `Factura` y, si no existe, en `Remision`, ambos con el `Id-Cliente` del pedido; `null` si no hay folio o no se localizó
   **`IdFuente`** · INT — Fuente del pedido (`Pedido.Id-Fuente`)
+  **`FacPagada`** · BOOLEAN — `true` = pedido de crédito cuya factura ya está liquidada en cartera; `false` en contado, crédito sin facturar, con saldo, con pago en tránsito o factura cancelada (ticket 4209). El front muestra `CREDITO F/PAGADA` con `Pago = "CREDITO"` y `FacPagada = true`
 
   ---
 
@@ -323,8 +326,9 @@ docs: |
      Se **omite a propósito** el filtro por almacén/prefijo del `Id-Pedido` que traen esos listados (solo segmenta la cola de facturación de cada CEDIS); aquí la bandera indica si el pedido es facturable en sí, sin importar la ubicación del usuario. Es una bandera de **membresía en el listado por facturar**, no la validación profunda por pedido (`/Pedido/validaPedidoFacturable` sigue aplicando bloqueos como RFC incompleto, ya facturado, solicitud de cancelación, corte del día, etc. al momento de facturar).
   8. **Solicitud de Cancelación / Cancelación (ticket 3819):** se leen del mismo registro `Pedido` que ya recorre la consulta, así que no hay consulta extra por renglón; solo se busca el nombre en `Empleado` (por `Iniciales`, mismo criterio que `/Ventas/Pedidos/SolicitudCancelacion`) cuando la bandera está activa y hay usuario. Los datos de cada bloque se envían únicamente si su bandera es `true`. `CancHora` queda vacío porque `Pedido` solo tiene `Cancelado`, `FecCancel` y `UsuarioCanc`; para llenarlo haría falta agregar un campo de hora de cancelación a la tabla y grabarlo en el proceso de cancelación de CEDIS.
   9. **`FecFactura` (ticket 3819):** `Pedido.Id-Factura` puede ser folio de factura o de remisión y el pedido no indica cuál. Se busca primero en `Factura` (`Id-Factura` + `Id-Cliente` del pedido) y, si no existe, en `Remision` (`Id-Remision` + `Id-Cliente`); se toma su `FecReg`. El `Id-Cliente` evita tomar un folio igual de otro cliente. Se devuelve la fecha aunque el documento esté cancelado. Sin folio o sin documento → `null`.
-  10. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
-  11. **Botón Pausa en reja (ticket 4167, 2026-11-30):** el botón se había inhabilitado por la matriz de botones por estatus; el Ing. Francisco confirmó que se gobierna con 2 campos que el front coloca en este grid:
+  10. **`FacPagada` (ticket 4209, 2026-12-03):** misma regla de `/Ventas/Pedido/Autorizacion` (`programas/facpagadacred.i`), pero solo la bandera, sin fecha ni referencia. `Pago` **sigue saliendo `CREDITO`** para no alterar los conteos de las cards de Pago del resumen; el texto `CREDITO F/PAGADA` lo arma el front. Impacto: solo pedidos de crédito con folio de factura; lectura del cargo por índice `idx-cli` en `MovCliente` (o `HistMovCte` si ya se depuró) y, si el saldo está en cero, sus abonos vivos con el `Acuse` de cada uno para descartar pagos en tránsito. Contado y crédito sin facturar no hacen lecturas extra.
+  11. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
+  12. **Botón Pausa en reja (ticket 4167, 2026-11-30):** el botón se había inhabilitado por la matriz de botones por estatus; el Ing. Francisco confirmó que se gobierna con 2 campos que el front coloca en este grid:
 
       | Condición          | Pausa    | Quitar pausa |
       |--------------------|----------|--------------|

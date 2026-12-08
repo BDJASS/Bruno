@@ -1,0 +1,159 @@
+info:
+  name: Alta
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/RutaEmb/Alta?Id=15&Descr=SUR ORIENTE&Nte=AV. PACHECO&Sur=PERIFERICO DE LA JUVENTUD&Ote=AV. TEOFILO BORUNDA&Pte=AV. INDUSTRIAS&IdUser=olds
+  params:
+    - name: Id
+      value: "15"
+      type: query
+    - name: Descr
+      value: "SUR ORIENTE"
+      type: query
+    - name: Nte
+      value: "AV. PACHECO"
+      type: query
+    - name: Sur
+      value: "PERIFERICO DE LA JUVENTUD"
+      type: query
+    - name: Ote
+      value: "AV. TEOFILO BORUNDA"
+      type: query
+    - name: Pte
+      value: "AV. INDUSTRIAS"
+      type: query
+    - name: IdUser
+      value: "olds"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Rutas de Embarque: Alta
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Alta de una Ruta de Embarque**
+  Crea una ruta de embarque con la clave que captura el usuario (igual que el legado).
+  Programa: `catrutaemb.p` · Procedimiento: `creaRutaEmb`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/RutaEmb/Alta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Id`** · INTEGER · ✅ — Clave de la ruta, capturada por el usuario: de `1` a `999` y sin repetirse.
+
+  **`Descr`** · STRING · ✅ — Descripción de la ruta. Se guarda sin espacios al inicio/fin (`x(30)`).
+
+  **`Nte`** · STRING · ❌ — Límite Norte (texto libre, `x(30)`).
+
+  **`Sur`** · STRING · ❌ — Límite Sur (texto libre, `x(30)`).
+
+  **`Ote`** · STRING · ❌ — Límite Oriente (texto libre, `x(30)`).
+
+  **`Pte`** · STRING · ❌ — Límite Poniente (texto libre, `x(30)`).
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la operación (auditoría).
+
+  ---
+
+  ## 5. Body
+
+  No aplica — los parámetros viajan en el **Query String** (ver secciones 4 y 7).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  POST .../Catalogo/RutaEmb/Alta?Id=15&Descr=SUR ORIENTE&Nte=AV. PACHECO&Sur=PERIFERICO DE LA JUVENTUD&Ote=AV. TEOFILO BORUNDA&Pte=AV. INDUSTRIAS&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Registro creado: 15 - SUR ORIENTE.",
+    "NuevoId": 15
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`NuevoId`** · INTEGER — Clave de la ruta creada (`0` si no se creó).
+  **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error; `false` si la operación fue correcta.
+  **`Respuesta`** · CHARACTER — Mensaje amigable de resultado.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - **`IdUser` es obligatorio**; si viene vacío o nulo → `"Se requiere el usuario (IdUser)."`.
+  - **`Id` obligatorio de 1 a 999** → `"La clave de la ruta debe ser numerica de 1 a 999."`. El `0` se reserva para "sin ruta" en Cliente/Transporte.
+  - **`Descr` obligatoria** → `"La descripcion no puede estar vacia."`.
+  - **Textos de máximo 30 caracteres** (formato `x(30)` que limitaba la pantalla del legado) → `"La descripcion no puede exceder 30 caracteres."` (o `"El limite Norte/Sur/Oriente/Poniente no puede exceder 30 caracteres."`).
+  - **Clave única** → si ya existe: `"La ruta de embarque N ya existe."`. Si otra alta graba la misma clave al mismo tiempo, responde el mismo mensaje (no un error técnico).
+  - Los textos se guardan con `TRIM`; un valor nulo se guarda como vacío.
+  - Correcto → `"Registro creado: N - <Descr>."` y `NuevoId = N`.
+  - La operación deja auditoría (`programas/auditoria.p`, área `oeVentas`, módulo `CatalogosPedidos`).
+  - Ante un error no controlado → `IdError = true` y `Respuesta` = `"Error al dar de alta: <detalle>"`; la operación se deshace (`UNDO, THROW`).
+
+  ---
+
+  ## 11. Servicios Relacionados
+
+  - Consulta: `catrutaemb-ConsultaRutaEmb.md` (`GET /Catalogo/RutaEmb/Consulta`).
+  - Actualiza: `catrutaemb-ActualizaRutaEmb.md` (`PUT /Catalogo/RutaEmb/Actualiza`).
+  - Elimina: `catrutaemb-EliminaRutaEmb.md` (`DELETE /Catalogo/RutaEmb/Elimina`).
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  - Ticket AB#4252 (relacionado AB#4243). Portado del programa de modo carácter `cxca0100.p` (`cxca0102.i` alta, `cxca0103.i` cambio, `cxca0104.i` baja).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

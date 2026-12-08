@@ -1,0 +1,34 @@
+meta {
+  name: Solo Fechas (Facturas de Credito)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{RestADOSACyc}}/ConsultaFact?FechaIni=2026-08-01&FechaFin=2026-12-08
+  body: none
+  auth: inherit
+}
+
+params:query {
+  FechaIni: 2026-08-01
+  FechaFin: 2026-12-08
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Consulta de Facturas — Solo Fechas (Facturas de Credito)
+  
+  Sin folio, cliente ni vendedor: regresa todas las facturas de crédito del rango (las remisiones necesitan vendedor).
+  Usar rangos cortos: puede traer muchos registros.
+  
+  Documentación completa: request **Por Folio (Factura Global)**, pestaña Docs de la carpeta o `ConsultaFact.md` en esta carpeta.
+  
+  **Ticket:** 4266
+  
+  **Desarrollado por:** SIS10 - JASS
+}

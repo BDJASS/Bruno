@@ -1,0 +1,158 @@
+info:
+  name: Actualiza
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/RutaEmb/Actualiza?Id=15&Descr=SUR ORIENTE II&Nte=AV. PACHECO&Sur=PERIFERICO DE LA JUVENTUD&Ote=AV. TEOFILO BORUNDA&Pte=AV. INDUSTRIAS&IdUser=olds
+  params:
+    - name: Id
+      value: "15"
+      type: query
+    - name: Descr
+      value: "SUR ORIENTE II"
+      type: query
+    - name: Nte
+      value: "AV. PACHECO"
+      type: query
+    - name: Sur
+      value: "PERIFERICO DE LA JUVENTUD"
+      type: query
+    - name: Ote
+      value: "AV. TEOFILO BORUNDA"
+      type: query
+    - name: Pte
+      value: "AV. INDUSTRIAS"
+      type: query
+    - name: IdUser
+      value: "olds"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Rutas de Embarque: Actualiza
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Actualización de una Ruta de Embarque**
+  Modifica la descripción y los límites de una ruta existente. La clave no se modifica (igual que el legado).
+  Programa: `catrutaemb.p` · Procedimiento: `actualizaRutaEmb`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/RutaEmb/Actualiza
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Id`** · INTEGER · ✅ — Clave de la ruta a modificar (no cambia).
+
+  **`Descr`** · STRING · ✅ — Descripción de la ruta. Se guarda sin espacios al inicio/fin (`x(30)`).
+
+  **`Nte`** · STRING · ❌ — Límite Norte (texto libre, `x(30)`).
+
+  **`Sur`** · STRING · ❌ — Límite Sur (texto libre, `x(30)`).
+
+  **`Ote`** · STRING · ❌ — Límite Oriente (texto libre, `x(30)`).
+
+  **`Pte`** · STRING · ❌ — Límite Poniente (texto libre, `x(30)`).
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la operación (auditoría).
+
+  ---
+
+  ## 5. Body
+
+  No aplica — los parámetros viajan en el **Query String** (ver secciones 4 y 7).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  PUT .../Catalogo/RutaEmb/Actualiza?Id=15&Descr=SUR ORIENTE II&Nte=AV. PACHECO&Sur=PERIFERICO DE LA JUVENTUD&Ote=AV. TEOFILO BORUNDA&Pte=AV. INDUSTRIAS&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Registro actualizado: 15 - SUR ORIENTE II."
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error; `false` si la operación fue correcta.
+  **`Respuesta`** · CHARACTER — Mensaje amigable de resultado.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - **`IdUser` es obligatorio**; si viene vacío o nulo → `"Se requiere el usuario (IdUser)."`.
+  - **`Id` obligatorio** y mayor a cero → `"Se requiere el Id del registro."`.
+  - **`Descr` obligatoria** → `"La descripcion no puede estar vacia."`.
+  - **Textos de máximo 30 caracteres** (formato `x(30)` que limitaba la pantalla del legado) → `"La descripcion no puede exceder 30 caracteres."` (o `"El limite Norte/Sur/Oriente/Poniente no puede exceder 30 caracteres."`).
+  - Si la ruta no existe → `"No se encontro la ruta de embarque."`.
+  - **Bloqueo por concurrencia:** si el registro está ocupado → `"Registro ocupado, intente de nuevo."` (`EXCLUSIVE-LOCK NO-WAIT`).
+  - **Se reemplazan los 5 textos** (`Descr`, `Nte`, `Sur`, `Ote`, `Pte`): un límite que no se mande queda vacío. El front debe mandar todos los valores, no solo los que cambian.
+  - Correcto → `"Registro actualizado: N - <Descr>."`.
+  - La operación deja auditoría (`programas/auditoria.p`, área `oeVentas`, módulo `CatalogosPedidos`).
+  - Ante un error no controlado → `IdError = true` y `Respuesta` = `"Error al actualizar: <detalle>"`; la operación se deshace (`UNDO, THROW`).
+
+  ---
+
+  ## 11. Servicios Relacionados
+
+  - Consulta: `catrutaemb-ConsultaRutaEmb.md` (`GET /Catalogo/RutaEmb/Consulta`).
+  - Alta: `catrutaemb-AltaRutaEmb.md` (`POST /Catalogo/RutaEmb/Alta`).
+  - Elimina: `catrutaemb-EliminaRutaEmb.md` (`DELETE /Catalogo/RutaEmb/Elimina`).
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  - Ticket AB#4252 (relacionado AB#4243). Portado del programa de modo carácter `cxca0100.p` (`cxca0102.i` alta, `cxca0103.i` cambio, `cxca0104.i` baja).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

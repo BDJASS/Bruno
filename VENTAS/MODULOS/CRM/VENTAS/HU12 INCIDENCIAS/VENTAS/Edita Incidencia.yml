@@ -123,6 +123,8 @@ docs: |
   **`IdSolucion`** · INTEGER · ✅ — Debe existir, estar activa y estar ligada al problema (`ProblemaSolucion`).
   **`CostoMerma`** · DECIMAL · ❌ — Solo se guarda si la solución genera merma; si no, queda en 0.
   **`Comentario`** · STRING · ❌ — Comentario del renglón.
+  **`CortePedido`** · STRING · ❌ — Corte del pedido (solo lectura). Nulo / no enviado = conserva lo grabado.
+  **`CorteRecibido`** · STRING · ❌ — Corte recibido; solo aplica si el problema es de corte (si no, se limpia). Nulo / no enviado = conserva lo grabado. Cambiarlo cuenta como cambio de artículos (En Proceso solo acepta el mismo valor).
 
   > Flete y Merma **no** se envían: se toman de la Solución, igual que en el alta.
 

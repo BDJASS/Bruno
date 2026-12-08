@@ -96,6 +96,7 @@ docs: |
       "ttCliente": [
         {
           "IdCliente": 55921,
+          "CteDig": "55921-98",
           "RazonSocial": "DISTRIBUIDORA DEL VALLE SA DE CV",
           "RFC": "DVA160218AB3",
           "Attn": "JUAN PEREZ",
@@ -138,6 +139,7 @@ docs: |
   ### Campos de `ttCliente` (1 registro — identidad fiscal)
 
   **`IdCliente`** · INT — Clave del cliente
+  **`CteDig`** · STRING — Cliente con dígito verificador (`31203-31`), mismo cálculo que Movimiento de clientes; vacío si el cliente es 0 o no existe
   **`RazonSocial`** · STRING — Razón social del pedido
   **`RFC`** · STRING — RFC del pedido
   **`Attn`** · STRING — Contacto del cliente (`Cliente.Propietario`)

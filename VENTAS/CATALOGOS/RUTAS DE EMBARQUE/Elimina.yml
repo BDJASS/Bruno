@@ -1,0 +1,135 @@
+info:
+  name: Elimina
+  type: http
+  seq: 4
+
+http:
+  method: DELETE
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/RutaEmb/Elimina?Id=15&IdUser=olds
+  params:
+    - name: Id
+      value: "15"
+      type: query
+    - name: IdUser
+      value: "olds"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Catálogo de Rutas de Embarque: Elimina
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Eliminación (física) de una Ruta de Embarque**
+  Borra físicamente una ruta de embarque si ningún cliente ni transporte la tiene asignada.
+  Programa: `catrutaemb.p` · Procedimiento: `eliminaRutaEmb`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  DELETE
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/RutaEmb/Elimina
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Id`** · INTEGER · ✅ — Clave de la ruta a eliminar.
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la operación (auditoría).
+
+  ---
+
+  ## 5. Body
+
+  No aplica — los parámetros viajan en el **Query String** (ver secciones 4 y 7).
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  DELETE .../Catalogo/RutaEmb/Elimina?Id=15&IdUser=olds
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Registro eliminado: 15 - SUR ORIENTE II."
+  }
+  ```
+
+  ---
+
+  ## 9. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` si falló una validación o hubo error; `false` si la operación fue correcta.
+  **`Respuesta`** · CHARACTER — Mensaje amigable de resultado.
+
+  ---
+
+  ## 10. Reglas y Validaciones
+
+  - **`IdUser` es obligatorio**; si viene vacío o nulo → `"Se requiere el usuario (IdUser)."`.
+  - **`Id` obligatorio** y mayor a cero → `"Se requiere el Id del registro."`.
+  - **Primero se valida que la ruta exista** → `"No se encontro la ruta de embarque N."` (sin recorrer clientes en vano).
+  - **No se elimina si un cliente tiene la ruta** (regla del legado `cxca0104.i`) → `"No se puede eliminar la ruta de embarque N: la tiene asignada el cliente C."`.
+  - **No se elimina si un transporte la tiene** (regla adicional) → `"No se puede eliminar la ruta de embarque N: la tiene asignada el transporte TTT - <Nombre>."`.
+  - **Bloqueo por concurrencia:** si el registro está ocupado → `"Registro ocupado, intente de nuevo."` (`EXCLUSIVE-LOCK NO-WAIT`).
+  - Eliminación **física** del registro `RutaEmb`.
+  - Correcto → `"Registro eliminado: N - <Descr>."`.
+  - La operación deja auditoría (`programas/auditoria.p`, área `oeVentas`, módulo `CatalogosPedidos`).
+  - Ante un error no controlado → `IdError = true` y `Respuesta` = `"Error al eliminar: <detalle>"`; la operación se deshace (`UNDO, THROW`).
+
+  ---
+
+  ## 11. Servicios Relacionados
+
+  - Consulta: `catrutaemb-ConsultaRutaEmb.md` (`GET /Catalogo/RutaEmb/Consulta`).
+  - Alta: `catrutaemb-AltaRutaEmb.md` (`POST /Catalogo/RutaEmb/Alta`).
+  - Actualiza: `catrutaemb-ActualizaRutaEmb.md` (`PUT /Catalogo/RutaEmb/Actualiza`).
+
+  ---
+
+  ## 12. Observaciones Técnicas
+
+  - Ticket AB#4252 (relacionado AB#4243). Portado del programa de modo carácter `cxca0100.p` (`cxca0102.i` alta, `cxca0103.i` cambio, `cxca0104.i` baja).
+  - La revisión de clientes recorre la tabla `Cliente` (no hay índice por `Id-RutaEmb`), igual que el legado; la eliminación puede tardar unos segundos.
+  - CliEmb, Pedido, Factura, Remision, CancPed y SQLPed también guardan `Id-RutaEmb`, pero no se revisan, igual que en el legado (no tienen índice por ruta). Si se borra una ruta que usaron, esos documentos se quedan con una clave que ya no existe en el catálogo.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

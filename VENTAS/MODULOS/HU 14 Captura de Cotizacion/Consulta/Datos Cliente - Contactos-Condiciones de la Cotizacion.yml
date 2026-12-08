@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Cotizacion/Captura/Consulta?IdCliente=4668
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Cotizacion/Captura/Consulta?IdCliente=25733
   params:
     - name: IdCliente
-      value: "4668"
+      value: "25733"
       type: query
   auth: inherit
 

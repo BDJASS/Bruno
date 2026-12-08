@@ -6,20 +6,22 @@ info:
 request:
   auth: inherit
 
-docs: |
-  # II. Bolsa de Trabajo
+docs:
+  content: |
+    # II. Bolsa de Trabajo
 
-  | Pantalla / botón | Request |
-  |---|---|
-  | Grid paginado (R registrados inactivos y N sin alta) | 1 Bolsa |
-  | 📂 Historial de Rescate de una cuenta **N** | 2 Historial Rescate |
-  | Combo de vendedores para asignar | 3 Vendedores (Agentes) |
-  | + Asignar / ✚ Asignar Seleccionados (modal Recuperación de Inactivos) | 4 Asigna |
+    | Pantalla / botón | Request |
+    |---|---|
+    | Grid paginado (R registrados inactivos y N sin alta) | 1 Bolsa |
+    | 📂 Historial de Rescate de una cuenta **N** | 2 Historial Rescate |
+    | Combo de vendedores para asignar | 3 Vendedores (Agentes) |
+    | + Asignar / ✚ Asignar Seleccionados (modal Recuperación de Inactivos) | 4 Asigna |
 
-  - 📂 de un cliente **R**: el front abre la consulta de movimientos de cliente que ya existe.
-  - `PuedeAsignar` (en Bolsa) decide si se muestra «Asignar Seleccionados» y el combo de vendedores. El vendedor que se asigna una cuenta manda `IdVendedor` vacío.
-  - Las cuentas asignadas dejan de salir en la Bolsa y pasan a **CUENTAS RECIEN ASIGNADAS**.
-  - Recuperar una cuenta **N**: alta de cliente de contado (HU-06) y luego `LigaCliente` (en Recién Asignadas).
+    - 📂 de un cliente **R**: el front abre la consulta de movimientos de cliente que ya existe.
+    - `PuedeAsignar` (en Bolsa) decide si se muestra «Asignar Seleccionados» y el combo de vendedores. El vendedor que se asigna una cuenta manda `IdVendedor` vacío.
+    - Las cuentas asignadas dejan de salir en la Bolsa y pasan a **CUENTAS RECIEN ASIGNADAS**.
+    - Recuperar una cuenta **N**: alta de cliente de contado (HU-06) y luego `LigaCliente` (en Recién Asignadas).
 
-  ---
-  **Desarrollado por:** SIS10 - JASS
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

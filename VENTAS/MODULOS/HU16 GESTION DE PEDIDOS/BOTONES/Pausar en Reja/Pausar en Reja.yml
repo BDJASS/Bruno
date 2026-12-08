@@ -175,6 +175,16 @@ docs: |
 
   El servicio no tiene parámetro `Confirmar`: la confirmación es del front. Las dos guardas del §9 sí son del servidor y se aplican siempre.
 
+  ### Habilitar el botón desde Gestión de Pedidos (2026-11-30, ticket 4167)
+
+  La consulta `GET /Ventas/Pedidos/Gestion/Consulta` regresa en cada renglón `PasoReja` (nuevo) y `PausaReja`. Regla confirmada por Ing. Francisco:
+
+  - `PasoReja = true` → botón **Pausa apagado** (ya pasó reja).
+  - `PasoReja = false` → botón **Pausa prendido**.
+  - `PausaReja = true` → se puede **quitar** la pausa.
+
+  Para no prender el botón en pedidos que este servicio rechazaría (P3/P4), usar `TieneSeguimiento = true` y `PasoReja = false` y `PausaReja = false`. Detalle en `pedconsulta-GestionConsultaPedidos.md` §13 punto 11.
+
   ---
 
   ## 12. Auditoría

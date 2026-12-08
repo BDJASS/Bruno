@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCotizacion/Detalle?IdCot=2168237&IdCliente=3&IdUser=olds
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCotizacion/Detalle?IdCot=2175021&IdCliente=55743&IdUser=olds
   params:
     - name: IdCot
-      value: "2168237"
+      value: "2175021"
       type: query
     - name: IdCliente
-      value: "3"
+      value: "55743"
       type: query
     - name: IdUser
       value: olds

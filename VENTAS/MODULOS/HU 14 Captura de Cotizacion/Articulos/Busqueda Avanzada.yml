@@ -5,15 +5,15 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Articulos/BusquedaAvanzada?sDescr=aire comprimido
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Articulos/BusquedaAvanzada?IdArticulo=153086
   params:
     - name: IdArticulo
-      value: "021118"
+      value: "153086"
       type: query
-      disabled: true
     - name: sDescr
       value: aire comprimido
       type: query
+      disabled: true
     - name: IdMarca
       value: "5"
       type: query
