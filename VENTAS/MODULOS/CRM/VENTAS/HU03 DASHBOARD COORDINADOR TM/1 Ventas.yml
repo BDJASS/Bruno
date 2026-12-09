@@ -1,0 +1,162 @@
+info:
+  name: 1 Ventas
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Ventas?IdUser=jpom&FechaCorte=2026-12-08
+  params:
+    - name: IdUser
+      value: jpom
+      type: query
+    - name: FechaCorte
+      value: 2026-12-08
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Coordinador TeleMarketing · Desempeño de Ventas (HU-03)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Sección I del dashboard: Cumplimiento de Cuota YTD / MTD, GAP vs Cuota y Cumplimiento por Grupo**
+  Trae los cards de la fila de ventas, la tabla de cumplimiento por grupo (YTD y MTD) y el **Avance Mensual Acumulado** del modal YTD.
+  Programa: `dashtm.p` · Procedimiento: `leeVentas`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Ventas
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (debe estar en `TodoTM-Coordinadores` o `TodoTM-Gerentes`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía, inválida o de hoy en adelante = **ayer** (los datos se cargan de noche).
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashTM/Ventas?IdUser=jpom
+  GET .../Ventas/DashTM/Ventas?IdUser=jpom&FechaCorte=2026-11-30
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsVentas": {
+        "ttVtaKpi": [ {
+          "FecCorte": "2026-11-30", "FecDatos": "2026-11-30", "Anio": 2026, "Mes": 11, "MesesTransc": 11,
+          "Grupos": "11T,12F,12T,COM,MFR,MLO,MLA",
+          "DiasHabMes": 21, "DiasHabTransc": 21, "DiasHabRest": 0,
+          "CuotaYTD": 98500000.00, "VentaYTD": 91230000.00, "PctYTD": 92.62, "GapYTD": 7270000.00, "ExcedenteYTD": 0,
+          "EstadoYTD": "PENDIENTE", "SemaforoYTD": "AMARILLO",
+          "CuotaMTD": 9100000.00, "VentaMTD": 9350000.00, "PctMTD": 102.75, "GapMTD": 0, "ExcedenteMTD": 250000.00,
+          "EstadoMTD": "META SUPERADA", "SemaforoMTD": "VERDE",
+          "RitmoDiario": 0, "EstadoRitmo": "Meta alcanzada"
+        } ],
+        "ttVtaGrupo": [
+          { "Orden": 1, "Grupo": "11T", "Descripcion": "TELEMARKETING 11",
+            "CuotaYTD": 14000000.00, "VentaYTD": 13100000.00, "PctYTD": 93.57, "BrechaYTD": 900000.00, "PctRestYTD": 6.43,
+            "CuotaMTD": 1300000.00, "VentaMTD": 1350000.00, "PctMTD": 103.85, "BrechaMTD": 0, "PctRestMTD": 0 }
+        ],
+        "ttVtaMes": [
+          { "Mes": 1, "NombreMes": "Enero 2026", "Cuota": 8600000.00, "Venta": 8100000.00, "Pct": 94.19, "EnCurso": false },
+          { "Mes": 11, "NombreMes": "Noviembre 2026 (al 30)", "Cuota": 9100000.00, "Venta": 9350000.00, "Pct": 102.75, "EnCurso": true }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso, sin usuario o error.
+  **`Respuesta`** · STRING — `OK`, o aviso si no hay cuota ni venta del año.
+
+  **ttVtaKpi** (un renglón: cards)
+  **`FecCorte`** · DATE — Fecha de corte usada.
+  **`FecDatos`** · DATE — "Datos al cierre de": la mayor `FecReal` del mes en Metas por Grupo.
+  **`Anio`** · INTEGER — Año de la fecha de corte · **`Mes`** · INTEGER — Mes de corte · **`MesesTransc`** · INTEGER — Meses del YTD.
+  **`Grupos`** · STRING — Grupos del coordinador (`Dash-Coord-Grupos`).
+  **`DiasHabMes`** · INTEGER — Días hábiles L-V de todo el mes.
+  **`DiasHabTransc`** · INTEGER — Días hábiles del día 1 a la fecha de corte.
+  **`DiasHabRest`** · INTEGER — Días hábiles que faltan del mes.
+  **`CuotaYTD`** · DECIMAL — Σ cuota enero → mes de corte · **`VentaYTD`** · DECIMAL — Σ venta neta del mismo periodo.
+  **`PctYTD`** · DECIMAL — Venta / Cuota × 100.
+  **`GapYTD`** · DECIMAL — Cuota − Venta; `0` si se cumplió · **`ExcedenteYTD`** · DECIMAL — Venta − Cuota cuando se superó.
+  **`EstadoYTD`** · STRING — `PENDIENTE` · `META ALCANZADA` · `META SUPERADA` · `SIN CUOTA`.
+  **`SemaforoYTD`** · STRING — `VERDE` ≥ 100 · `AMARILLO` ≥ 90 · `NARANJA` ≥ 75 · `ROJO` < 75 (RN-GAP-04).
+  **`CuotaMTD`**, **`VentaMTD`**, **`PctMTD`**, **`GapMTD`**, **`ExcedenteMTD`**, **`EstadoMTD`**, **`SemaforoMTD`** — Lo mismo, solo el mes de corte.
+  **`RitmoDiario`** · DECIMAL — Gap MTD / días hábiles restantes (venta diaria necesaria).
+  **`EstadoRitmo`** · STRING — Texto cuando no aplica el ritmo: `Meta alcanzada`, `Sin cuota del mes` o `Periodo terminado - Meta no alcanzada`.
+
+  **ttVtaGrupo** (tabla Cumplimiento por Grupo)
+  **`Orden`** · INTEGER — Orden del parámetro · **`Grupo`** · STRING — Ubicación de venta · **`Descripcion`** · STRING — Nombre del grupo.
+  **`CuotaYTD`** · DECIMAL · **`VentaYTD`** · DECIMAL · **`PctYTD`** · DECIMAL · **`BrechaYTD`** · DECIMAL — Cuota − Venta (mín. 0) · **`PctRestYTD`** · DECIMAL — 100 − % (mín. 0).
+  **`CuotaMTD`**, **`VentaMTD`**, **`PctMTD`**, **`BrechaMTD`**, **`PctRestMTD`** — Lo mismo del mes.
+
+  **ttVtaMes** (modal YTD: Avance Mensual Acumulado)
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING — `Mes Año`; el mes en curso dice "(al dd)".
+  **`Cuota`** · DECIMAL · **`Venta`** · DECIMAL · **`Pct`** · DECIMAL — Suma de los grupos.
+  **`EnCurso`** · BOOLEAN — `true` = mes de la fecha de corte.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Fuente:** `MetaGrupo` — `Presup[mes]` = cuota y `Real[mes]` = venta neta (contado + crédito − devoluciones − cancelaciones) que calcula el proceso nocturno de Metas por Grupo con las reglas de `vtac2020`.
+  - **Acceso:** usuario en `TodoTM-Coordinadores` o `TodoTM-Gerentes`; si no, `IdError = true`.
+  - **Grupos:** parámetro URL `Dash-Coord-Grupos` (por defecto `11T,12F,12T,COM,MFR,MLO,MLA`).
+  - **Días hábiles:** lunes a viernes, **sin** descontar festivos (mismo criterio del To-Do).
+  - Los montos los formatea el front (`$X.XM`).
+  - Un grupo sin registro de Metas por Grupo en el año sale en ceros.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashTM/VentasDetalle` (modales por grupo y vendedor).
+  - Parámetros: `Docs/Parametros-URL-HU11.md` §3.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

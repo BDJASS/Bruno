@@ -1,0 +1,169 @@
+info:
+  name: 3 Operacion
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Operacion?IdUser=jpom&FechaCorte="
+  params:
+    - name: IdUser
+      value: jpom
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Coordinador TeleMarketing · Conexión y Productividad (HU-03)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Sección II del dashboard: Conexión y Productividad, Inbound, Outbound y WhatsApp**
+  Trae los 4 cards operativos del mes (MTD) y la tabla de Outbound por grupo.
+  Programa: `dashtm.p` · Procedimiento: `leeOperacion`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Operacion
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Coordinador o Gerente).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`; vacía = ayer. Periodo = día 1 del mes de corte → corte.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashTM/Operacion?IdUser=jpom
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsOperacion": {
+        "ttOpKpi": [ {
+          "FecIni": "2026-11-01", "FecCorte": "2026-11-30", "FecDatos": "2026-11-30", "DiasHabiles": 21, "Agentes": 9,
+          "PromConexion": 9.42, "PctConexion": 99.2, "MetaConexion": 9.5, "SemConexion": "AMARILLO", "AgConexMeta": 5, "HorasConexMTD": 1780.5,
+          "PromBreak": 1.75, "MetaBreak": 2.0, "SemBreak": "VERDE", "AgBreakMeta": 8,
+          "PromActivo": 7.62, "MetaActivo": 7.5, "SemActivo": "VERDE", "AgActivoMeta": 6,
+          "PctDistActivo": 81.3, "PctDistBreak": 18.7,
+          "Ofrecidas": 3150, "Atendidas": 3010, "Perdidas": 140, "NivelServicio": 95.6, "PctPerdidas": 4.4,
+          "PromOfrecDia": 150.0, "SemNS": "VERDE", "FormulaNS": "ENT",
+          "TotalOutbound": 4920, "PromOutbound": 26.2, "MetaOutbound": 25, "SemOutbound": "VERDE", "AgOutMeta": 6,
+          "WARecibidos": 812, "WAAtendidos": 806, "WAPerdidos": 6, "WAPctAtencion": 99.3, "WAPromDia": 38.7, "WARespProm": 2.4,
+          "SemWA": "AMARILLO"
+        } ],
+        "ttOpGrupo": [
+          { "Grupo": "MFR", "Agentes": 3, "TotalOut": 1650, "DiasOut": 61, "PromOut": 27.0, "SemOut": "VERDE" }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso o error.
+  **`Respuesta`** · STRING — `OK` o aviso si no hay datos de InConcert del periodo.
+
+  **ttOpKpi — encabezado**
+  **`FecIni`** · DATE · **`FecCorte`** · DATE — Periodo MTD.
+  **`FecDatos`** · DATE — Último día con datos de InConcert.
+  **`DiasHabiles`** · INTEGER — Días L-V transcurridos del mes.
+  **`Agentes`** · INTEGER — Agentes con al menos un día con sesión.
+
+  **ttOpKpi — 📡 Conexión y Productividad**
+  **`PromConexion`** · DECIMAL — Horas: promedio de los promedios diarios de cada agente.
+  **`PctConexion`** · DECIMAL — Conexión / Meta × 100 · **`MetaConexion`** · DECIMAL — `Dash-Conex-Verde`.
+  **`SemConexion`** · STRING — `VERDE` ≥ 9.5 · `AMARILLO` ≥ 9.0 · `ROJO`.
+  **`AgConexMeta`** · INTEGER — Agentes con promedio ≥ meta.
+  **`HorasConexMTD`** · DECIMAL — Suma de horas conectadas del mes (todos los agentes).
+  **`PromBreak`** · DECIMAL — Horas de break (Away + Bathroom + Break + Comida + Off to lunch + No ACD) · **`MetaBreak`** · DECIMAL — `Dash-Break-Rojo`.
+  **`SemBreak`** · STRING — `VERDE` ≤ 1.8 · `AMARILLO` ≤ 2.0 · `ROJO` > 2.0 · **`AgBreakMeta`** · INTEGER — Agentes con break ≤ meta.
+  **`PromActivo`** · DECIMAL — Horas activas (Available + Asesoría + Capacitación) · **`MetaActivo`** · DECIMAL.
+  **`SemActivo`** · STRING — `VERDE` ≥ 7.5 · `AMARILLO` ≥ 7.0 · `ROJO` · **`AgActivoMeta`** · INTEGER.
+  **`PctDistActivo`** · DECIMAL · **`PctDistBreak`** · DECIMAL — Barra "distribución de la jornada" (Activo vs Break).
+
+  **ttOpKpi — 📊 Inbound**
+  **`Ofrecidas`** · INTEGER — Llamadas que entraron · **`Atendidas`** · INTEGER · **`Perdidas`** · INTEGER — Ofrecidas − Atendidas.
+  **`NivelServicio`** · DECIMAL — Atendidas / Ofrecidas × 100 · **`PctPerdidas`** · DECIMAL.
+  **`PromOfrecDia`** · DECIMAL — Ofrecidas / días hábiles.
+  **`SemNS`** · STRING — `VERDE` ≥ 95 · `AMARILLO` ≥ 90 · `ROJO`.
+  **`FormulaNS`** · STRING — `ENT` = solo entrantes · `TOTAL` = entrantes + salientes (`Dash-NS-Formula`).
+
+  **ttOpKpi — 📤 Outbound**
+  **`TotalOutbound`** · INTEGER — Salientes atendidas del mes.
+  **`PromOutbound`** · DECIMAL — Total / días trabajados (días con al menos una saliente, sumados por agente).
+  **`MetaOutbound`** · DECIMAL · **`SemOutbound`** · STRING — `VERDE` ≥ 25 · `AMARILLO` ≥ 21 · `ROJO` · **`AgOutMeta`** · INTEGER.
+
+  **ttOpKpi — 💬 WhatsApp**
+  **`WARecibidos`** · INTEGER — Conversaciones con agente · **`WAAtendidos`** · INTEGER — Respondidas · **`WAPerdidos`** · INTEGER.
+  **`WAPctAtencion`** · DECIMAL — Atendidos / Recibidos × 100 · **`WAPromDia`** · DECIMAL — Recibidos / días hábiles.
+  **`WARespProm`** · DECIMAL — Tiempo de respuesta promedio, minutos.
+  **`SemWA`** · STRING — `VERDE` = 0 perdidos · `AMARILLO` ≥ 95 % · `ROJO` < 95 %.
+
+  **ttOpGrupo** (tabla del card Outbound)
+  **`Grupo`** · STRING · **`Agentes`** · INTEGER · **`TotalOut`** · INTEGER · **`DiasOut`** · INTEGER — Días trabajados · **`PromOut`** · DECIMAL · **`SemOut`** · STRING.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Fuente:** `InconcertAgenteDia` (tiempos en segundos y llamadas por agente y día) e `InconcertWhatsApp` (una conversación por renglón), cargadas a las 03:00 por el proceso de reportes InConcert. Solo agentes `agenteNN`.
+  - **Sin "Tiempo Real":** los datos son del día anterior; el botón global del SRS no aplica (API de InConcert descartada).
+  - Solo días **lunes a viernes**; un día sin sesión (`TLog = 0`) no cuenta en los promedios de tiempo.
+  - Grupo del agente = la ubicación de venta guardada en el renglón de InConcert (`Dash-Coord-Grupos`).
+  - Umbrales: parámetros `Dash-*` de la tabla URL; vacíos usan los valores de arriba.
+  - Un indicador sin datos regresa semáforo vacío.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashTM/OperacionDetalle` (modales por agente y día).
+  - `Docs/Parametros-URL-HU11.md` §3.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

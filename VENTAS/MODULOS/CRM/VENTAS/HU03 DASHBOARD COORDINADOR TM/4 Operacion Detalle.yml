@@ -1,0 +1,163 @@
+info:
+  name: 4 Operacion Detalle
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/OperacionDetalle?IdUser=jpom&FechaCorte=2026-12-08
+  params:
+    - name: IdUser
+      value: jpom
+      type: query
+    - name: FechaCorte
+      value: 2026-12-08
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Coordinador TeleMarketing · Detalle por Grupo, Agente y Día (HU-03)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modales "Detalle por Grupo y Agente" de la Sección II**
+  Un solo servicio alimenta los 6 modales (Conexión Diaria, Break, Tiempo Activo, Inbound, Outbound y WhatsApp): resumen del mes por agente, matriz de días hábiles y tarjetas del encabezado.
+  Programa: `dashtm.p` · Procedimiento: `leeOperacionDetalle`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/OperacionDetalle
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Coordinador o Gerente).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`; vacía = ayer. Periodo = día 1 del mes → corte.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashTM/OperacionDetalle?IdUser=jpom
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsOpDetalle": {
+        "ttOpDetInfo": [ {
+          "FecIni": "2026-11-01", "FecCorte": "2026-11-30", "DiasHabiles": 21, "Agentes": 9,
+          "MejorConexAg": "IVAN GARZA", "MejorConexGrupo": "MFR", "MejorConex": 9.85,
+          "MenorConexAg": "LUIS PEREZ", "MenorConexGrupo": "MLO", "MenorConex": 8.71,
+          "BreakDominante": "Comida", "BreakDominanteMin": 52,
+          "MayorBreakAg": "LUIS PEREZ", "MayorBreakGrupo": "MLO", "MayorBreak": 2.21,
+          "MejorOutAg": "IVAN GARZA", "MejorOutGrupo": "MFR", "MejorOut": 31.4
+        } ],
+        "ttOpFecha": [ { "Fecha": "2026-11-02" }, { "Fecha": "2026-11-03" } ],
+        "ttOpAgente": [ {
+          "Grupo": "MFR", "Agente": "agente07", "IdVendedor": "5210", "Nombre": "IVAN GARZA", "DiasSesion": 20,
+          "PromConexion": 9.85, "PctConexion": 103.7, "SemConexion": "VERDE",
+          "MinAway": 6, "MinBathroom": 12, "MinBreak": 20, "MinComida": 55, "MinOffLunch": 0, "MinNoAcd": 9,
+          "PromBreak": 1.7, "SemBreak": "VERDE",
+          "PromAvailable": 6.9, "PromAsesoria": 0.8, "PromCapacit": 0.2, "PromActivo": 7.9, "PctActivo": 105.3, "SemActivo": "VERDE",
+          "Ofrecidas": 380, "Atendidas": 371, "Perdidas": 9, "NivelServicio": 97.6, "SemNS": "VERDE",
+          "TotalOut": 628, "DiasOut": 20, "PromOut": 31.4, "SemOut": "VERDE",
+          "WARecibidos": 96, "WAAtendidos": 96, "WAPerdidos": 0, "WAPctAtencion": 100.0, "WADias": 19, "WAPromDia": 4.8, "SemWA": "VERDE"
+        } ],
+        "ttOpDia": [
+          { "Agente": "agente07", "Fecha": "2026-11-02", "ConSesion": true, "Conexion": 9.9, "BreakTot": 1.6, "Activo": 8.0,
+            "Ofrecidas": 19, "Atendidas": 18, "Outbound": 33, "WARecibidos": 5, "WAAtendidos": 5 }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN · **`Respuesta`** · STRING — Igual que `/Operacion`.
+
+  **ttOpDetInfo** (tarjetas del encabezado de los modales)
+  **`FecIni`** · DATE · **`FecCorte`** · DATE · **`DiasHabiles`** · INTEGER · **`Agentes`** · INTEGER — Agentes con sesión.
+  **`MejorConexAg`** · STRING · **`MejorConexGrupo`** · STRING · **`MejorConex`** · DECIMAL — Mayor promedio de conexión (empate: el primero).
+  **`MenorConexAg`** · STRING · **`MenorConexGrupo`** · STRING · **`MenorConex`** · DECIMAL — Menor promedio.
+  **`BreakDominante`** · STRING — Categoría de break con mayor promedio del equipo · **`BreakDominanteMin`** · INTEGER — Minutos por día.
+  **`MayorBreakAg`** · STRING · **`MayorBreakGrupo`** · STRING · **`MayorBreak`** · DECIMAL — Agente con más break.
+  **`MejorOutAg`** · STRING · **`MejorOutGrupo`** · STRING · **`MejorOut`** · DECIMAL — Mejor promedio outbound.
+
+  **ttOpFecha** — Columnas de la matriz: **`Fecha`** · DATE (días L-V del periodo).
+
+  **ttOpAgente** (Resumen General, un renglón por agente)
+  **`Grupo`** · STRING · **`Agente`** · STRING — Usuario InConcert · **`IdVendedor`** · STRING · **`Nombre`** · STRING
+  **`DiasSesion`** · INTEGER — Días con sesión (base de los promedios de tiempo).
+  **`PromConexion`** · DECIMAL · **`PctConexion`** · DECIMAL · **`SemConexion`** · STRING
+  **`MinAway`**, **`MinBathroom`**, **`MinBreak`**, **`MinComida`**, **`MinOffLunch`**, **`MinNoAcd`** · INTEGER — Minutos promedio por día de cada categoría de break.
+  **`PromBreak`** · DECIMAL · **`SemBreak`** · STRING
+  **`PromAvailable`**, **`PromAsesoria`**, **`PromCapacit`** · DECIMAL — Componentes del tiempo activo (horas).
+  **`PromActivo`** · DECIMAL · **`PctActivo`** · DECIMAL · **`SemActivo`** · STRING
+  **`Ofrecidas`**, **`Atendidas`**, **`Perdidas`** · INTEGER · **`NivelServicio`** · DECIMAL · **`SemNS`** · STRING
+  **`TotalOut`** · INTEGER · **`DiasOut`** · INTEGER — Días con salientes · **`PromOut`** · DECIMAL · **`SemOut`** · STRING
+  **`WARecibidos`**, **`WAAtendidos`**, **`WAPerdidos`** · INTEGER · **`WAPctAtencion`** · DECIMAL
+  **`WADias`** · INTEGER — Días con mensajes · **`WAPromDia`** · DECIMAL — Recibidos / días con sesión · **`SemWA`** · STRING
+
+  **ttOpDia** (matriz "Días del mes")
+  **`Agente`** · STRING · **`Fecha`** · DATE
+  **`ConSesion`** · BOOLEAN — `false` = mostrar "—" en tiempos (no cuenta en el promedio).
+  **`Conexion`**, **`BreakTot`**, **`Activo`** · DECIMAL — Horas del día.
+  **`Ofrecidas`**, **`Atendidas`**, **`Outbound`**, **`WARecibidos`**, **`WAAtendidos`** · INTEGER
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - Mismas fuentes, periodo, umbrales y semáforos que `GET /Ventas/DashTM/Operacion`.
+  - **Fila TOTAL [GRUPO]** y promedio del grupo: los arma el front sumando los renglones de `ttOpAgente` del grupo (Prom. del grupo = Σ total / Σ días).
+  - Días sin renglón de un agente en `ttOpDia` = sin actividad ese día ("—").
+  - Sin posiciones vacantes: InConcert solo trae agentes con actividad.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashTM/Operacion` (cards).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

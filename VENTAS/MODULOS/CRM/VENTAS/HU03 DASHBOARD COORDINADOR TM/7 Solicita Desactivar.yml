@@ -1,0 +1,139 @@
+info:
+  name: 7 Solicita Desactivar
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/SolicitaDesactivar?IdUser=jpom&IdNoMolestar=17&IdMotivo=4&FechaSolicitud=2026-12-01&Comentarios=Negocio cerrado confirmado&Correos="
+  params:
+    - name: IdUser
+      value: jpom
+      type: query
+    - name: IdNoMolestar
+      value: "17"
+      type: query
+    - name: IdMotivo
+      value: "4"
+      type: query
+    - name: FechaSolicitud
+      value: "2026-12-01"
+      type: query
+    - name: Comentarios
+      value: Negocio cerrado confirmado
+      type: query
+    - name: Correos
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Coordinador TeleMarketing · Solicitar Desactivar Cliente (HU-03)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modal "Solicitar Desactivar Cliente" (botón 📤 de Cuentas No Recuperables)**
+  Envía la solicitud por correo a `creditos@adosa.com.mx` (fijo) y a los correos adicionales, y la deja registrada en la marca No Molestar. No borra ni reactiva la marca: el área de Crédito decide.
+  Programa: `dashtmcart.p` · Procedimiento: `solicitaDesactivar`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/SolicitaDesactivar
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Coordinador o Gerente que solicita.
+  **`IdNoMolestar`** · INTEGER · ✅ — Folio de la marca (`ttNoRecup.IdNoMolestar`).
+  **`IdMotivo`** · INTEGER · ✅ — Motivo de la solicitud (`MotivoDesactNR` activo). El front lo precarga con el motivo de la marca.
+  **`FechaSolicitud`** · STRING · ✅ — `AAAA-MM-DD`, hoy o posterior.
+  **`Comentarios`** · STRING · ❌ — Contexto de la solicitud (máx. 500).
+  **`Correos`** · STRING · ❌ — Destinatarios adicionales separados por `,` o `;`. `creditos@adosa.com.mx` siempre va.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  POST .../Ventas/DashTM/SolicitaDesactivar?IdUser=jpom&IdNoMolestar=17&IdMotivo=4&FechaSolicitud=2026-12-01&Comentarios=Negocio%20cerrado%20confirmado&Correos=cobranza@adosa.com.mx
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Solicitud enviada: MUEBLERIA HERNANDEZ SA a creditos@adosa.com.mx, cobranza@adosa.com.mx.",
+      "Destinatarios": "creditos@adosa.com.mx,cobranza@adosa.com.mx"
+    }
+  }
+  ```
+
+  Error de envío:
+
+  ```json
+  { "response": { "IdError": true, "Respuesta": "No se pudo enviar la solicitud, intenta de nuevo.", "Destinatarios": "creditos@adosa.com.mx" } }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = validación o el correo no salió (toast rojo); `false` = toast verde.
+  **`Respuesta`** · STRING — Mensaje para el toast.
+  **`Destinatarios`** · STRING — Correos a los que se mandó (fijo + adicionales sin repetir).
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Requeridos:** motivo y fecha (RN-SD14); sin ellos responde "Completa los campos requeridos…".
+  - `IdNoMolestar` debe existir y estar activo.
+  - `FechaSolicitud` no puede ser anterior a hoy.
+  - Correo adicional con formato inválido → `IdError = true`, "Correo invalido: …" y no se envía nada (RN-SD09).
+  - **Correo:** tarjeta estándar ADOSA vía `correo02_rest.p` con cliente, RFC, motivo, fecha, comentarios, datos de la marca y monto histórico. **Reply-To** = correo del usuario. En desarrollo se redirige a desarrollo10 (CCO de monitoreo en producción).
+  - **Registro:** solo si el correo sale bien, `ClienteNoMolestar.ExtraL1 = sí` (solicitada) y `ExtraF1` = fecha de la solicitud; la lista de No Recuperables lo muestra en `Solicitada` / `FecSolicitud`.
+  - **Auditoría (RN-SD17):** cada intento, bueno o fallido, queda en la bitácora de auditoría con usuario, folio, cliente, motivo, fecha, destinatarios y resultado.
+  - Se puede volver a solicitar (reenvía y actualiza la fecha).
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashTM/NoRecuperables` · Catálogo `MotivoDesactNR`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

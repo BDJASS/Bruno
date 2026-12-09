@@ -1,0 +1,23 @@
+info:
+  name: HU03 DASHBOARD COORDINADOR TM
+  type: folder
+  seq: 9
+
+request:
+  auth: inherit
+
+docs:
+  content: |
+    # HU-03 Dashboard del Coordinador TM
+
+    Servicios del tablero del Coordinador / Gerente de TeleMarketing. Base: `http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas`
+
+    - **Ventas** y **Ventas Detalle** — KPIs de venta y modal por grupo (YTD / MTD).
+    - **Operacion** y **Operacion Detalle** — productividad de los agentes del mes.
+    - **Cartera**, **No Recuperables** y **Solicita Desactivar** — cartera del coordinador, clientes marcados como no recuperables y solicitud a Créditos.
+
+    `IdUser` debe ser Coordinador o Gerente de TM. `FechaCorte` vacía = ayer (los datos se cargan de noche).
+
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

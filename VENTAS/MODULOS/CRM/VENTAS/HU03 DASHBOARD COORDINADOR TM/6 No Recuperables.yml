@@ -1,0 +1,166 @@
+info:
+  name: 6 No Recuperables
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/NoRecuperables?IdUser=jpom&FechaIni=2026-01-01&FechaFin=2026-11-30&Origen=&IdMotivo=0&Busqueda="
+  params:
+    - name: IdUser
+      value: jpom
+      type: query
+    - name: FechaIni
+      value: "2026-01-01"
+      type: query
+    - name: FechaFin
+      value: "2026-11-30"
+      type: query
+    - name: Origen
+      value: ""
+      type: query
+    - name: IdMotivo
+      value: "0"
+      type: query
+    - name: Busqueda
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Coordinador TeleMarketing · Cuentas No Recuperables (HU-03)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Sección III: Cuentas No Recuperables (No Molestar)**
+  Trae los 4 cards (Total, Desglose por Origen, Monto Histórico Perdido, Motivo Más Frecuente) y la tabla con sus filtros. El renglón trae todo lo del modal "Detalle Cuenta No Recuperable".
+  Programa: `dashtmcart.p` · Procedimiento: `leeNoRecuperables`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/NoRecuperables
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional · Los filtros solo afectan la tabla
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Coordinador o Gerente).
+  **`FechaIni`** · STRING · ❌ — `AAAA-MM-DD`, fecha en que se marcó. Vacía = día 1 del mes actual.
+  **`FechaFin`** · STRING · ❌ — `AAAA-MM-DD`. Vacía = hoy.
+  **`Origen`** · STRING · ❌ — Vacío = todos
+  - `cartera` · `pool` (o `bolsa`) · `asignadas`
+  **`IdMotivo`** · INTEGER · ❌ — `MotivoDesactNR`; `0` o vacío = todos.
+  **`Busqueda`** · STRING · ❌ — Contiene en nombre, número de cliente exacto o RFC.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashTM/NoRecuperables?IdUser=jpom
+  GET .../Ventas/DashTM/NoRecuperables?IdUser=jpom&FechaIni=2026-01-01&FechaFin=2026-11-30&Origen=pool&IdMotivo=2&Busqueda=papeleria
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsNoRecup": {
+        "ttNRKpi": [ {
+          "FecIni": "2026-11-01", "FecFin": "2026-12-01", "Total": 8, "Mostrando": 3,
+          "NumCartera": 3, "NumPool": 4, "NumAsignadas": 1, "PctCartera": 37.5, "PctPool": 50.0, "PctAsignadas": 12.5,
+          "MontoPerdido": 412500.00, "IdMotivoFrec": 1, "MotivoFrec": "Solicito no ser contactado", "MotivoFrecNum": 4
+        } ],
+        "ttNoRecup": [ {
+          "IdNoMolestar": 17, "IdCliente": 28901, "RFC": "MHE980101AB1", "TipoBolsa": "R", "TipoCliente": "Registrado",
+          "Nombre": "MUEBLERIA HERNANDEZ SA", "IdSegmento": "07", "Segmento": "MAYORISTA", "Origen": "pool",
+          "IdVendedor": "5210", "Vendedor": "IVAN GARZA", "IdMotivo": 1, "Motivo": "Solicito no ser contactado",
+          "FecNM": "2026-11-12", "IdUserNM": "IVAN", "Monto": 185000.00, "PromCompra": 7400.00,
+          "FecUltCompra": "2024-03-18", "MesesSinComprar": 32, "Observaciones": "Pidio no volver a llamar",
+          "Solicitada": false, "FecSolicitud": null
+        } ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso, rango de fechas invertido u origen inválido.
+  **`Respuesta`** · STRING — `OK`, "Sin cuentas marcadas como No Molestar." o aviso de filtros sin resultados.
+
+  **ttNRKpi** (cards: universo completo M)
+  **`FecIni`** · DATE · **`FecFin`** · DATE — Rango aplicado a la tabla.
+  **`Total`** · INTEGER — M: No Molestar activos · **`Mostrando`** · INTEGER — N: renglones de la tabla ("Mostrando N de M").
+  **`NumCartera`**, **`NumPool`**, **`NumAsignadas`** · INTEGER · **`PctCartera`**, **`PctPool`**, **`PctAsignadas`** · DECIMAL — Desglose por Origen.
+  **`MontoPerdido`** · DECIMAL — Σ monto histórico (sin historial = 0).
+  **`IdMotivoFrec`** · INTEGER · **`MotivoFrec`** · STRING · **`MotivoFrecNum`** · INTEGER — Motivo más frecuente (empate: el de menor clave).
+
+  **ttNoRecup** (tabla y modal de detalle)
+  **`IdNoMolestar`** · INTEGER — Folio de la marca; se manda a Solicitar Desactivar.
+  **`IdCliente`** · INTEGER — `0` en cuentas sin alta · **`RFC`** · STRING
+  **`TipoBolsa`** · STRING — `R` / `N` · **`TipoCliente`** · STRING — `Registrado` / `Sin alta`.
+  **`Nombre`** · STRING · **`IdSegmento`** · STRING · **`Segmento`** · STRING — Descripción del segmento.
+  **`Origen`** · STRING — `cartera` · `pool` · `asignadas` (badge 💼 Cartera / 📦 Bolsa / 📋 Asignadas).
+  **`IdVendedor`** · STRING · **`Vendedor`** · STRING — Quien tenía la cuenta (asignación), si no el que marcó o el del cliente.
+  **`IdMotivo`** · INTEGER · **`Motivo`** · STRING — Motivo No Molestar.
+  **`FecNM`** · DATE — Fecha de la marca · **`IdUserNM`** · STRING — Quien marcó.
+  **`Monto`** · DECIMAL — Monto histórico de compra (Bolsa) · **`PromCompra`** · DECIMAL — Promedio de compra.
+  **`FecUltCompra`** · DATE · **`MesesSinComprar`** · INTEGER — "Sin comprar" (dato precargado de la Bolsa).
+  **`Observaciones`** · STRING — Capturadas al marcar.
+  **`Solicitada`** · BOOLEAN — `true` = ya se pidió desactivar · **`FecSolicitud`** · DATE.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Universo:** `ClienteNoMolestar` activos (todas las marcas del To-Do). Las cards se calculan sobre todo el universo; los filtros solo recortan la tabla.
+  - **Origen:** el que guardó el To-Do al marcar (`CARTERA`, `BOLSA`, `ASIGNADAS`). En marcas viejas sin origen: `asignadas` si cerró una asignación, `pool` si la cuenta está en la Bolsa, si no `cartera`.
+  - **Monto:** `BolsaTM.MontoHistorico` (todo lo comprado); una cuenta que ya no está en la Bolsa sale en 0 ("—").
+  - **Motivos:** catálogo `MotivoDesactNR` (`GET /Catalogo/Simple/Consulta?Catalogo=MotivoDesactNR`).
+  - `FechaIni` > `FechaFin` → `IdError = true` con "La fecha 'desde' no puede ser posterior a la fecha 'hasta'."
+  - Orden: fecha de marca más reciente primero.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `POST /Ventas/DashTM/SolicitaDesactivar` · `POST /Ventas/TodoTM/NoMolestar` (marca) · `PUT /Ventas/TodoTM/ReactivaNoMolestar`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
