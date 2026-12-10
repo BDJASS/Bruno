@@ -1,26 +1,26 @@
 info:
-  name: 7 Solicita Desactivar
+  name: 4 Solicita Desactivar
   type: http
-  seq: 7
+  seq: 4
 
 http:
   method: POST
-  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/SolicitaDesactivar?IdUser=jpom&IdNoMolestar=17&IdMotivo=4&FechaSolicitud=2026-12-01&Comentarios=Negocio cerrado confirmado&Correos="
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/SolicitaDesactivar?IdUser=jpom&IdNoMolestar=1&IdMotivo=1&FechaSolicitud=2026-12-01&Comentarios=Prueba de solicitud&Correos=
   params:
     - name: IdUser
       value: jpom
       type: query
     - name: IdNoMolestar
-      value: "17"
+      value: "1"
       type: query
     - name: IdMotivo
-      value: "4"
+      value: "1"
       type: query
     - name: FechaSolicitud
-      value: "2026-12-01"
+      value: 2026-12-01
       type: query
     - name: Comentarios
-      value: Negocio cerrado confirmado
+      value: Prueba de solicitud
       type: query
     - name: Correos
       value: ""

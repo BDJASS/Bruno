@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Ventas?IdUser=jpom&FechaCorte=2026-12-08
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Ventas?IdUser=jpom&FechaCorte=
   params:
     - name: IdUser
       value: jpom
       type: query
     - name: FechaCorte
-      value: 2026-12-08
+      value: ""
       type: query
   auth: inherit
 

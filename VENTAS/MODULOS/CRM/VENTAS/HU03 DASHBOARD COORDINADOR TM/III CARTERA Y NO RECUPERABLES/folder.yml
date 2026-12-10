@@ -1,0 +1,22 @@
+info:
+  name: III CARTERA Y NO RECUPERABLES
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: |
+    # III. Cartera y Cuentas No Recuperables
+
+    | Pantalla / botón | Request |
+    |---|---|
+    | Cards Cartera de Recuperación y Recuperación de Cartera + sus modales | 1 Cartera |
+    | Cards y tabla de Cuentas No Recuperables (filtros y modal Ver detalle) | 2 No Recuperables |
+    | Selects de motivo (filtro y modal Solicitar Desactivar) | 3 Catalogo Motivos No Molestar |
+    | 📤 Enviar Solicitud | 4 Solicita Desactivar |
+
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

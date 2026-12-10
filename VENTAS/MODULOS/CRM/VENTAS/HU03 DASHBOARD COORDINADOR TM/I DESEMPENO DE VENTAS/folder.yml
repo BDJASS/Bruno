@@ -1,0 +1,21 @@
+info:
+  name: I DESEMPENO DE VENTAS
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+
+docs:
+  content: |
+    # I. Desempeño de Ventas
+
+    | Pantalla / botón | Request |
+    |---|---|
+    | Cards Cumplimiento YTD / MTD, GAP vs Cuota, tabla por grupo, modal Avance Mensual | 1 Ventas |
+    | Modal Cumplimiento por Grupo YTD (acordeón por mes y vendedor) | 2 Ventas Detalle YTD |
+    | Modal Cumplimiento por Grupo MTD | 3 Ventas Detalle MTD |
+
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

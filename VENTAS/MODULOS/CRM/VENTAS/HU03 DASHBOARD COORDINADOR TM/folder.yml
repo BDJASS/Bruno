@@ -1,22 +1,26 @@
 info:
   name: HU03 DASHBOARD COORDINADOR TM
   type: folder
-  seq: 9
+  seq: 10
 
 request:
   auth: inherit
 
 docs:
   content: |
-    # HU-03 Dashboard del Coordinador TM
+    # HU-03 Dashboard Coordinador de TeleMarketing
 
-    Servicios del tablero del Coordinador / Gerente de TeleMarketing. Base: `http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas`
+    Solo lectura salvo **Solicitar Desactivar**. Todos los servicios piden `IdUser` (Coordinador o Gerente: parámetros `TodoTM-Coordinadores` / `TodoTM-Gerentes`) y aceptan `FechaCorte` (`AAAA-MM-DD`, vacía = ayer).
 
-    - **Ventas** y **Ventas Detalle** — KPIs de venta y modal por grupo (YTD / MTD).
-    - **Operacion** y **Operacion Detalle** — productividad de los agentes del mes.
-    - **Cartera**, **No Recuperables** y **Solicita Desactivar** — cartera del coordinador, clientes marcados como no recuperables y solicitud a Créditos.
+    | Sección | Carpeta |
+    |---|---|
+    | I. Desempeño de Ventas | I DESEMPENO DE VENTAS |
+    | II. Conexión y Productividad | II CONEXION Y PRODUCTIVIDAD |
+    | III. Cartera y No Recuperables | III CARTERA Y NO RECUPERABLES |
 
-    `IdUser` debe ser Coordinador o Gerente de TM. `FechaCorte` vacía = ayer (los datos se cargan de noche).
+    - Grupos del coordinador: parámetro `Dash-Coord-Grupos`.
+    - Sin "Tiempo Real": los datos de InConcert y de ventas son del cierre del día anterior.
+    - No hay servicios de proceso: se alimenta de los nocturnos de Metas por Grupo, InConcert y el To-Do.
 
     ---
     **Desarrollado por:** SIS10 - JASS

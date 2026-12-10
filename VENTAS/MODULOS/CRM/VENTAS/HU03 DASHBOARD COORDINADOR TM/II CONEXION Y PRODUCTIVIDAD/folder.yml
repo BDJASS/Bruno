@@ -1,0 +1,22 @@
+info:
+  name: II CONEXION Y PRODUCTIVIDAD
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
+
+docs:
+  content: |
+    # II. Conexión y Productividad
+
+    | Pantalla / botón | Request |
+    |---|---|
+    | Cards Conexión y Productividad, Inbound, Outbound (con tabla por grupo) y WhatsApp | 1 Operacion |
+    | Los 6 modales "Detalle por Grupo y Agente" (Resumen General + Días del mes) | 2 Operacion Detalle |
+
+    - El botón global "Tiempo Real" no aplica: los datos son del día anterior.
+
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

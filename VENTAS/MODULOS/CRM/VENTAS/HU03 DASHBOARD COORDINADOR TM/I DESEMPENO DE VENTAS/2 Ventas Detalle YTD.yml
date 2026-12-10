@@ -1,0 +1,145 @@
+info:
+  name: 2 Ventas Detalle YTD
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/VentasDetalle?IdUser=jpom&FechaCorte=&Periodo=YTD&Grupo=
+  params:
+    - name: IdUser
+      value: jpom
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: Periodo
+      value: YTD
+      type: query
+    - name: Grupo
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Coordinador TeleMarketing · Detalle de Ventas por Grupo y Vendedor (HU-03)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modales "Cumplimiento de Cuota por Grupo" (YTD y MTD)**
+  Acordeón por mes con el detalle de cada grupo y vendedor: operaciones de contado y crédito, devoluciones, cancelaciones y total neto, con subtotal por grupo y TOTAL MES.
+  Programa: `dashtm.p` · Procedimiento: `leeVentasDetalle`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/VentasDetalle
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Coordinador o Gerente).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`; vacía = ayer.
+  **`Periodo`** · STRING · ❌ — Periodo del modal
+  - `YTD` (vacío) = enero → mes de corte · `MTD` = solo el mes de corte
+  **`Grupo`** · STRING · ❌ — Un grupo del coordinador (ej. `MLA`). Vacío = todos.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashTM/VentasDetalle?IdUser=jpom&Periodo=MTD
+  GET .../Ventas/DashTM/VentasDetalle?IdUser=jpom&Periodo=YTD&Grupo=MFR
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsVtaDetalle": {
+        "ttDetSub": [
+          { "Mes": 11, "NombreMes": "Noviembre 2026", "Grupo": "MFR", "Vendedores": 3,
+            "NContado": 40, "TContado": 210000.00, "NCredito": 25, "TCredito": 540000.00, "NOps": 65,
+            "NDev": 2, "TDev": 8000.00, "NCanc": 1, "TCanc": 3500.00, "TNeto": 738500.00 },
+          { "Mes": 11, "NombreMes": "Noviembre 2026", "Grupo": "TOTAL", "Vendedores": 21, "TNeto": 9350000.00 }
+        ],
+        "ttDetVend": [
+          { "Mes": 11, "NombreMes": "Noviembre 2026", "Grupo": "MFR", "IdVendedor": "5210", "Nombre": "IVAN GARZA",
+            "NContado": 14, "TContado": 70000.00, "NCredito": 9, "TCredito": 180000.00, "NOps": 23,
+            "NDev": 1, "TDev": 4000.00, "NCanc": 0, "TCanc": 0, "TNeto": 246000.00 }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso, periodo o grupo inválido, o error.
+  **`Respuesta`** · STRING — `OK` o aviso si no hay venta por vendedor del periodo.
+
+  **ttDetVend** (renglón por mes, grupo y vendedor)
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING · **`Grupo`** · STRING
+  **`IdVendedor`** · STRING · **`Nombre`** · STRING — Nombre del empleado.
+  **`NContado`** · INTEGER — Columna CO · **`TContado`** · DECIMAL — Total Contado.
+  **`NCredito`** · INTEGER — Columna CR · **`TCredito`** · DECIMAL — Total Crédito.
+  **`NOps`** · INTEGER — Columna ## (CO + CR).
+  **`NDev`** · INTEGER · **`TDev`** · DECIMAL — Devoluciones.
+  **`NCanc`** · INTEGER · **`TCanc`** · DECIMAL — Cancelaciones.
+  **`TNeto`** · DECIMAL — Total Neto (Contado + Crédito − Dev − Canc).
+
+  **ttDetSub** (subtotales)
+  Un renglón por **mes y grupo** y otro con **`Grupo` = `TOTAL`** por mes (TOTAL MES). Mismas columnas que ttDetVend más **`Vendedores`** · INTEGER.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Fuente:** `VtaRealVend` (lo llena el proceso nocturno de Metas por Grupo junto con `MetaGrupo.Real`), por lo que la suma de `TNeto` del grupo cuadra con la venta del servicio `/Ventas/DashTM/Ventas`.
+  - `Grupo` debe ser uno de `Dash-Coord-Grupos`; si no, `IdError = true`.
+  - Orden: mes, grupo y número de vendedor.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashTM/Ventas` (cards y tabla por grupo).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

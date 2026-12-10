@@ -1,11 +1,11 @@
 info:
-  name: 3 Operacion
+  name: 1 Operacion
   type: http
-  seq: 3
+  seq: 1
 
 http:
   method: GET
-  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Operacion?IdUser=jpom&FechaCorte="
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Operacion?IdUser=jpom&FechaCorte=
   params:
     - name: IdUser
       value: jpom
