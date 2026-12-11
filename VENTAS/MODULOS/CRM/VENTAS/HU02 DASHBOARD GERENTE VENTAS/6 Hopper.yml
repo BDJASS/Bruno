@@ -1,0 +1,148 @@
+info:
+  name: 6 Hopper
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Hopper?IdUser=olds&FechaCorte="
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Gerente de Ventas · Project Hopper (HU-02)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modal "Project Hopper" de Ventas Consultivas (YTD)**
+  Conversión global (Decisión vs Receptividad), velocidad promedio del ciclo, valor en riesgo, el embudo CFS por fase y la tabla de vendedores por fase con su oportunidad mayor y días en la fase.
+  Programa: `dashgercons.p` · Procedimiento: `leeHopper`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Hopper
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (`TodoTM-Gerentes` o `Dash-Ger-Usuarios`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o futura = **hoy**.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGer/Hopper?IdUser=olds
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsHopper": {
+        "ttHpKpi": [ { "FecIni": "2026-01-01", "FecCorte": "2026-12-09",
+                       "OporActivas": 6, "ValorActivas": 740000.00, "EnReceptividad": 2, "EnDecision": 1,
+                       "ConvGlobal": 50, "ConvGlobalNA": false, "TextoConv": "1 de 2 oportunidades en ultima fase (50%)",
+                       "VelocidadProm": 60, "VelocidadNA": false, "GanadasCiclo": 2,
+                       "ValorEnRiesgo": 350000.00, "OporEnRiesgo": 4, "DiasEstancada": 20 } ],
+        "ttHpFase": [
+          { "IdEtapa": 1, "Etapa": "Receptividad", "Oportunidades": 2, "Valor": 150000.00, "PctConv": 100, "ColorConv": "AZUL" },
+          { "IdEtapa": 2, "Etapa": "Enfoque", "Oportunidades": 1, "Valor": 80000.00, "PctConv": 50, "ColorConv": "VERDE" }
+        ],
+        "ttHpVend": [
+          { "IdEtapa": 1, "IdVendedor": "0012", "Nombre": "OSCAR ESPINOSA", "Grupo": "ESP", "Oportunidades": 2, "Valor": 150000.00,
+            "ClienteMayor": "PAPELERA DEL NORTE SA DE CV", "ValorMayor": 100000.00, "DiasFase": 22, "Estancada": true }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso o error.
+  **`Respuesta`** · STRING — `OK`, o `No hay oportunidades activas registradas en el anio.`
+
+  **ttHpKpi** (un renglón)
+  **`FecIni`** · DATE · **`FecCorte`** · DATE.
+  **`OporActivas`** · INTEGER · **`ValorActivas`** · DECIMAL — Oportunidades activas registradas en el año (todas las fases).
+  **`EnReceptividad`** · INTEGER — Activas en fase 1 · **`EnDecision`** · INTEGER — Activas en fase 5.
+  **`ConvGlobal`** · INTEGER — EnDecision / EnReceptividad × 100 · **`ConvGlobalNA`** · BOOLEAN — `true` = sin oportunidades en Receptividad (mostrar N/A).
+  **`TextoConv`** · STRING — Leyenda lista para el card (`N/A` si no aplica).
+  **`VelocidadProm`** · INTEGER — Promedio de días (cierre − registro) de las ganadas en el año · **`VelocidadNA`** · BOOLEAN · **`GanadasCiclo`** · INTEGER — Ganadas usadas en el promedio.
+  **`ValorEnRiesgo`** · DECIMAL · **`OporEnRiesgo`** · INTEGER — Activas en fases 1 a 3.
+  **`DiasEstancada`** · INTEGER — Umbral `Dash-Ger-DiasEstancada` (20).
+
+  **ttHpFase** (embudo CFS; siempre 5 renglones)
+  **`IdEtapa`** · INTEGER — 1 Receptividad · 2 Enfoque · 3 Conocimiento · 4 Evaluación · 5 Decisión.
+  **`Etapa`** · STRING · **`Oportunidades`** · INTEGER · **`Valor`** · DECIMAL.
+  **`PctConv`** · INTEGER — Oportunidades de la fase / fase 1 × 100.
+  **`ColorConv`** · STRING — `AZUL` ≥ 78 · `VERDE` ≥ 50 · `NARANJA` ≥ 30 · `ROJO`; vacío si fase 1 = 0.
+
+  **ttHpVend** (tabla por fase y vendedor)
+  **`IdEtapa`** · INTEGER · **`IdVendedor`** · STRING · **`Nombre`** · STRING · **`Grupo`** · STRING.
+  **`Oportunidades`** · INTEGER · **`Valor`** · DECIMAL.
+  **`ClienteMayor`** · STRING · **`ValorMayor`** · DECIMAL — Cliente y valor de la oportunidad más grande del vendedor en la fase.
+  **`DiasFase`** · INTEGER — Promedio de días en la fase (aproximado, ver reglas).
+  **`Estancada`** · BOOLEAN — `true` = fase 1 a 3 y DiasFase > `DiasEstancada`.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Periodo YTD** (se reinicia el 1 de enero): oportunidades de Consultivas registradas en el año, `Activo = true`.
+  - Cada oportunidad **activa** cuenta una sola vez, en su etapa vigente (RN-CFS02).
+  - **Días en fase:** el sistema no guarda la fecha de cambio de etapa; se toma la última modificación de la oportunidad (o su registro si nunca se modificó). Es una aproximación pendiente de validar con la PM.
+  - `ClienteMayor` sale de la razón social del cliente de la oportunidad.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGer/Consultivas` (card Project Hopper: pipeline vs cuota restante).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

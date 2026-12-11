@@ -1,0 +1,141 @@
+info:
+  name: 5 Win Rate
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/WinRate?IdUser=olds&FechaCorte="
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Gerente de Ventas · Win Rate (HU-02)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modal "Win Rate" de Ventas Consultivas (YTD)**
+  Ganadas vs perdidas del año por cantidad y por valor, con su etiqueta contra la meta, y el análisis de motivos de pérdida (valor perdido y número de oportunidades por motivo, con ranking y nivel de alerta).
+  Programa: `dashgercons.p` · Procedimiento: `leeWinRate`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/WinRate
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (`TodoTM-Gerentes` o `Dash-Ger-Usuarios`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o futura = **hoy**.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGer/WinRate?IdUser=olds
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsWinRate": {
+        "ttWrKpi": [ { "FecIni": "2026-01-01", "FecCorte": "2026-12-09",
+                       "Ganadas": 2, "Perdidas": 3, "PctGanadas": 40.0, "PctPerdidas": 60.0,
+                       "ValorGanado": 270000.00, "ValorPerdido": 250000.00, "PromGanado": 135000.00, "PromPerdido": 83333.33,
+                       "WinRateValor": 51.9, "EtiquetaValor": "BAJO META", "WinRateOpor": 40.0, "EtiquetaOpor": "BAJO META",
+                       "MetaWinRate": 65.0 } ],
+        "ttWrMotivo": [
+          { "IdMotivo": 1, "Motivo": "Precio no competitivo", "ValorPerdido": 190000.00, "PctValor": 76.0, "RankValor": 1,
+            "NivelValor": "ROJO", "NivelPctValor": "ROJO", "Oportunidades": 2, "PctOpor": 66.7, "RankOpor": 1,
+            "NivelOpor": "ROJO", "NivelPctOpor": "ROJO" },
+          { "IdMotivo": 2, "Motivo": "Eligio a la competencia", "ValorPerdido": 60000.00, "PctValor": 24.0, "RankValor": 2,
+            "NivelValor": "ROJO", "NivelPctValor": "NARANJA", "Oportunidades": 1, "PctOpor": 33.3, "RankOpor": 2,
+            "NivelOpor": "ROJO", "NivelPctOpor": "ROJO" }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso o error.
+  **`Respuesta`** · STRING — `OK`, o `No hay oportunidades cerradas (ganadas o perdidas) en el anio.`
+
+  **ttWrKpi** (un renglón)
+  **`FecIni`** · DATE · **`FecCorte`** · DATE.
+  **`Ganadas`** · INTEGER · **`Perdidas`** · INTEGER · **`PctGanadas`** · DECIMAL · **`PctPerdidas`** · DECIMAL — % por cantidad.
+  **`ValorGanado`** · DECIMAL — Σ monto final real (evaluación de la oportunidad) · **`ValorPerdido`** · DECIMAL — Σ presupuesto de las perdidas.
+  **`PromGanado`** · DECIMAL · **`PromPerdido`** · DECIMAL.
+  **`WinRateValor`** · DECIMAL — Ganado / (Ganado + Perdido) × 100 · **`EtiquetaValor`** · STRING — `BAJO META` · `EN META` · `SOBRE META`.
+  **`WinRateOpor`** · DECIMAL — Ganadas / (Ganadas + Perdidas) × 100 · **`EtiquetaOpor`** · STRING.
+  **`MetaWinRate`** · DECIMAL — `Dash-Ger-WinRate-Meta` (65).
+
+  **ttWrMotivo** (un renglón por motivo de pérdida; el orden de la tabla lo da `RankValor` o `RankOpor`)
+  **`IdMotivo`** · INTEGER — `0` = sin motivo registrado · **`Motivo`** · STRING.
+  **`ValorPerdido`** · DECIMAL · **`PctValor`** · DECIMAL — % del valor perdido total · **`RankValor`** · INTEGER.
+  **`NivelValor`** · STRING — Por ranking: `ROJO` top 2 · `NARANJA` 3.º · `NORMAL`.
+  **`NivelPctValor`** · STRING — Por porcentaje: `ROJO` ≥ 30 · `NARANJA` ≥ 20 · `NORMAL`.
+  **`Oportunidades`**, **`PctOpor`**, **`RankOpor`**, **`NivelOpor`**, **`NivelPctOpor`** — Lo mismo por número de oportunidades.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Universo:** oportunidades de Consultivas con estado Ganada (2) o Perdida (3) y `FecCierre` entre el 1 de enero y la fecha de corte.
+  - **Etiqueta:** `EN META` = exactamente la meta · `SOBRE META` arriba · `BAJO META` abajo.
+  - **Motivo:** se usa el motivo principal de la oportunidad; si no tiene, el primero de sus motivos registrados; si no hay ninguno, `Sin motivo registrado`. Cada oportunidad cuenta en **un solo** motivo para que la suma de la tabla dé el total perdido.
+  - Las dos variantes de nivel (`Nivel*` por ranking y `NivelPct*` por %) se entregan para que el front use la que defina la PM.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGer/Consultivas` (card).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

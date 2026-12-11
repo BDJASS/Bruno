@@ -1,0 +1,179 @@
+info:
+  name: 10 TM Cartera
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Cartera?IdUser=olds&FechaCorte="
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Coordinador TeleMarketing · Cartera y Recuperación (HU-03)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Sección III: cards "Cartera de Recuperación de Clientes" y "Recuperación de Cartera"**
+  Trae los dos cards y el detalle de sus modales (acordeón por grupo y tabla por agente con embudo y actividades).
+  Programa: `dashtmcart.p` · Procedimiento: `leeCartera`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashTM/Cartera
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Coordinador o Gerente).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`; vacía = ayer. Define el mes de las recuperaciones.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashTM/Cartera?IdUser=jpom
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsCartera": {
+        "ttCartKpi": [ {
+          "FecIni": "2026-11-01", "FecCorte": "2026-11-30", "Grupos": "11T,12F,12T,COM,MFR,MLO,MLA",
+          "MetaAsigAgente": 10, "MetaRecAgente": 5, "AgentesActivos": 9,
+          "Registrados": 412, "NoRegistrados": 188, "NoRegSinGrupo": 150, "CarteraTotal": 600,
+          "PctRegistrados": 68.7, "PctNoRegistrados": 31.3,
+          "TotalAsignadas": 74, "TotalSinAsignar": 526, "MetaAsigTotal": 90, "LogradoAsig": 70, "PctLogradoAsig": 78,
+          "SemAsig": "AMARILLO", "AgentesEnMetaAsig": 6,
+          "TotalRecuperadas": 12, "PctRecuperado": 16.2, "MetaRecTotal": 45, "LogradoRec": 12, "PctMetaRec": 27, "SemRec": "ROJO",
+          "EmbAsignadas": 86, "EmbContactadas": 61, "EmbCotizadas": 23, "EmbRecuperadas": 12,
+          "TasaContacto": 70.9, "TasaCotizacion": 37.7, "TasaRecuperacion": 52.2,
+          "Llamadas": 210, "WhatsApp": 95, "Correos": 60, "Cotizaciones": 31, "TotalActividades": 365
+        } ],
+        "ttCartGrupo": [ {
+          "Orden": 5, "Grupo": "MFR", "Descripcion": "TELEMARKETING MFR", "Agentes": 3,
+          "Registrados": 120, "NoRegistrados": 12, "Asignadas": 28, "SinAsignar": 104,
+          "MetaAsig": 30, "LogradoAsig": 27, "PctLogradoAsig": 90, "DiferenciaAsig": -3, "SemAsig": "AMARILLO",
+          "Recuperadas": 6, "PctRecuperado": 21.4, "MetaRec": 15, "LogradoRec": 6, "PctLogradoRec": 40, "SemRec": "ROJO",
+          "Actividades": 140
+        } ],
+        "ttCartAgente": [ {
+          "Grupo": "MFR", "Num": 1, "IdVendedor": "5210", "IdUser": "IVAN", "Nombre": "IVAN GARZA",
+          "Registrados": 10, "NoRegistrados": 2, "Asignadas": 12, "MetaAsig": 10, "DiferenciaAsig": 2, "PctLogradoAsig": 100, "SemAsig": "VERDE",
+          "Recuperadas": 3, "MetaRec": 5, "DiferenciaRec": -2, "PctLogradoRec": 60, "EstadoRec": "CERCA",
+          "Trabajadas": 15, "Contactadas": 11, "Cotizadas": 5,
+          "Llamadas": 40, "WhatsApp": 18, "Correos": 9, "Cotizaciones": 6, "Actividades": 67
+        } ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso o error.
+  **`Respuesta`** · STRING — `OK` o aviso si no hay agentes activos en los grupos.
+
+  **ttCartKpi — card Cartera de Recuperación**
+  **`FecIni`** · DATE · **`FecCorte`** · DATE — Mes de las recuperaciones.
+  **`Grupos`** · STRING · **`MetaAsigAgente`** · INTEGER — Badge "Meta: mín. N/agente" · **`MetaRecAgente`** · INTEGER.
+  **`AgentesActivos`** · INTEGER — Agentes de los grupos.
+  **`Registrados`** · INTEGER — Cuentas R en la Bolsa de Trabajo (asignadas + sin asignar).
+  **`NoRegistrados`** · INTEGER — Cuentas N (sin alta) · **`NoRegSinGrupo`** · INTEGER — N sin asignar (no pertenecen a un grupo).
+  **`CarteraTotal`** · INTEGER — Registrados + No registrados · **`PctRegistrados`** · DECIMAL · **`PctNoRegistrados`** · DECIMAL.
+  **`TotalAsignadas`** · INTEGER — Asignaciones vigentes en estatus Asignado · **`TotalSinAsignar`** · INTEGER — Cartera sin asignación vigente.
+  **`MetaAsigTotal`** · INTEGER — Agentes × meta · **`LogradoAsig`** · INTEGER — Σ MIN(asignadas, meta) · **`PctLogradoAsig`** · INTEGER (tope 100).
+  **`SemAsig`** · STRING — `VERDE` 100 · `AMARILLO` 65–99 · `ROJO` < 65 · **`AgentesEnMetaAsig`** · INTEGER — Alerta de balance.
+
+  **ttCartKpi — card Recuperación de Cartera**
+  **`TotalRecuperadas`** · INTEGER — Recuperadas en el mes · **`PctRecuperado`** · DECIMAL — Recuperadas / Asignadas × 100.
+  **`MetaRecTotal`** · INTEGER · **`LogradoRec`** · INTEGER — Σ MIN(recuperadas, meta) · **`PctMetaRec`** · INTEGER (tope 100).
+  **`SemRec`** · STRING — `VERDE` ≥ 100 · `AMARILLO` ≥ 75 · `ROJO` < 75.
+  **`EmbAsignadas`** · INTEGER — Cuentas trabajadas en el mes (vigentes + recuperadas en el mes).
+  **`EmbContactadas`** · INTEGER — Con primer contacto · **`EmbCotizadas`** · INTEGER — Con cotización · **`EmbRecuperadas`** · INTEGER.
+  **`TasaContacto`** · DECIMAL · **`TasaCotizacion`** · DECIMAL · **`TasaRecuperacion`** · DECIMAL — Tasas del embudo.
+  **`Llamadas`**, **`WhatsApp`**, **`Correos`**, **`Cotizaciones`** · INTEGER — Panel de actividades.
+  **`TotalActividades`** · INTEGER — Llamadas + WhatsApp + Correos (subtítulo del modal; el card suma además Cotizaciones).
+
+  **ttCartGrupo** (acordeón por grupo de los dos modales)
+  **`Orden`**, **`Grupo`**, **`Descripcion`**, **`Agentes`** — Título "{Grupo} — {Descripción} · {N} agentes".
+  **`Registrados`**, **`NoRegistrados`**, **`Asignadas`**, **`SinAsignar`** · INTEGER — Resumen "Reg · No reg · Asig · Sin asig".
+  **`MetaAsig`**, **`LogradoAsig`**, **`PctLogradoAsig`**, **`DiferenciaAsig`** (Logrado − Meta), **`SemAsig`** — Barra "Asignación por Grupo vs Meta".
+  **`Recuperadas`**, **`PctRecuperado`** (Recup / Asig), **`MetaRec`**, **`LogradoRec`**, **`PctLogradoRec`**, **`SemRec`** — "Avance de recuperación por grupo".
+  **`Actividades`** · INTEGER
+
+  **ttCartAgente** (tablas por agente)
+  **`Grupo`** · STRING · **`Num`** · INTEGER — Núm. dentro del grupo · **`IdVendedor`** · STRING · **`IdUser`** · STRING · **`Nombre`** · STRING
+  **`Registrados`**, **`NoRegistrados`**, **`Asignadas`** · INTEGER — Asignaciones vigentes del agente.
+  **`MetaAsig`**, **`DiferenciaAsig`** (Asignadas − Meta), **`PctLogradoAsig`**, **`SemAsig`**
+  **`Recuperadas`**, **`MetaRec`**, **`DiferenciaRec`**, **`PctLogradoRec`**
+  **`EstadoRec`** · STRING — `CUMPLE` · `CERCA` (0 < recup < meta) · `SIN RECUPERAR`
+  **`Trabajadas`**, **`Contactadas`**, **`Cotizadas`** · INTEGER — Embudo del agente.
+  **`Llamadas`**, **`WhatsApp`**, **`Correos`**, **`Cotizaciones`**, **`Actividades`** · INTEGER
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Cartera = Bolsa de Trabajo del To-Do:** `BolsaTM` tipo R de los grupos + todas las tipo N, **sin** No Molestar activo (mismo criterio que la Bolsa).
+  - **Asignada** = tiene `AsignacionTM` vigente; **sin asignar** = el resto. Integridad: Registrados + No registrados = Asignadas + Sin asignar.
+  - Una cuenta N sin asignar no tiene grupo: suma en los totales y en `NoRegSinGrupo`, no en `ttCartGrupo`.
+  - **Asignadas del agente** = `AsignacionTM` vigentes en estatus 1 (foto actual).
+  - **Recuperada** = `AsignacionTM` estatus 2 (generó pedido) con fecha de recuperación en el mes de corte.
+  - **Actividades** = contadores de la asignación (llamadas y WhatsApp de InConcert, correos del To-Do, cotizaciones).
+  - **Agentes** = vendedores activos de los grupos; si `TodoTM-Agentes` tiene usuarios, solo esos. No hay posiciones vacantes (no existe catálogo de plazas).
+  - Metas: `Dash-Cart-MetaAsigAgente` (10) y `Dash-Cart-MetaRecAgente` (5).
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashTM/NoRecuperables` · Bolsa de Trabajo y Recién Asignadas del To-Do (HU-11).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

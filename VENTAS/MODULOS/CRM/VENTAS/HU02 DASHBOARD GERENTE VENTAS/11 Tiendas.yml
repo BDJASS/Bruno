@@ -1,0 +1,144 @@
+info:
+  name: 11 Tiendas
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Tiendas?IdUser=olds&FechaCorte="
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Gerente de Ventas · Rendimiento de Tiendas (HU-02)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Sección IV del dashboard: Rendimiento por Tienda (MTD y YTD)**
+  Trae los cards de Tiendas (venta vs cuota, comparativo contra el mes anterior / año anterior, tickets y ticket promedio) y la tabla por tienda.
+  Programa: `dashger.p` · Procedimiento: `leeTiendas`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Tiendas
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (`TodoTM-Gerentes` o `Dash-Ger-Usuarios`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o de hoy en adelante = **ayer**.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGer/Tiendas?IdUser=olds
+  GET .../Ventas/DashGer/Tiendas?IdUser=olds&FechaCorte=2026-11-30
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsTiendas": {
+        "ttTdaKpi": [ {
+          "FecCorte": "2026-12-08", "FecDatos": "2026-12-08", "Grupos": "10A,11A,12A,6A,7A,8A,9A,MAS",
+          "VentaMTD": 520000.00, "CuotaMTD": 550000.00, "PctMTD": 94.55, "SemMTD": "VERDE",
+          "VentaMesAnt": 520000.00, "PctVsMesAnt": 0.00, "TicketsMTD": 30, "TicketPromMTD": 17333.33,
+          "VentaYTD": 6240000.00, "CuotaYTD": 6600000.00, "PctYTD": 94.55, "SemYTD": "VERDE",
+          "VentaAnioAnt": 6120000.00, "PctVsAnioAnt": 1.96, "TicketsYTD": 45, "TicketPromYTD": 138666.67
+        } ],
+        "ttTdaTienda": [
+          { "Orden": 1, "Grupo": "10A", "Descripcion": "CERRADAS ANAHUAC",
+            "VentaMTD": 140000.00, "CuotaMTD": 150000.00, "PctMTD": 93.33, "SemMTD": "VERDE",
+            "VentaMesAnt": 140000.00, "PctVsMesAnt": 0.00, "TicketsMTD": 15, "TicketPromMTD": 9333.33,
+            "VentaYTD": 1680000.00, "CuotaYTD": 1800000.00, "PctYTD": 93.33, "SemYTD": "VERDE",
+            "VentaAnioAnt": 1440000.00, "PctVsAnioAnt": 16.67, "TicketsYTD": 30, "TicketPromYTD": 56000.00 }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso, sin usuario o error.
+  **`Respuesta`** · STRING — `OK`, o aviso si no hay cuota ni venta de tiendas en el año.
+
+  **ttTdaKpi** (un renglón: total de tiendas)
+  **`FecCorte`** · DATE · **`FecDatos`** · DATE — Mayor `FecReal` del mes en Metas por Grupo · **`Grupos`** · STRING — Tiendas del canal.
+  **`VentaMTD`** · DECIMAL · **`CuotaMTD`** · DECIMAL · **`PctMTD`** · DECIMAL — Venta / Cuota × 100.
+  **`SemMTD`** · STRING — `VERDE` ≥ `Dash-Ger-Tda-Verde` (90) · `AMARILLO` ≥ `Dash-Ger-Tda-Amarillo` (70) · `ROJO` debajo (sin cuota = `ROJO`).
+  **`VentaMesAnt`** · DECIMAL — Venta del mes anterior completo (en enero, diciembre del año anterior).
+  **`PctVsMesAnt`** · DECIMAL — (VentaMTD − VentaMesAnt) / VentaMesAnt × 100; negativo = baja.
+  **`TicketsMTD`** · INTEGER — Operaciones de contado + crédito del mes · **`TicketPromMTD`** · DECIMAL — VentaMTD / TicketsMTD.
+  **`VentaYTD`**, **`CuotaYTD`**, **`PctYTD`**, **`SemYTD`** — Lo mismo, enero → mes de corte.
+  **`VentaAnioAnt`** · DECIMAL — Venta del año anterior en los mismos meses · **`PctVsAnioAnt`** · DECIMAL — Variación %.
+  **`TicketsYTD`** · INTEGER · **`TicketPromYTD`** · DECIMAL.
+
+  **ttTdaTienda** (tabla, un renglón por tienda en el orden del parámetro)
+  **`Orden`** · INTEGER · **`Grupo`** · STRING — Ubicación de venta · **`Descripcion`** · STRING — Nombre de la tienda.
+  Resto de campos igual que `ttTdaKpi`, solo de esa tienda.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Tiendas:** parámetro URL `Dash-Ger-Canal-TDA` (por defecto `10A,11A,12A,6A,7A,8A,9A,MAS`).
+  - **Venta y cuota:** `MetaGrupo` (`Real` / `Presup`); **tickets:** `VtaRealVend` (NContado + NCredito) del mismo proceso nocturno.
+  - **Comparativos:** el mes anterior y el año anterior se toman con meses **completos** (`Real[mes]`), no al mismo día; el mes en curso va al corte.
+  - Sin venta del periodo anterior el % de variación sale en `0`.
+  - **Acceso:** `TodoTM-Gerentes` o `Dash-Ger-Usuarios`.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGer/Ventas` (canal Tiendas en Cumplimiento por Canal).
+  - `GET /Ventas/DashGer/VentasDetalle?Canal=TDA` (detalle por vendedor de tiendas).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

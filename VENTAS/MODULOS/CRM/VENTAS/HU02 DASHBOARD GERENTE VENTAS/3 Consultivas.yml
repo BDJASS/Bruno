@@ -1,0 +1,169 @@
+info:
+  name: 3 Consultivas
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Consultivas?IdUser=olds&FechaCorte="
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Gerente de Ventas · Ventas Consultivas (HU-02)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Sección II del dashboard: cards de Ventas Consultivas**
+  Un solo llamado con los 5 cards de la sección: Oportunidades Generadas (MTD y YTD), Project Hopper (pipeline vs cuota restante), Win Rate y Leads. Incluye la gráfica de oportunidades por mes y el embudo por etapa. Cada card tiene su propio servicio para el modal.
+  Programa: `dashgercons.p` · Procedimiento: `leeConsultivas`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Consultivas
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (`TodoTM-Gerentes` o `Dash-Ger-Usuarios`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o futura = **hoy** (el CRM es en línea, no depende del proceso nocturno).
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGer/Consultivas?IdUser=olds
+  GET .../Ventas/DashGer/Consultivas?IdUser=olds&FechaCorte=2026-11-30
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsConsultivas": {
+        "ttCnsKpi": [ {
+          "FecIni": "2026-01-01", "FecIniMes": "2026-12-01", "FecCorte": "2026-12-09", "Grupos": "ESP,MLA",
+          "OporMTD": 2, "ValorOporMTD": 180000.00, "MetaOporMTD": 25, "PctOporMTD": 8.0, "SemOporMTD": "ROJO",
+          "OporYTD": 11, "ValorOporYTD": 1290000.00, "MetaOporYTD": 300, "MetaOporAnual": 300, "PctOporYTD": 3.7, "SemOporYTD": "ROJO",
+          "Pipeline": 500000.00, "OporPipeline": 3, "CuotaAnual": 3600000.00, "VentaYTD": 3240000.00, "CuotaRestante": 360000.00,
+          "RatioHopper": 1.39, "MetaRatio": 3.0, "SemHopper": "ROJO",
+          "Ganadas": 2, "Perdidas": 3, "ValorGanado": 270000.00, "ValorPerdido": 250000.00, "PromGanado": 135000.00, "PromPerdido": 83333.33,
+          "WinRateValor": 51.9, "SemWRValor": "ROJO", "WinRateOpor": 40.0, "SemWROpor": "ROJO", "MetaWinRate": 65.0,
+          "LeadsYTD": 4, "LeadsMTD": 1, "MetaLeadsYTD": 108, "PctLeads": 3.7, "SemLeads": "ROJO",
+          "ConvYTD": 3, "ConvMTD": 1, "MetaConvYTD": 72, "PctConv": 4.2, "SemConv": "ROJO", "TasaConversion": 75.0
+        } ],
+        "ttCnsMes": [
+          { "Mes": 1, "NombreMes": "Enero 2026", "Generadas": 1, "Valor": 200000.00 },
+          { "Mes": 12, "NombreMes": "Diciembre 2026", "Generadas": 2, "Valor": 180000.00 }
+        ],
+        "ttCnsEtapa": [
+          { "IdEtapa": 1, "Etapa": "Receptividad", "Oportunidades": 2, "Valor": 150000.00 },
+          { "IdEtapa": 5, "Etapa": "Decision", "Oportunidades": 1, "Valor": 90000.00 }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso, sin usuario o error.
+  **`Respuesta`** · STRING — `OK`, o aviso si no hay grupos configurados para Consultivas.
+
+  **ttCnsKpi** (un renglón con todos los cards)
+  **`FecIni`** · DATE — 1 de enero · **`FecIniMes`** · DATE — Día 1 del mes · **`FecCorte`** · DATE · **`Grupos`** · STRING — Grupos del canal Consultivas.
+
+  *Card Oportunidades Generadas*
+  **`OporMTD`** · INTEGER · **`ValorOporMTD`** · DECIMAL — Oportunidades registradas en el mes y su presupuesto estimado.
+  **`MetaOporMTD`** · INTEGER — `Dash-Ger-MetaOporMes` (25) · **`PctOporMTD`** · DECIMAL · **`SemOporMTD`** · STRING — `VERDE` ≥ 100 · `AMARILLO` ≥ 80 · `ROJO`.
+  **`OporYTD`**, **`ValorOporYTD`**, **`PctOporYTD`**, **`SemOporYTD`** — Lo mismo del año.
+  **`MetaOporAnual`** · INTEGER — `Dash-Ger-MetaOporAnual` (300) · **`MetaOporYTD`** · INTEGER — Meta prorrateada al mes de corte (anual × mes / 12).
+
+  *Card Project Hopper*
+  **`Pipeline`** · DECIMAL · **`OporPipeline`** · INTEGER — Valor y número de oportunidades activas en etapas 2 a 4 (Enfoque, Conocimiento, Evaluación) registradas en el año.
+  **`CuotaAnual`** · DECIMAL · **`VentaYTD`** · DECIMAL — De Metas por Grupo de los grupos Consultivas · **`CuotaRestante`** · DECIMAL — Cuota anual − Venta YTD (mín. 0).
+  **`RatioHopper`** · DECIMAL — Pipeline / Cuota restante (veces).
+  **`MetaRatio`** · DECIMAL — `Dash-Ger-Hopper-Meta` (3) · **`SemHopper`** · STRING — `VERDE` ≥ meta (o cuota ya cubierta) · `AMARILLO` ≥ `Dash-Ger-Hopper-Amarillo` (2.5) · `ROJO`.
+
+  *Card Win Rate (oportunidades cerradas en el año)*
+  **`Ganadas`** · INTEGER · **`Perdidas`** · INTEGER · **`ValorGanado`** · DECIMAL — Monto final real · **`ValorPerdido`** · DECIMAL — Presupuesto.
+  **`PromGanado`** · DECIMAL · **`PromPerdido`** · DECIMAL.
+  **`WinRateValor`** · DECIMAL — Ganado / (Ganado + Perdido) × 100 · **`SemWRValor`** · STRING.
+  **`WinRateOpor`** · DECIMAL — Ganadas / (Ganadas + Perdidas) × 100 · **`SemWROpor`** · STRING.
+  **`MetaWinRate`** · DECIMAL — `Dash-Ger-WinRate-Meta` (65); amarillo desde `Dash-Ger-WinRate-Amarillo` (55).
+
+  *Card Leads*
+  **`LeadsYTD`** · INTEGER · **`LeadsMTD`** · INTEGER — Leads creados (sin cancelados ni los del representante de grupo).
+  **`MetaLeadsYTD`** · INTEGER — `Dash-Ger-MetaLeadsAnual` (108) prorrateada al mes de corte · **`PctLeads`** · DECIMAL · **`SemLeads`** · STRING — `VERDE` ≥ 90 · `AMARILLO` ≥ 70 · `ROJO`.
+  **`ConvYTD`** · INTEGER · **`ConvMTD`** · INTEGER — Leads convertidos a cliente.
+  **`MetaConvYTD`** · INTEGER — `Dash-Ger-MetaConvAnual` (72) prorrateada · **`PctConv`** · DECIMAL · **`SemConv`** · STRING.
+  **`TasaConversion`** · DECIMAL — ConvYTD / LeadsYTD × 100.
+
+  **ttCnsMes** (gráfica de oportunidades por mes, enero → mes de corte)
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING · **`Generadas`** · INTEGER · **`Valor`** · DECIMAL.
+
+  **ttCnsEtapa** (embudo de oportunidades activas del año; siempre 5 renglones)
+  **`IdEtapa`** · INTEGER — 1 Receptividad · 2 Enfoque · 3 Conocimiento · 4 Evaluación · 5 Decisión.
+  **`Etapa`** · STRING · **`Oportunidades`** · INTEGER · **`Valor`** · DECIMAL.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Universo:** oportunidades y leads cuyo vendedor pertenece a un grupo de `Dash-Ger-Canal-CON` (`ESP,MLA`); solo oportunidades `Activo = true`.
+  - **Fechas:** oportunidad generada = `FecReg`; cerrada = `FecCierre`; lead creado = `FecAlta`.
+  - Estados de oportunidad: 1 Activa · 2 Ganada · 3 Perdida.
+  - Los cards traen los mismos números que el encabezado de cada modal (`Oportunidades`, `WinRate`, `Hopper`, `Leads`).
+  - **Acceso:** `TodoTM-Gerentes` o `Dash-Ger-Usuarios`.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGer/Oportunidades` · `/Ventas/DashGer/WinRate` · `/Ventas/DashGer/Hopper` · `/Ventas/DashGer/Leads` (modales).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

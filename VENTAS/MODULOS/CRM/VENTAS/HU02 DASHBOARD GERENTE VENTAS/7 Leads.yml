@@ -1,0 +1,145 @@
+info:
+  name: 7 Leads
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Leads?IdUser=olds&FechaCorte="
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Gerente de Ventas · Leads (HU-02)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modal "Leads" de Ventas Consultivas (YTD)**
+  Leads creados y convertidos contra meta, tasa de conversión, la tabla por grupo y el avance de cada vendedor contra su meta de conversión con su estatus.
+  Programa: `dashgercons.p` · Procedimiento: `leeLeads`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Leads
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (`TodoTM-Gerentes` o `Dash-Ger-Usuarios`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o futura = **hoy**.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGer/Leads?IdUser=olds
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsLeads": {
+        "ttLdKpi": [ { "FecIni": "2026-01-01", "FecIniMes": "2026-12-01", "FecCorte": "2026-12-09", "Grupos": "ESP,MLA",
+                       "LeadsYTD": 4, "LeadsMTD": 1, "MetaLeadsYTD": 108, "PctLeads": 3.7, "SemLeads": "ROJO",
+                       "ConvYTD": 3, "ConvMTD": 1, "MetaConvYTD": 72, "PctConv": 4.2, "SemConv": "ROJO",
+                       "TasaConversion": 75.0, "MetaConvVend": 18 } ],
+        "ttLdGrupo": [
+          { "Orden": 1, "Grupo": "ESP", "Descripcion": "VENTAS ESPECIALES", "LeadsCreados": 3, "Convertidos": 2, "PctConv": 66.7 }
+        ],
+        "ttLdVend": [
+          { "Grupo": "ESP", "IdVendedor": "0001", "Nombre": "RAUL CASTRO", "EsRepresentante": true,
+            "LeadsCreados": 1, "Convertidos": 0, "PctConv": 0, "MetaConv": 0, "AvancePct": 0, "Estatus": "" },
+          { "Grupo": "ESP", "IdVendedor": "0012", "Nombre": "OSCAR ESPINOSA", "EsRepresentante": false,
+            "LeadsCreados": 2, "Convertidos": 2, "PctConv": 100.0, "MetaConv": 18, "AvancePct": 11.1, "Estatus": "Requiere apoyo" }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso o error.
+  **`Respuesta`** · STRING — `OK`, o `No hay leads registrados ni convertidos en el anio.`
+
+  **ttLdKpi** (un renglón)
+  **`FecIni`** · DATE · **`FecIniMes`** · DATE · **`FecCorte`** · DATE · **`Grupos`** · STRING.
+  **`LeadsYTD`** · INTEGER · **`LeadsMTD`** · INTEGER — Leads creados en el año / mes.
+  **`MetaLeadsYTD`** · INTEGER — `Dash-Ger-MetaLeadsAnual` (108) prorrateada al mes de corte · **`PctLeads`** · DECIMAL · **`SemLeads`** · STRING — `VERDE` ≥ 90 · `AMARILLO` ≥ 70 · `ROJO`.
+  **`ConvYTD`** · INTEGER · **`ConvMTD`** · INTEGER — Leads convertidos a cliente en el año / mes.
+  **`MetaConvYTD`** · INTEGER — `Dash-Ger-MetaConvAnual` (72) prorrateada · **`PctConv`** · DECIMAL · **`SemConv`** · STRING.
+  **`TasaConversion`** · DECIMAL — ConvYTD / LeadsYTD × 100.
+  **`MetaConvVend`** · INTEGER — Meta de conversión por vendedor (ver reglas).
+
+  **ttLdGrupo** (un renglón por grupo de Consultivas)
+  **`Orden`** · INTEGER · **`Grupo`** · STRING · **`Descripcion`** · STRING · **`LeadsCreados`** · INTEGER · **`Convertidos`** · INTEGER · **`PctConv`** · DECIMAL.
+
+  **ttLdVend** (todos los vendedores activos de cada grupo)
+  **`Grupo`** · STRING · **`IdVendedor`** · STRING · **`Nombre`** · STRING.
+  **`EsRepresentante`** · BOOLEAN — `true` = representante del grupo: se muestra, pero no suma en totales ni tiene meta.
+  **`LeadsCreados`** · INTEGER · **`Convertidos`** · INTEGER · **`PctConv`** · DECIMAL — Convertidos / Creados × 100.
+  **`MetaConv`** · INTEGER · **`AvancePct`** · DECIMAL — Convertidos / MetaConv × 100.
+  **`Estatus`** · STRING — `Meta cumplida` ≥ 100 · `Buena trayectoria` ≥ 90 · `En progreso` ≥ 70 · `Requiere apoyo` · `Sin meta asig.`; vacío para el representante.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Lead creado:** `FecAlta` en el periodo y estatus distinto de Cancelado (5).
+  - **Convertido:** estatus Convertido (3) con fecha de conversión en el periodo; la fecha es la última modificación del lead (si no hay, última actividad o alta). Un lead creado el año pasado y convertido este año cuenta como convertido.
+  - El grupo es el del vendedor del lead; solo grupos de `Dash-Ger-Canal-CON`.
+  - **Representante:** vendedor con `Gerente = true` o en `Dash-Ger-Representantes`.
+  - **Meta por vendedor:** `Dash-Ger-MetaConvVendAnual` prorrateada; si el parámetro está vacío, la meta del canal entre los vendedores operativos (sin representantes).
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGer/Consultivas` (card Leads).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

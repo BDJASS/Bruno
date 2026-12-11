@@ -1,0 +1,148 @@
+info:
+  name: 4 Oportunidades
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Oportunidades?IdUser=olds&FechaCorte=&Periodo=MTD"
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: Periodo
+      value: MTD
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Gerente de Ventas · Oportunidades Generadas (HU-02)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modal "Oportunidades Generadas" de Ventas Consultivas (MTD o YTD)**
+  Total, valor y promedio de las oportunidades registradas en el periodo, el valor potencial estimado con la tasa de conversión, y el desglose por grupo y por vendedor.
+  Programa: `dashgercons.p` · Procedimiento: `leeOportunidades`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Oportunidades
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (`TodoTM-Gerentes` o `Dash-Ger-Usuarios`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o futura = **hoy**.
+  **`Periodo`** · STRING · ❌ — Card que abrió el modal.
+  - `MTD` mes de corte (por defecto) · `YTD` enero → fecha de corte
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGer/Oportunidades?IdUser=olds
+  GET .../Ventas/DashGer/Oportunidades?IdUser=olds&Periodo=YTD
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsOportunidades": {
+        "ttOgInfo": [ { "Periodo": "YTD", "FecIni": "2026-01-01", "FecCorte": "2026-12-09",
+                        "Total": 11, "Valor": 1290000.00, "Promedio": 117272.73,
+                        "TasaConvEst": 40.0, "ValorPotencial": 516000.00, "Desglose": "ESP 5 - MLA 6" } ],
+        "ttOgGrupo": [
+          { "Orden": 1, "Grupo": "ESP", "Descripcion": "VENTAS ESPECIALES", "Representante": "RAUL CASTRO",
+            "Generadas": 5, "Valor": 580000.00, "Promedio": 116000.00 },
+          { "Orden": 2, "Grupo": "MLA", "Descripcion": "ARTES GRAFICAS", "Representante": "IVAN DIAZ",
+            "Generadas": 6, "Valor": 710000.00, "Promedio": 118333.33 }
+        ],
+        "ttOgVend": [
+          { "Grupo": "ESP", "IdVendedor": "0012", "Nombre": "OSCAR ESPINOSA", "Generadas": 3, "Valor": 350000.00, "Promedio": 116666.67 },
+          { "Grupo": "ESP", "IdVendedor": "0031", "Nombre": "IVONNE VAZQUEZ", "Generadas": 0, "Valor": 0, "Promedio": 0 }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso, periodo inválido o error.
+  **`Respuesta`** · STRING — `OK`, o `No hay oportunidades generadas en el periodo.`
+
+  **ttOgInfo** (encabezado; un renglón)
+  **`Periodo`** · STRING · **`FecIni`** · DATE · **`FecCorte`** · DATE.
+  **`Total`** · INTEGER · **`Valor`** · DECIMAL — Σ presupuesto estimado · **`Promedio`** · DECIMAL — Valor / Total.
+  **`TasaConvEst`** · DECIMAL — Win Rate del año por cantidad (ganadas / cerradas × 100).
+  **`ValorPotencial`** · DECIMAL — Valor × TasaConvEst / 100.
+  **`Desglose`** · STRING — Texto corto por grupo (`ESP 5 - MLA 6`).
+
+  **ttOgGrupo** (una fila por grupo de Consultivas, aunque tenga 0)
+  **`Orden`** · INTEGER · **`Grupo`** · STRING · **`Descripcion`** · STRING.
+  **`Representante`** · STRING — Nombre del representante (gerente) del grupo.
+  **`Generadas`** · INTEGER · **`Valor`** · DECIMAL · **`Promedio`** · DECIMAL.
+
+  **ttOgVend** (todos los vendedores activos de cada grupo, aunque tengan 0)
+  **`Grupo`** · STRING · **`IdVendedor`** · STRING · **`Nombre`** · STRING · **`Generadas`** · INTEGER · **`Valor`** · DECIMAL · **`Promedio`** · DECIMAL.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - Oportunidad generada = `FecReg` dentro del periodo, `Activo = true`, en cualquier estado (activa, ganada o perdida).
+  - Valor = `Presupuesto` (presupuesto estimado) de la oportunidad.
+  - El grupo es el del vendedor de la oportunidad; solo grupos de `Dash-Ger-Canal-CON`.
+  - **Representante:** vendedor del grupo con `Gerente = true`, o el que está en `Dash-Ger-Representantes`.
+  - `Periodo` solo acepta `MTD` o `YTD`.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGer/Consultivas` (card).
+  - `GET /Ventas/DashGer/WinRate` (de donde sale la tasa de conversión).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

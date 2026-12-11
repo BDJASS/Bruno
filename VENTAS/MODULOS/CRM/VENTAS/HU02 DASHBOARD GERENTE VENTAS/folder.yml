@@ -1,0 +1,26 @@
+info:
+  name: HU02 DASHBOARD GERENTE VENTAS
+  type: folder
+  seq: 9
+
+request:
+  auth: inherit
+
+docs:
+  content: |
+    # HU-02 Dashboard del Gerente de Ventas
+
+    Servicios de solo lectura del tablero del Gerente de Ventas. Base: `http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas`
+
+    - **I. Desempeño de Ventas** — **Ventas** (cards YTD / MTD / GAP, cumplimiento por canal y avance mensual) y **Ventas Detalle** (modal por canal: grupos y vendedores).
+    - **II. Ventas Consultivas** — **Consultivas** (los 5 cards) y sus modales **Oportunidades**, **Win Rate**, **Hopper** y **Leads**.
+    - **III. TeleMarketing** — se reutilizan los servicios de la HU-03: **TM Operacion**, **TM Operacion Detalle** y **TM Cartera** (el Gerente ya tiene acceso).
+    - **IV. Tiendas** — **Tiendas** (cards y tabla por tienda).
+
+    `IdUser` debe estar en el parámetro `TodoTM-Gerentes` o `Dash-Ger-Usuarios`.
+    `FechaCorte` (`AAAA-MM-DD`) vacía = **ayer** en las secciones de ventas (se cargan de noche) y **hoy** en Consultivas (CRM en línea).
+    Canales: `Dash-Ger-Canal-CON` / `-TM` / `-TDA`; un grupo suma en un solo canal.
+
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

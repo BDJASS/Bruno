@@ -1,0 +1,170 @@
+info:
+  name: 1 Ventas
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Ventas?IdUser=olds
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Gerente de Ventas · Desempeño de Ventas (HU-02)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Sección I del dashboard: Cumplimiento de Cuota YTD / MTD, GAP vs Cuota y Cumplimiento por Canal**
+  Trae los cards de la fila de ventas, la tabla por canal (Ventas Consultivas, Telemarketing y Tiendas, YTD y MTD) que también es el **Desglose** de los modales, y el **Avance Mensual Acumulado** del modal YTD.
+  Programa: `dashger.p` · Procedimiento: `leeVentas`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/Ventas
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (debe estar en `TodoTM-Gerentes` o `Dash-Ger-Usuarios`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía, inválida o de hoy en adelante = **ayer** (las ventas se cargan de noche).
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGer/Ventas?IdUser=olds
+  GET .../Ventas/DashGer/Ventas?IdUser=olds&FechaCorte=2026-11-30
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsGerVentas": {
+        "ttGerKpi": [ {
+          "FecCorte": "2026-12-08", "FecDatos": "2026-12-08", "Anio": 2026, "Mes": 12, "MesesTransc": 12,
+          "DiasHabMes": 23, "DiasHabTransc": 6, "DiasHabRest": 17,
+          "CuotaYTD": 13800000.00, "VentaYTD": 12840000.00, "PctYTD": 93.04, "GapYTD": 960000.00, "ExcedenteYTD": 0,
+          "EstadoYTD": "PENDIENTE", "SemaforoYTD": "AMARILLO",
+          "CuotaMTD": 1150000.00, "VentaMTD": 1070000.00, "PctMTD": 93.04, "GapMTD": 80000.00, "ExcedenteMTD": 0,
+          "EstadoMTD": "PENDIENTE", "SemaforoMTD": "AMARILLO",
+          "RitmoDiario": 4705.88, "EstadoRitmo": ""
+        } ],
+        "ttGerCanal": [
+          { "Orden": 1, "Canal": "CON", "Nombre": "Ventas Consultivas", "Grupos": "ESP,MLA",
+            "CuotaYTD": 3600000.00, "VentaYTD": 3600000.00, "PctYTD": 100.00, "BrechaYTD": 0, "PctRestYTD": 0, "SemYTD": "VERDE",
+            "CuotaMTD": 300000.00, "VentaMTD": 300000.00, "PctMTD": 100.00, "BrechaMTD": 0, "PctRestMTD": 0, "SemMTD": "VERDE" },
+          { "Orden": 2, "Canal": "TM", "Nombre": "Telemarketing", "Grupos": "11T,12F,12T,COM,MFR,MLO",
+            "CuotaYTD": 3600000.00, "VentaYTD": 3000000.00, "PctYTD": 83.33, "BrechaYTD": 600000.00, "PctRestYTD": 16.67, "SemYTD": "NARANJA",
+            "CuotaMTD": 300000.00, "VentaMTD": 250000.00, "PctMTD": 83.33, "BrechaMTD": 50000.00, "PctRestMTD": 16.67, "SemMTD": "NARANJA" },
+          { "Orden": 3, "Canal": "TDA", "Nombre": "Tiendas", "Grupos": "10A,11A,12A,6A,7A,8A,9A,MAS",
+            "CuotaYTD": 6600000.00, "VentaYTD": 6240000.00, "PctYTD": 94.55, "BrechaYTD": 360000.00, "PctRestYTD": 5.45, "SemYTD": "AMARILLO",
+            "CuotaMTD": 550000.00, "VentaMTD": 520000.00, "PctMTD": 94.55, "BrechaMTD": 30000.00, "PctRestMTD": 5.45, "SemMTD": "AMARILLO" }
+        ],
+        "ttGerMes": [
+          { "Mes": 1, "NombreMes": "Enero 2026", "Cuota": 1150000.00, "Venta": 1070000.00, "Pct": 93.04, "EnCurso": false },
+          { "Mes": 12, "NombreMes": "Diciembre 2026 (al 8)", "Cuota": 1150000.00, "Venta": 1070000.00, "Pct": 93.04, "EnCurso": true }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso, sin usuario o error.
+  **`Respuesta`** · STRING — `OK`, o aviso si no hay cuota ni venta del año.
+
+  **ttGerKpi** (un renglón: cards Cumplimiento YTD, MTD y GAP vs Cuota)
+  **`FecCorte`** · DATE — Fecha de corte usada.
+  **`FecDatos`** · DATE — "Datos actualizados al cierre de": la mayor `FecReal` del mes en Metas por Grupo.
+  **`Anio`** · INTEGER · **`Mes`** · INTEGER — Mes de corte · **`MesesTransc`** · INTEGER — Meses del YTD (indicador "N de 12").
+  **`DiasHabMes`** · INTEGER — Días hábiles L-V del mes · **`DiasHabTransc`** · INTEGER — Del día 1 al corte · **`DiasHabRest`** · INTEGER — Los que faltan.
+  **`CuotaYTD`** · DECIMAL — Σ cuota enero → mes de corte · **`VentaYTD`** · DECIMAL — Σ venta neta del mismo periodo.
+  **`PctYTD`** · DECIMAL — Venta / Cuota × 100 (puede pasar de 100).
+  **`GapYTD`** · DECIMAL — Cuota − Venta; `0` si se cumplió · **`ExcedenteYTD`** · DECIMAL — Venta − Cuota cuando se superó.
+  **`EstadoYTD`** · STRING — `PENDIENTE` · `META ALCANZADA` · `META SUPERADA` · `SIN CUOTA`.
+  **`SemaforoYTD`** · STRING — `VERDE` ≥ 100 · `AMARILLO` ≥ 90 · `NARANJA` ≥ 75 · `ROJO` < 75 (RN-GAP-04).
+  **`CuotaMTD`**, **`VentaMTD`**, **`PctMTD`**, **`GapMTD`**, **`ExcedenteMTD`**, **`EstadoMTD`**, **`SemaforoMTD`** — Lo mismo, solo el mes de corte.
+  **`RitmoDiario`** · DECIMAL — Gap MTD / días hábiles restantes; `0` si no aplica.
+  **`EstadoRitmo`** · STRING — `Meta alcanzada`, `Sin cuota del mes` o `Periodo terminado - Meta no alcanzada` cuando no aplica el ritmo.
+
+  **ttGerCanal** (Cumplimiento por canal YTD / MTD y Desglose de los modales; siempre 3 renglones)
+  **`Orden`** · INTEGER — 1 Consultivas · 2 Telemarketing · 3 Tiendas.
+  **`Canal`** · STRING — `CON` · `TM` · `TDA` (es el valor que recibe `/Ventas/DashGer/VentasDetalle`).
+  **`Nombre`** · STRING — Nombre del canal · **`Grupos`** · STRING — Grupos (ubicaciones de venta) que suman en el canal.
+  **`CuotaYTD`** · DECIMAL · **`VentaYTD`** · DECIMAL · **`PctYTD`** · DECIMAL · **`BrechaYTD`** · DECIMAL — Cuota − Venta (mín. 0) · **`PctRestYTD`** · DECIMAL — 100 − % (mín. 0).
+  **`SemYTD`** · STRING — Mismo semáforo de RN-GAP-04, para el % de la tabla del modal.
+  **`CuotaMTD`**, **`VentaMTD`**, **`PctMTD`**, **`BrechaMTD`**, **`PctRestMTD`**, **`SemMTD`** — Lo mismo del mes.
+
+  **ttGerMes** (modal YTD: Avance Mensual Acumulado; solo meses transcurridos)
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING — `Mes Año`; el mes en curso dice "(al dd)".
+  **`Cuota`** · DECIMAL · **`Venta`** · DECIMAL · **`Pct`** · DECIMAL — Suma de los 3 canales.
+  **`EnCurso`** · BOOLEAN — `true` = mes de la fecha de corte.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Fuente:** `MetaGrupo` — `Presup[mes]` = cuota y `Real[mes]` = venta neta (contado + crédito − devoluciones − cancelaciones) del proceso nocturno de Metas por Grupo (reglas de `vtac2020`). Es la misma fuente del dashboard del Coordinador, así los números cuadran entre dashboards.
+  - **Canales:** parámetros URL `Dash-Ger-Canal-CON` (`ESP,MLA`), `Dash-Ger-Canal-TM` (`11T,12F,12T,COM,MFR,MLO`) y `Dash-Ger-Canal-TDA` (`10A,11A,12A,6A,7A,8A,9A,MAS`).
+  - **Sin duplicar (RN-CONS-01):** un grupo suma en **un solo** canal, el primero en el orden Consultivas → Telemarketing → Tiendas. `MLA` aparece en el catálogo en Consultivas y en Telemarketing: aquí cuenta en Consultivas. Por eso el TOTAL = suma de los 3 canales.
+  - **Acceso:** usuario en `TodoTM-Gerentes` o en `Dash-Ger-Usuarios`; si no, `IdError = true`.
+  - **Días hábiles:** lunes a viernes, **sin** descontar festivos.
+  - Un grupo sin registro de Metas por Grupo en el año sale en ceros. Los montos los formatea el front.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGer/VentasDetalle` (modales Cumplimiento por Grupo, por vendedor).
+  - `GET /Ventas/DashGer/Tiendas` (Sección IV).
+  - Sección III (TeleMarketing): `GET /Ventas/DashTM/Operacion`, `/Ventas/DashTM/OperacionDetalle` y `/Ventas/DashTM/Cartera`.
+  - Parámetros: `Docs/Parametros-URL-HU11.md` §3.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -1,0 +1,161 @@
+info:
+  name: 2 Ventas Detalle
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/VentasDetalle?IdUser=olds&FechaCorte=&Canal=CON&Periodo=YTD"
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: Canal
+      value: CON
+      type: query
+    - name: Periodo
+      value: YTD
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Dashboard Gerente de Ventas · Detalle de Ventas por Canal (HU-02)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Modales de la Sección I: "Cumplimiento por Grupo" de un canal (YTD o MTD)**
+  Al dar clic en un canal de la tabla de Cumplimiento (o en el Desglose de un modal) trae el total facturado del canal, los subtotales por mes y grupo, y el detalle por vendedor (contado, crédito, operaciones, devoluciones, cancelaciones y neto).
+  Programa: `dashger.p` · Procedimiento: `leeVentasDetalle`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGer/VentasDetalle
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (`TodoTM-Gerentes` o `Dash-Ger-Usuarios`).
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o de hoy en adelante = **ayer**.
+  **`Canal`** · STRING · ✅ — Canal a detallar (el campo `Canal` de `ttGerCanal` de `/Ventas/DashGer/Ventas`).
+  - `CON` Ventas Consultivas · `TM` Telemarketing · `TDA` Tiendas
+
+  **`Periodo`** · STRING · ❌ — Periodo del detalle.
+  - `YTD` enero → mes de corte (por defecto) · `MTD` solo el mes de corte
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGer/VentasDetalle?IdUser=olds&Canal=CON
+  GET .../Ventas/DashGer/VentasDetalle?IdUser=olds&Canal=TDA&Periodo=MTD&FechaCorte=2026-11-30
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsGerVtaDetalle": {
+        "ttGerDetInfo": [ { "Canal": "CON", "Nombre": "Ventas Consultivas", "Periodo": "YTD", "FecCorte": "2026-12-08",
+                            "Grupos": "ESP,MLA", "Facturado": 220000.00, "Cuota": 3600000.00, "Pct": 6.11 } ],
+        "ttGerDetSub": [
+          { "Mes": 12, "NombreMes": "Diciembre 2026", "Grupo": "ESP", "Vendedores": 2,
+            "NContado": 20, "TContado": 54000.00, "NCredito": 10, "TCredito": 45000.00, "NOps": 30,
+            "NDev": 2, "TDev": 4500.00, "NCanc": 2, "TCanc": 4500.00, "TNeto": 90000.00 },
+          { "Mes": 12, "NombreMes": "Diciembre 2026", "Grupo": "TOTAL", "Vendedores": 3,
+            "NContado": 30, "TContado": 96000.00, "NCredito": 15, "TCredito": 80000.00, "NOps": 45,
+            "NDev": 3, "TDev": 8000.00, "NCanc": 3, "TCanc": 8000.00, "TNeto": 160000.00 }
+        ],
+        "ttGerDetVend": [
+          { "Mes": 12, "NombreMes": "Diciembre 2026", "Grupo": "ESP", "IdVendedor": "0012", "Nombre": "OSCAR ESPINOSA",
+            "NContado": 10, "TContado": 30000.00, "NCredito": 5, "TCredito": 25000.00, "NOps": 15,
+            "NDev": 1, "TDev": 2500.00, "NCanc": 1, "TCanc": 2500.00, "TNeto": 50000.00 }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = sin acceso, canal o periodo inválido, o error.
+  **`Respuesta`** · STRING — `OK`, o aviso si no hay venta por vendedor en el periodo.
+
+  **ttGerDetInfo** (encabezado del modal; un renglón)
+  **`Canal`** · STRING · **`Nombre`** · STRING · **`Periodo`** · STRING — `YTD` / `MTD` · **`FecCorte`** · DATE.
+  **`Grupos`** · STRING — Grupos que suman en el canal.
+  **`Facturado`** · DECIMAL — Σ venta neta por vendedor del periodo (ver regla de diferencias).
+  **`Cuota`** · DECIMAL — Cuota del canal en el periodo · **`Pct`** · DECIMAL — Facturado / Cuota × 100.
+
+  **ttGerDetSub** (subtotales: un renglón por mes y grupo, más `Grupo = "TOTAL"` por mes)
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING · **`Grupo`** · STRING — Ubicación de venta o `TOTAL`.
+  **`Vendedores`** · INTEGER — Vendedores con venta en ese mes y grupo.
+  **`NContado`** · INTEGER · **`TContado`** · DECIMAL — Operaciones e importe de contado.
+  **`NCredito`** · INTEGER · **`TCredito`** · DECIMAL — Operaciones e importe de crédito.
+  **`NOps`** · INTEGER — NContado + NCredito.
+  **`NDev`** · INTEGER · **`TDev`** · DECIMAL — Devoluciones · **`NCanc`** · INTEGER · **`TCanc`** · DECIMAL — Cancelaciones.
+  **`TNeto`** · DECIMAL — Contado + Crédito − Devoluciones − Cancelaciones.
+
+  **ttGerDetVend** (detalle por vendedor; mismos importes que `ttGerDetSub`)
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING · **`Grupo`** · STRING · **`IdVendedor`** · STRING · **`Nombre`** · STRING — Nombre del empleado del vendedor.
+  **`NContado`**, **`TContado`**, **`NCredito`**, **`TCredito`**, **`NOps`**, **`NDev`**, **`TDev`**, **`NCanc`**, **`TCanc`**, **`TNeto`** — Igual que arriba.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Fuente:** `VtaRealVend` (venta real por mes, grupo y vendedor) que llena el mismo proceso nocturno de Metas por Grupo; la cuota sale de `MetaGrupo`.
+  - `Canal` es obligatorio y solo acepta `CON`, `TM` o `TDA`; `Periodo` solo `YTD` o `MTD` (vacío = `YTD`).
+  - Los grupos del canal son los mismos de `/Ventas/DashGer/Ventas` (sin duplicar `MLA`).
+  - **Diferencias:** el `Facturado` del modal puede no ser idéntico a la `VentaYTD` del canal cuando el proceso nocturno no tiene desglose por vendedor de algún mes; la tabla del dashboard siempre usa `MetaGrupo`.
+  - Ordenado por mes, grupo y vendedor. Los meses sin venta no aparecen.
+  - **Acceso:** `TodoTM-Gerentes` o `Dash-Ger-Usuarios`.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGer/Ventas` (tabla de canales).
+  - `GET /Ventas/DashTM/VentasDetalle` (mismo modal por grupo del Coordinador TM).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
