@@ -1,0 +1,145 @@
+info:
+  name: 4 Oportunidades
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashCons/Oportunidades?IdUser=olds&FechaCorte=&Grupo=ESP&IdVendedor=&Periodo=MTD
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: Grupo
+      value: ESP
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+    - name: Periodo
+      value: MTD
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Oportunidades Generadas del Grupo (HU-04)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Oportunidades Generadas del Grupo**
+  Modal "Oportunidades Generadas" de HU-04 (MTD o YTD): tabs por grupo y vendedores. En la vista por vendedor, solo las del vendedor.
+  Programa: `dashgercons.p` · Procedimiento: `leeGrpOportunidades`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashCons/Oportunidades
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Iniciales del vendedor). Define el alcance, ver §9.
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o futura = **hoy** (el CRM es en línea).
+  **`Grupo`** · STRING · ❌ — Ubicación de venta (`MLA`, `ESP`…). Vacía = grupo del vendedor pedido o del usuario. Un vendedor normal solo puede pedir el suyo.
+  **`IdVendedor`** · STRING · ❌ — Vista **Por Vendedor**. Vacío = todo el grupo. Un vendedor normal solo puede pedirse a sí mismo (o dejarlo vacío).
+  **`Periodo`** · STRING · ❌ — `YTD` (defecto) o `MTD`.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashCons/Oportunidades?IdUser=rcv&Grupo=ESP&Periodo=MTD
+  GET .../Ventas/DashCons/Oportunidades?IdUser=olds&Grupo=MLA&IdVendedor=0456&Periodo=YTD
+  GET .../Ventas/DashCons/Oportunidades?IdUser=oec
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsOportunidades": { "...": "mismas tablas y campos que /Ventas/DashGer/Oportunidades, con el alcance del grupo o del vendedor" }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (ver `Respuesta`).
+  **`Respuesta`** · STRING — `OK` o el mensaje para el usuario.
+
+  **Mismas tablas y campos que el servicio del Gerente (HU-02):** ver [`dashgercons-Oportunidades.md`](dashgercons-Oportunidades.md) §8.
+  Solo cambia el alcance: en las tablas de grupo llega un solo grupo y en las de vendedor solo los del grupo (o solo el vendedor pedido).
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Alcance (dashgrupocfg.i):**
+    - **Vendedor normal:** solo su grupo y sus propios datos; si manda otro `Grupo` o `IdVendedor` responde error.
+    - **Supervisor del grupo:** Gerente (`TodoTM-Gerentes` / `Dash-Ger-Usuarios`), Coordinador TM (`TodoTM-Coordinadores`), usuarios de `Dash-Grp-Resp-<GRUPO>` y el representante del grupo (vendedor marcado como Gerente o en `Dash-Ger-Representantes`). Ve el grupo completo o a cualquier vendedor del grupo.
+    - Si el usuario no es vendedor activo y no manda `Grupo` → error "indica el grupo a consultar".
+  - **Solo grupos de Ventas Consultivas** (`Dash-Ger-Canal-CON`, defecto `ESP,MLA`); otro grupo responde error.
+  - **Mismas fórmulas** que HU-02 (`/Ventas/DashGer/Oportunidades`).
+  - **Metas del alcance:**
+    - Si existe `<parámetro>-<GRUPO>` (ej. `Dash-Ger-MetaOporMes-MLA`) se usa ese valor para el grupo.
+    - Si no existe, la meta del canal se divide entre los grupos de Consultivas (ej. 25 / 2 = 13 oportunidades al mes).
+    - En la **vista por vendedor** (`IdVendedor`), la meta del grupo se divide entre sus vendedores activos.
+  - **Hopper en vista por vendedor:** cuota = cuota del grupo / vendedores activos; venta = la del vendedor (`VtaRealVend`).
+  - **Leads:** en HU-04 el representante del grupo **sí cuenta** como cualquier vendedor (regla general 3 de la HU); `EsRepresentante` llega en `false`. Pendiente de confirmar con la PM.
+
+  **Mensajes de error**
+  - `"Se requiere el usuario (IdUser)."`
+  - `"El usuario X no tiene acceso al grupo Y."`
+  - `"Solo puedes consultar tu propia informacion."`
+  - `"El vendedor X no pertenece al grupo Y."`
+  - `"El usuario X no es un vendedor activo; indica el grupo a consultar."`
+  - `"El grupo X no es de Ventas Consultivas (parametro Dash-Ger-Canal-CON)."`
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashCons/Consultivas` · `/Oportunidades` · `/WinRate` · `/Hopper` · `/Leads`.
+  - HU-02: `GET /Ventas/DashGer/Oportunidades` (canal completo).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

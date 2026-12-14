@@ -1,0 +1,141 @@
+info:
+  name: 5 Win Rate
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashCons/WinRate?IdUser=olds&FechaCorte=&Grupo=MLA&IdVendedor=
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: Grupo
+      value: MLA
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Win Rate del Grupo (HU-04)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Win Rate del Grupo**
+  Modales Win Rate por valor y por oportunidades de HU-04, con los motivos de pérdida.
+  Programa: `dashgercons.p` · Procedimiento: `leeGrpWinRate`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashCons/WinRate
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Iniciales del vendedor). Define el alcance, ver §9.
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía o futura = **hoy** (el CRM es en línea).
+  **`Grupo`** · STRING · ❌ — Ubicación de venta (`MLA`, `ESP`…). Vacía = grupo del vendedor pedido o del usuario. Un vendedor normal solo puede pedir el suyo.
+  **`IdVendedor`** · STRING · ❌ — Vista **Por Vendedor**. Vacío = todo el grupo. Un vendedor normal solo puede pedirse a sí mismo (o dejarlo vacío).
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashCons/WinRate?IdUser=rcv&Grupo=ESP
+  GET .../Ventas/DashCons/WinRate?IdUser=olds&Grupo=MLA&IdVendedor=0456
+  GET .../Ventas/DashCons/WinRate?IdUser=oec
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsWinRate": { "...": "mismas tablas y campos que /Ventas/DashGer/WinRate, con el alcance del grupo o del vendedor" }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (ver `Respuesta`).
+  **`Respuesta`** · STRING — `OK` o el mensaje para el usuario.
+
+  **Mismas tablas y campos que el servicio del Gerente (HU-02):** ver [`dashgercons-WinRate.md`](dashgercons-WinRate.md) §8.
+  Solo cambia el alcance: en las tablas de grupo llega un solo grupo y en las de vendedor solo los del grupo (o solo el vendedor pedido).
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Alcance (dashgrupocfg.i):**
+    - **Vendedor normal:** solo su grupo y sus propios datos; si manda otro `Grupo` o `IdVendedor` responde error.
+    - **Supervisor del grupo:** Gerente (`TodoTM-Gerentes` / `Dash-Ger-Usuarios`), Coordinador TM (`TodoTM-Coordinadores`), usuarios de `Dash-Grp-Resp-<GRUPO>` y el representante del grupo (vendedor marcado como Gerente o en `Dash-Ger-Representantes`). Ve el grupo completo o a cualquier vendedor del grupo.
+    - Si el usuario no es vendedor activo y no manda `Grupo` → error "indica el grupo a consultar".
+  - **Solo grupos de Ventas Consultivas** (`Dash-Ger-Canal-CON`, defecto `ESP,MLA`); otro grupo responde error.
+  - **Mismas fórmulas** que HU-02 (`/Ventas/DashGer/WinRate`).
+  - **Metas del alcance:**
+    - Si existe `<parámetro>-<GRUPO>` (ej. `Dash-Ger-MetaOporMes-MLA`) se usa ese valor para el grupo.
+    - Si no existe, la meta del canal se divide entre los grupos de Consultivas (ej. 25 / 2 = 13 oportunidades al mes).
+    - En la **vista por vendedor** (`IdVendedor`), la meta del grupo se divide entre sus vendedores activos.
+  - **Hopper en vista por vendedor:** cuota = cuota del grupo / vendedores activos; venta = la del vendedor (`VtaRealVend`).
+  - **Leads:** en HU-04 el representante del grupo **sí cuenta** como cualquier vendedor (regla general 3 de la HU); `EsRepresentante` llega en `false`. Pendiente de confirmar con la PM.
+
+  **Mensajes de error**
+  - `"Se requiere el usuario (IdUser)."`
+  - `"El usuario X no tiene acceso al grupo Y."`
+  - `"Solo puedes consultar tu propia informacion."`
+  - `"El vendedor X no pertenece al grupo Y."`
+  - `"El usuario X no es un vendedor activo; indica el grupo a consultar."`
+  - `"El grupo X no es de Ventas Consultivas (parametro Dash-Ger-Canal-CON)."`
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashCons/Consultivas` · `/Oportunidades` · `/WinRate` · `/Hopper` · `/Leads`.
+  - HU-02: `GET /Ventas/DashGer/WinRate` (canal completo).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

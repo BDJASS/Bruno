@@ -1,0 +1,24 @@
+info:
+  name: HU04 DASHBOARD VENTAS CONSULTIVAS
+  type: folder
+  seq: 11
+
+request:
+  auth: inherit
+
+docs:
+  content: |
+    # HU-04 Dashboard Ventas Consultivas (Responsable de Grupo)
+
+    Base: `http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas`
+
+    - **I. Desempeño de Ventas del grupo** — **Ventas** (cards YTD / MTD / GAP del grupo y cumplimiento por vendedor) y **Ventas Detalle** (modal por mes y vendedor).
+    - **II. Pipeline & Resultados** — **Consultivas** (los 5 cards) y sus modales **Oportunidades**, **Win Rate**, **Hopper** y **Leads**. Mismos cálculos que HU-02, para un grupo de Consultivas (`ESP`, `MLA`) o un vendedor.
+    - Vista **Por Grupo** = sin `IdVendedor`; vista **Por Vendedor** = con `IdVendedor`.
+
+    `IdUser` = Iniciales del vendedor. **Vendedor normal:** solo su grupo y sus datos. **Supervisor** (Gerente, Coordinador TM, `Dash-Grp-Resp-<GRUPO>` o representante del grupo): cualquier `Grupo` y cualquier `IdVendedor` del grupo.
+    `FechaCorte` (`AAAA-MM-DD`) vacía = **ayer** en ventas y TeleMarketing (se cargan de noche) y **hoy** en el CRM (Consultivas).
+
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

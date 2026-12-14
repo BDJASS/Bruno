@@ -1,0 +1,167 @@
+info:
+  name: 2 Ventas Detalle
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGrupo/VentasDetalle?IdUser=olds&FechaCorte=&Grupo=ESP&IdVendedor=&Periodo=YTD
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: Grupo
+      value: ESP
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+    - name: Periodo
+      value: YTD
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Detalle de Ventas del Grupo por Vendedor (HU-04 / HU-10)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Detalle de Ventas del Grupo por Vendedor**
+  Modales de la sección de ventas: HU-04 "Cumplimiento de Cuota por Grupo YTD / MTD" (acordeón por mes con los vendedores) y HU-10 "Detalle de un Vendedor" (YTD por mes y MTD con total). Columnas CO / Total Contado, CR / Total Crédito, ## operaciones, DEV, CANC y Total Neto.
+  Programa: `dashgrupo.p` · Procedimiento: `leeVentasDetalle`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGrupo/VentasDetalle
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Iniciales del vendedor). Define el alcance, ver §9.
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía = **ayer** (datos del proceso nocturno).
+  **`Grupo`** · STRING · ❌ — Ubicación de venta (`MLA`, `ESP`…). Vacía = grupo del vendedor pedido o del usuario. Un vendedor normal solo puede pedir el suyo.
+  **`IdVendedor`** · STRING · ❌ — Vista **Por Vendedor**. Vacío = todo el grupo. Un vendedor normal solo puede pedirse a sí mismo (o dejarlo vacío).
+  **`Periodo`** · STRING · ❌ — `YTD` (defecto) o `MTD`.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGrupo/VentasDetalle?IdUser=rcv&Grupo=ESP&Periodo=YTD
+  GET .../Ventas/DashGrupo/VentasDetalle?IdUser=oec&Periodo=MTD
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsGrpVtaDetalle": {
+        "ttGrpDetInfo": [ { "Grupo": "ESP", "Descripcion": "Ventas especiales", "Periodo": "YTD", "FecCorte": "2026-12-08",
+                            "IdVendedor": "", "Nombre": "", "Facturado": 90000.00, "Cuota": 1200000.00, "Pct": 7.50 } ],
+        "ttGrpDetMes": [ { "Mes": 12, "NombreMes": "Diciembre 2026", "Vendedores": 2, "NContado": 20, "TContado": 54000.00,
+                           "NCredito": 10, "TCredito": 45000.00, "NOps": 30, "NDev": 2, "TDev": 4500.00,
+                           "NCanc": 2, "TCanc": 4500.00, "TNeto": 90000.00 } ],
+        "ttGrpDetVend": [ { "Mes": 12, "NombreMes": "Diciembre 2026", "Grupo": "ESP", "Ubicacion": "Ventas especiales",
+                            "IdVendedor": "Y002", "Nombre": "VEND OEC", "NContado": 10, "TContado": 30000.00,
+                            "NCredito": 5, "TCredito": 25000.00, "NOps": 15, "NDev": 1, "TDev": 2500.00,
+                            "NCanc": 1, "TCanc": 2500.00, "TNeto": 50000.00 } ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (ver `Respuesta`).
+  **`Respuesta`** · STRING — `OK` o el mensaje para el usuario.
+
+  **ttGrpDetInfo** (encabezado del modal)
+  **`Grupo`** · STRING · **`Descripcion`** · STRING · **`Periodo`** · STRING — `YTD` o `MTD` · **`FecCorte`** · DATE
+  **`IdVendedor`** · STRING — Vendedor filtrado (vacío = todo el grupo) · **`Nombre`** · STRING
+  **`Facturado`** · DECIMAL — Suma de `TNeto` de los renglones
+  **`Cuota`** · DECIMAL — Cuota del grupo en el periodo
+  **`Pct`** · DECIMAL — Facturado / Cuota × 100
+
+  **ttGrpDetMes** (total de cada mes: "TOTAL MES" / "Subtotal grupo")
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING · **`Vendedores`** · INTEGER — Renglones del mes
+  **`NContado`** · INTEGER · **`TContado`** · DECIMAL — CO / Total Contado
+  **`NCredito`** · INTEGER · **`TCredito`** · DECIMAL — CR / Total Crédito
+  **`NOps`** · INTEGER — ## (contado + crédito)
+  **`NDev`** · INTEGER · **`TDev`** · DECIMAL — Devoluciones
+  **`NCanc`** · INTEGER · **`TCanc`** · DECIMAL — Cancelaciones
+  **`TNeto`** · DECIMAL — Total Neto
+
+  **ttGrpDetVend** (un renglón por mes y vendedor)
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING · **`Grupo`** · STRING — UBC
+  **`Ubicacion`** · STRING — Descripción del grupo · **`IdVendedor`** · STRING · **`Nombre`** · STRING
+  **`NContado` … `TNeto`** — Mismas columnas que ttGrpDetMes
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Alcance (dashgrupocfg.i):**
+    - **Vendedor normal:** solo su grupo y sus propios datos; si manda otro `Grupo` o `IdVendedor` responde error.
+    - **Supervisor del grupo:** Gerente (`TodoTM-Gerentes` / `Dash-Ger-Usuarios`), Coordinador TM (`TodoTM-Coordinadores`), usuarios de `Dash-Grp-Resp-<GRUPO>` y el representante del grupo (vendedor marcado como Gerente o en `Dash-Ger-Representantes`). Ve el grupo completo o a cualquier vendedor del grupo.
+    - Si el usuario no es vendedor activo y no manda `Grupo` → error "indica el grupo a consultar".
+  - **Fuente:** `VtaRealVend` del proceso nocturno de Metas por Grupo. Total Neto = Contado + Crédito − Devoluciones − Cancelaciones (reglas de `vtac2020`).
+  - **YTD** = enero → mes de corte; **MTD** = solo el mes de corte.
+  - Un **vendedor normal** siempre recibe solo sus renglones (HU-10 "Detalle de un Vendedor"). El supervisor recibe todo el grupo o, con `IdVendedor`, solo ese vendedor.
+  - Si no hay venta por vendedor en el periodo: `IdError = false` y `Respuesta` lo explica.
+
+  **Mensajes de error**
+  - `"Se requiere el usuario (IdUser)."`
+  - `"El usuario X no tiene acceso al grupo Y."`
+  - `"Solo puedes consultar tu propia informacion."`
+  - `"El vendedor X no pertenece al grupo Y."`
+  - `"El usuario X no es un vendedor activo; indica el grupo a consultar."`
+  - `"Periodo invalido: use YTD o MTD."`
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGrupo/Ventas` (cards).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
