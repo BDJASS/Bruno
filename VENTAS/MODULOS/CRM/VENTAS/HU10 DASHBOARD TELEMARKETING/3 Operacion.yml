@@ -1,0 +1,135 @@
+info:
+  name: 3 Operacion
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashAgTM/Operacion?IdUser=jpom&FechaCorte=&IdVendedor=
+  params:
+    - name: IdUser
+      value: jpom
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Conexión y Productividad del Agente TM (HU-10)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Conexión y Productividad del Agente TM**
+  Sección B de HU-10: cards Conexión y Productividad (conexión, break, tiempo activo), Inbound (nivel de servicio), Outbound (con la tabla por grupo) y WhatsApp, **con los datos del agente** en el mes de la fecha de corte.
+  Programa: `dashtm.p` · Procedimiento: `leeOperacionAgente`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashAgTM/Operacion
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Iniciales del vendedor). Define el alcance, ver §9.
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía = **ayer** (datos del proceso nocturno).
+  **`IdVendedor`** · STRING · ❌ — Agente a consultar. Vacío = el del usuario. Solo un supervisor (Coordinador TM, Gerente, responsable o representante del grupo) puede pedir a otro agente.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashAgTM/Operacion?IdUser=ljg
+  GET .../Ventas/DashAgTM/Operacion?IdUser=ctm&IdVendedor=0789&FechaCorte=2026-11-30
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsOperacion": {
+        "ttOpKpi": [ { "FecIni": "2026-12-01", "FecCorte": "2026-12-08", "FecDatos": "2026-12-08",
+                       "IdVendedor": "Y006", "Nombre": "VEND LJG", "Grupo": "MLO", "DiasHabiles": 6, "Agentes": 1,
+                       "PromConexion": 9.6, "PctConexion": 101.1, "MetaConexion": 9.5, "SemConexion": "VERDE", "...": "..." } ],
+        "ttOpGrupo": [ { "Grupo": "MLO", "Agentes": 2, "TotalOut": 120, "DiasOut": 12, "PromOut": 10.0, "SemOut": "ROJO" } ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (ver `Respuesta`).
+  **`Respuesta`** · STRING — `OK` o el mensaje para el usuario.
+
+  **Mismas tablas y campos que el servicio del Coordinador (HU-03):** ver [`dashtm-Operacion.md`](dashtm-Operacion.md) §8. Campos nuevos en **ttOpKpi**:
+  **`IdVendedor`** · STRING — Agente consultado (vacío en el servicio del Coordinador)
+  **`Nombre`** · STRING — Nombre del agente
+  **`Grupo`** · STRING — Grupo del agente
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Alcance:** el agente ve solo sus datos. Un supervisor (Coordinador TM, Gerente, responsable o representante del grupo) puede mandar `IdVendedor` para ver a otro agente.
+  - **ttOpKpi** = solo el agente (`Agentes = 1`). **ttOpGrupo** (tabla Outbound por grupo: MAS, MFR, MLA, MLO…) sigue siendo de **todos** los agentes de los grupos del Coordinador más el grupo del agente.
+  - **Mismas fórmulas y umbrales** que `/Ventas/DashTM/Operacion` (parámetros `Dash-Conex-*`, `Dash-Break-*`, `Dash-Activo-*`, `Dash-NS-*`, `Dash-Out-*`).
+  - **Fuente:** `InconcertAgenteDia` e `InconcertWhatsApp` (proceso nocturno de InConcert, 03:00). Datos al cierre de ayer.
+  - **Tiempo Real** (refresco cada 15 s contra la API de InConcert) **no lo cubre este servicio**; ver puntos a confirmar.
+
+  **Mensajes de error**
+  - `"Se requiere el usuario (IdUser)."`
+  - `"El usuario X no tiene acceso al grupo Y."`
+  - `"Solo puedes consultar tu propia informacion."`
+  - `"El usuario X no es un vendedor activo; indica el grupo a consultar."`
+  - `"Indica el agente a consultar (IdVendedor)."`
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashAgTM/OperacionDetalle` (modal Ver Detalle).
+  - HU-03: `GET /Ventas/DashTM/Operacion`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

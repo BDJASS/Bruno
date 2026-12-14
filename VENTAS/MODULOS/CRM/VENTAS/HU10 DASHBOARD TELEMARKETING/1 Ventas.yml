@@ -1,0 +1,187 @@
+info:
+  name: 1 Ventas
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGrupo/Ventas?IdUser=jpom&FechaCorte=&Grupo=&IdVendedor=
+  params:
+    - name: IdUser
+      value: jpom
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: Grupo
+      value: ""
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Desempeño de Ventas del Grupo (HU-04 / HU-10)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Desempeño de Ventas del Grupo**
+  Sección I de HU-04 (Responsable de Grupo) y Sección A de HU-10 (Agente TM): cards Cumplimiento de Cuota YTD, MTD y GAP vs Cuota **del grupo**, la participación de cada vendedor sobre la meta del grupo (YTD y MTD) y el avance mensual. No hay cuota individual: todo se mide contra la cuota del grupo.
+  Programa: `dashgrupo.p` · Procedimiento: `leeVentas`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashGrupo/Ventas
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Iniciales del vendedor). Define el alcance, ver §9.
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía = **ayer** (datos del proceso nocturno).
+  **`Grupo`** · STRING · ❌ — Ubicación de venta (`MLA`, `ESP`…). Vacía = grupo del vendedor pedido o del usuario. Un vendedor normal solo puede pedir el suyo.
+  **`IdVendedor`** · STRING · ❌ — Vista **Por Vendedor**. Vacío = todo el grupo. Un vendedor normal solo puede pedirse a sí mismo (o dejarlo vacío).
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashGrupo/Ventas?IdUser=oec
+  GET .../Ventas/DashGrupo/Ventas?IdUser=ivs&Grupo=ESP&IdVendedor=0123
+  GET .../Ventas/DashGrupo/Ventas?IdUser=olds&Grupo=MLA
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsGrpVentas": {
+        "ttGrpKpi": [ {
+          "FecCorte": "2026-12-08", "FecDatos": "2026-12-08", "Grupo": "ESP", "Descripcion": "Ventas especiales",
+          "Integrantes": 3, "IdVendedorYo": "Y003", "NombreYo": "VEND IVS",
+          "Anio": 2026, "Mes": 12, "MesesTransc": 12, "DiasHabMes": 23, "DiasHabTransc": 6, "DiasHabRest": 17,
+          "CuotaYTD": 1200000.00, "VentaYTD": 1080000.00, "PctYTD": 90.00, "GapYTD": 120000.00, "ExcedenteYTD": 0.00,
+          "PctRestYTD": 10.00, "PctExcedYTD": 0.00, "EstadoYTD": "PENDIENTE", "SemaforoYTD": "AMARILLO",
+          "CuotaMTD": 100000.00, "VentaMTD": 90000.00, "PctMTD": 90.00, "GapMTD": 10000.00, "ExcedenteMTD": 0.00,
+          "PctRestMTD": 10.00, "PctExcedMTD": 0.00, "EstadoMTD": "PENDIENTE", "SemaforoMTD": "AMARILLO",
+          "RitmoDiario": 588.24, "EstadoRitmo": ""
+        } ],
+        "ttGrpVend": [
+          { "IdVendedor": "Y002", "Nombre": "VEND OEC", "EsYo": false, "Activo": true, "VentaYTD": 50000.00, "PctAportYTD": 4.17, "OrdenYTD": 1, "VentaMTD": 50000.00, "PctAportMTD": 50.00, "OrdenMTD": 1 },
+          { "IdVendedor": "Y003", "Nombre": "VEND IVS", "EsYo": true, "Activo": true, "VentaYTD": 40000.00, "PctAportYTD": 3.33, "OrdenYTD": 2, "VentaMTD": 40000.00, "PctAportMTD": 40.00, "OrdenMTD": 2 }
+        ],
+        "ttGrpMes": [
+          { "Mes": 12, "NombreMes": "Diciembre 2026 (al 8)", "Cuota": 100000.00, "Venta": 90000.00, "Pct": 90.00, "EnCurso": true }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (ver `Respuesta`).
+  **`Respuesta`** · STRING — `OK` o el mensaje para el usuario.
+
+  **ttGrpKpi** (un renglón: cards del grupo)
+  **`Grupo`** · STRING — Ubicación de venta consultada · **`Descripcion`** · STRING — `UbiVta.Descr`
+  **`Integrantes`** · INTEGER — Vendedores activos del grupo (badge dinámico)
+  **`IdVendedorYo`** · STRING — Vendedor del usuario, o el elegido por el supervisor (marca "· Tú" / "(Yo)")
+  **`NombreYo`** · STRING — Nombre de ese vendedor
+  **`FecCorte`** · DATE — Fecha de corte · **`FecDatos`** · DATE — Último cierre del proceso nocturno
+  **`Anio`** · INTEGER · **`Mes`** · INTEGER · **`MesesTransc`** · INTEGER — Meses del YTD
+  **`DiasHabMes`** · INTEGER · **`DiasHabTransc`** · INTEGER · **`DiasHabRest`** · INTEGER — Días hábiles L-V del mes
+  **`CuotaYTD`** · DECIMAL — Suma de `MetaGrupo.Presup` enero → mes de corte
+  **`VentaYTD`** · DECIMAL — Suma de `MetaGrupo.Real` enero → mes de corte
+  **`PctYTD`** · DECIMAL — Venta / Cuota × 100
+  **`GapYTD`** · DECIMAL — Cuota − Venta (mínimo 0)
+  **`ExcedenteYTD`** · DECIMAL — Venta − Cuota (mínimo 0) · **`PctExcedYTD`** · DECIMAL — Excedente / Cuota × 100
+  **`PctRestYTD`** · DECIMAL — 100 − `PctYTD` (mínimo 0)
+  **`EstadoYTD`** · STRING — `PENDIENTE` · `META ALCANZADA` · `META SUPERADA` · `SIN CUOTA`
+  **`SemaforoYTD`** · STRING — `VERDE` ≥100 · `AMARILLO` ≥90 · `NARANJA` ≥75 · `ROJO` <75
+  **`CuotaMTD` … `SemaforoMTD`** — Lo mismo para el mes de corte
+  **`RitmoDiario`** · DECIMAL — `GapMTD` / días hábiles restantes
+  **`EstadoRitmo`** · STRING — Texto cuando no aplica el ritmo (meta alcanzada, sin cuota, periodo terminado)
+
+  **ttGrpVend** (lista "Cumplimiento por Vendedor")
+  **`IdVendedor`** · STRING — Vacío = renglón **Sin vendedor asignado** (ver §9)
+  **`Nombre`** · STRING — Nombre del vendedor
+  **`EsYo`** · BOOLEAN — `true` = el vendedor de `IdVendedorYo`
+  **`Activo`** · BOOLEAN — `false` = ya no está activo pero vendió en el año
+  **`VentaYTD`** · DECIMAL — Venta neta del vendedor en el año
+  **`PctAportYTD`** · DECIMAL — `VentaYTD` / `CuotaYTD` **del grupo** × 100
+  **`OrdenYTD`** · INTEGER — Posición: mayor a menor `PctAportYTD`, empate por nombre A→Z
+  **`VentaMTD`** · DECIMAL · **`PctAportMTD`** · DECIMAL · **`OrdenMTD`** · INTEGER — Lo mismo para el mes
+
+  **ttGrpMes** (avance mensual, enero → mes de corte)
+  **`Mes`** · INTEGER · **`NombreMes`** · STRING — El mes en curso dice "(al día)"
+  **`Cuota`** · DECIMAL · **`Venta`** · DECIMAL · **`Pct`** · DECIMAL
+  **`EnCurso`** · BOOLEAN — `true` = mes de corte
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Alcance (dashgrupocfg.i):**
+    - **Vendedor normal:** solo su grupo y sus propios datos; si manda otro `Grupo` o `IdVendedor` responde error.
+    - **Supervisor del grupo:** Gerente (`TodoTM-Gerentes` / `Dash-Ger-Usuarios`), Coordinador TM (`TodoTM-Coordinadores`), usuarios de `Dash-Grp-Resp-<GRUPO>` y el representante del grupo (vendedor marcado como Gerente o en `Dash-Ger-Representantes`). Ve el grupo completo o a cualquier vendedor del grupo.
+    - Si el usuario no es vendedor activo y no manda `Grupo` → error "indica el grupo a consultar".
+  - **Fuente:** proceso nocturno de Metas por Grupo (reglas de `vtac2020`): `MetaGrupo` (cuota y venta del grupo) y `VtaRealVend` (venta por vendedor).
+  - **Todos los vendedores activos del grupo aparecen**, aunque tengan 0 %; también los que ya no están activos pero vendieron en el año.
+  - **CA-HU04-01 (suma = total):** si la suma por vendedor no coincide con la venta del grupo (diferencia ≥ $1), se agrega el renglón **Sin vendedor asignado** con la diferencia; siempre va al final del orden.
+  - La vista **Por Vendedor** del Responsable usa este mismo servicio con `IdVendedor`: los cards siguen siendo del grupo y el renglón del vendedor llega con `EsYo = true`.
+  - En HU-10 el agente ve **su grupo completo** (no hay cuota individual); su renglón llega con `EsYo = true`.
+
+  **Mensajes de error**
+  - `"Se requiere el usuario (IdUser)."`
+  - `"El usuario X no tiene acceso al grupo Y."`
+  - `"Solo puedes consultar tu propia informacion."`
+  - `"El vendedor X no pertenece al grupo Y."`
+  - `"El usuario X no es un vendedor activo; indica el grupo a consultar."`
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashGrupo/VentasDetalle` (modales).
+  - HU-02 usa `GET /Ventas/DashGer/Ventas` con los 3 canales.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

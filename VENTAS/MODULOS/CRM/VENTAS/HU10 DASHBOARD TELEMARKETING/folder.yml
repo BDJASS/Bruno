@@ -1,0 +1,25 @@
+info:
+  name: HU10 DASHBOARD TELEMARKETING
+  type: folder
+  seq: 12
+
+request:
+  auth: inherit
+
+docs:
+  content: |
+    # HU-10 Dashboard TeleMarketing (Agente)
+
+    Base: `http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas`
+
+    - **A. Desempeño de Ventas** — **Ventas** y **Ventas Detalle** (mismos servicios de HU-04: el agente ve su grupo, sin cuota individual; su renglón llega con `EsYo`).
+    - **B. Conexión y Productividad** — **Operacion** (cards del agente; la tabla Outbound por grupo es de todos) y **Operacion Detalle** (modal: resumen semanal y desglose de break).
+    - **C. Cartera** — **Cartera** (asignadas, recuperadas, embudo y actividades del agente y su grupo).
+    - El botón **Tiempo Real** (InConcert cada 15 s) no está en estos servicios: los datos son al cierre de ayer.
+
+    `IdUser` = Iniciales del vendedor. **Vendedor normal:** solo su grupo y sus datos. **Supervisor** (Gerente, Coordinador TM, `Dash-Grp-Resp-<GRUPO>` o representante del grupo): cualquier `Grupo` y cualquier `IdVendedor` del grupo.
+    `FechaCorte` (`AAAA-MM-DD`) vacía = **ayer** en ventas y TeleMarketing (se cargan de noche) y **hoy** en el CRM (Consultivas).
+
+    ---
+    **Desarrollado por:** SIS10 - JASS
+  type: text/markdown

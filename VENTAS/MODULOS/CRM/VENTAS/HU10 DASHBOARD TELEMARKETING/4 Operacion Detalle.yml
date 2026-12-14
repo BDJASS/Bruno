@@ -1,0 +1,172 @@
+info:
+  name: 4 Operacion Detalle
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashAgTM/OperacionDetalle?IdUser=ljg&FechaCorte=&IdVendedor="
+  params:
+    - name: IdUser
+      value: ljg
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Detalle de Conexión del Agente TM (HU-10)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Detalle de Conexión del Agente TM**
+  Modal "Ver Detalle — Conexión y Productividad" de HU-10: cards del mes (promedio de conexión L-V, break, tiempo activo, días con sesión y ausencias), **Tabla 1** resumen por semana (conexión vs meta 9.5 h, break vs ≤ 2 h, tiempo activo, estado) y **Tabla 2** desglose del break por componente, con el renglón de promedio.
+  Programa: `dashtm.p` · Procedimiento: `leeOperacionAgenteDetalle`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashAgTM/OperacionDetalle
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Iniciales del vendedor). Define el alcance, ver §9.
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía = **ayer** (datos del proceso nocturno).
+  **`IdVendedor`** · STRING · ❌ — Agente a consultar. Vacío = el del usuario. Solo un supervisor (Coordinador TM, Gerente, responsable o representante del grupo) puede pedir a otro agente.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashAgTM/OperacionDetalle?IdUser=ljg
+  GET .../Ventas/DashAgTM/OperacionDetalle?IdUser=ctm&IdVendedor=0789
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsAgDetalle": {
+        "ttAgDetKpi": [ { "FecIni": "2026-12-01", "FecCorte": "2026-12-08", "IdVendedor": "Y006", "Nombre": "VEND LJG", "Grupo": "MLO",
+                          "DiasHabiles": 6, "DiasSesion": 6, "Ausencias": 0,
+                          "PromConexion": 9.6, "MetaConexion": 9.5, "SemConexion": "VERDE", "CumpleConexion": true,
+                          "PromBreak": 2.03, "MetaBreak": 2.0, "SemBreak": "ROJO",
+                          "PromActivo": 7.6, "MetaActivo": 7.5, "SemActivo": "VERDE" } ],
+        "ttAgSemana": [
+          { "Semana": 1, "Etiqueta": "Semana 1 (01/12 - 04/12)", "EsPromedio": false, "FecIni": "2026-12-01", "FecFin": "2026-12-04",
+            "DiasHabiles": 4, "DiasSesion": 4, "PromConexion": 9.6, "PctConexMeta": 101.1, "PillConexion": "OK", "SemConexion": "VERDE",
+            "PromBreak": 2.03, "SemBreak": "AMARILLO", "BreakOk": false, "PromActivo": 7.6, "Estado": "LIMITE",
+            "MinAway": 10, "MinBathroom": 15, "MinBreak": 30, "MinComida": 60, "MinOffLunch": 5, "MinNoAcd": 2, "MinBreakTot": 122 },
+          { "Semana": 99, "Etiqueta": "Promedio general", "EsPromedio": true, "...": "..." }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (ver `Respuesta`).
+  **`Respuesta`** · STRING — `OK` o el mensaje para el usuario.
+
+  **ttAgDetKpi** (cards del modal)
+  **`FecIni`** · DATE · **`FecCorte`** · DATE — Mes consultado
+  **`IdVendedor`** · STRING · **`Nombre`** · STRING · **`Grupo`** · STRING — Agente
+  **`DiasHabiles`** · INTEGER — Días L-V del 1 a la fecha de corte
+  **`DiasSesion`** · INTEGER — Días L-V con sesión en InConcert
+  **`Ausencias`** · INTEGER — `DiasHabiles` − `DiasSesion`
+  **`PromConexion`** · DECIMAL — Horas de conexión promedio por día con sesión
+  **`MetaConexion`** · DECIMAL — `Dash-Conex-Verde` (9.5)
+  **`SemConexion`** · STRING — `VERDE` ≥ meta · `AMARILLO` ≥ `Dash-Conex-Amarillo` · `ROJO`
+  **`CumpleConexion`** · BOOLEAN — `true` = promedio ≥ meta
+  **`PromBreak`** · DECIMAL — Break total promedio (horas)
+  **`MetaBreak`** · DECIMAL — `Dash-Break-Rojo` (2.0)
+  **`SemBreak`** · STRING — Umbrales del card: `VERDE` ≤ `Dash-Break-Verde` (1.8) · `AMARILLO` ≤ 2.0 · `ROJO`
+  **`PromActivo`** · DECIMAL · **`MetaActivo`** · DECIMAL · **`SemActivo`** · STRING — Tiempo activo (`Dash-Activo-*`)
+
+  **ttAgSemana** (Tabla 1 y Tabla 2; `Semana = 99` es el promedio general)
+  **`Semana`** · INTEGER — 1, 2, 3… del mes; `99` = promedio
+  **`Etiqueta`** · STRING — "Semana 1 (01/12 - 04/12)" o "Promedio general"
+  **`EsPromedio`** · BOOLEAN — `true` en el renglón de promedio
+  **`FecIni`** · DATE · **`FecFin`** · DATE — Días L-V de la semana dentro del mes
+  **`DiasHabiles`** · INTEGER · **`DiasSesion`** · INTEGER
+  **`PromConexion`** · DECIMAL — Horas promedio por día con sesión
+  **`PctConexMeta`** · DECIMAL — Conexión / meta × 100
+  **`PillConexion`** · STRING — "vs Meta 9.5h": `OK` ≥ 100 % · `WARN` 95–99 % · `BAD` < 95 %
+  **`SemConexion`** · STRING — `VERDE` / `AMARILLO` / `ROJO`
+  **`PromBreak`** · DECIMAL — Break total promedio (horas)
+  **`SemBreak`** · STRING — Umbrales de la tabla: `VERDE` ≤ 2.0 · `AMARILLO` ≤ 2.15 · `ROJO` > 2.15
+  **`BreakOk`** · BOOLEAN — Pill "vs ≤2h": `true` = break ≤ 2.0
+  **`PromActivo`** · DECIMAL — Tiempo activo promedio (horas)
+  **`Estado`** · STRING — `CUMPLE` (conexión ≥ meta y break ≤ 2 h) · `LIMITE`
+  **`MinAway`** · INTEGER · **`MinBathroom`** · INTEGER · **`MinBreak`** · INTEGER · **`MinComida`** · INTEGER · **`MinOffLunch`** · INTEGER · **`MinNoAcd`** · INTEGER — Tabla 2: minutos promedio por día de cada componente
+  **`MinBreakTot`** · INTEGER — Total del break en minutos
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Alcance:** igual que `/Ventas/DashAgTM/Operacion` (el agente, o el que pida un supervisor).
+  - **Fuente:** `InconcertAgenteDia` del agente (índice por vendedor y fecha). Solo días **L-V** con conexión > 0.
+  - **Promedios:** suma del periodo / días con sesión. La Tabla 2 está en **minutos**; la Tabla 1 en **horas**.
+  - **Semana** = lunes a viernes dentro del mes (la primera y la última pueden ser parciales).
+  - **Dos juegos de umbrales de break** (así viene en la HU): el card usa 1.8 / 2.0 y la tabla semanal 2.0 / 2.15. Pendiente de confirmar con la PM.
+  - Sin sesiones en el mes: `IdError = false` y `Respuesta` lo explica.
+
+  **Mensajes de error**
+  - `"Se requiere el usuario (IdUser)."`
+  - `"El usuario X no tiene acceso al grupo Y."`
+  - `"Solo puedes consultar tu propia informacion."`
+  - `"El usuario X no es un vendedor activo; indica el grupo a consultar."`
+  - `"Indica el agente a consultar (IdVendedor)."`
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/DashAgTM/Operacion` (cards).
+  - HU-03: `GET /Ventas/DashTM/OperacionDetalle` (por agente y día).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

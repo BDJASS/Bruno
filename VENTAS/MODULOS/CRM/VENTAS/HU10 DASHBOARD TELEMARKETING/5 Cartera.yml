@@ -1,0 +1,143 @@
+info:
+  name: 5 Cartera
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashAgTM/Cartera?IdUser=ljg&FechaCorte=&IdVendedor="
+  params:
+    - name: IdUser
+      value: ljg
+      type: query
+    - name: FechaCorte
+      value: ""
+      type: query
+    - name: IdVendedor
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Cartera y Recuperación del Agente TM (HU-10)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Cartera y Recuperación del Agente TM**
+  Sección C de HU-10: cards "Cartera de Recuperación de Clientes" (asignadas vs meta, sin asignar, mini barras por agente) y "Recuperación de Cartera" (recuperadas vs meta, % de avance, embudo Asignadas → Contactadas → Cotizadas → Recuperadas con sus tasas y actividades), para el agente y su grupo.
+  Programa: `dashtmcart.p` · Procedimiento: `leeCarteraAgente`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/DashAgTM/Cartera
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta (Iniciales del vendedor). Define el alcance, ver §9.
+  **`FechaCorte`** · STRING · ❌ — `AAAA-MM-DD`. Vacía = **ayer** (datos del proceso nocturno).
+  **`IdVendedor`** · STRING · ❌ — Agente a consultar. Vacío = el del usuario. Solo un supervisor (Coordinador TM, Gerente, responsable o representante del grupo) puede pedir a otro agente.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/DashAgTM/Cartera?IdUser=ljg
+  GET .../Ventas/DashAgTM/Cartera?IdUser=ctm&IdVendedor=0789
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false, "Respuesta": "OK",
+      "dsCartera": {
+        "ttCartKpi": [ { "FecIni": "2026-12-01", "FecCorte": "2026-12-08", "Grupos": "MLO", "MetaAsigAgente": 10, "MetaRecAgente": 5,
+                         "AgentesActivos": 2, "TotalAsignadas": 0, "...": "..." } ],
+        "ttCartGrupo": [ { "Grupo": "MLO", "...": "..." } ],
+        "ttCartAgente": [
+          { "Grupo": "MLO", "Num": 1, "IdVendedor": "Y006", "IdUser": "LJG", "Nombre": "VEND LJG",
+            "Asignadas": 0, "MetaAsig": 10, "SinAsignar": 10, "SemAsig": "ROJO",
+            "Recuperadas": 0, "MetaRec": 5, "PctLogradoRec": 0, "SemRec": "ROJO", "EstadoRec": "SIN RECUPERAR",
+            "Trabajadas": 0, "Contactadas": 0, "Cotizadas": 0, "TasaContacto": 0.0, "TasaCotizacion": 0.0, "TasaRecuperacion": 0.0,
+            "Llamadas": 0, "WhatsApp": 0, "Correos": 0, "Cotizaciones": 0, "Actividades": 0, "EsYo": true, "...": "..." }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (ver `Respuesta`).
+  **`Respuesta`** · STRING — `OK` o el mensaje para el usuario.
+
+  **Mismas tablas y campos que el servicio del Coordinador (HU-03):** ver [`dashtmcart-Cartera.md`](dashtmcart-Cartera.md) §8. **ttCartKpi** y **ttCartGrupo** traen solo el grupo del agente. Campos nuevos en **ttCartAgente**:
+  **`EsYo`** · BOOLEAN — `true` = el agente consultado; sus valores son los de los cards
+  **`SinAsignar`** · INTEGER — Meta de asignadas − Asignadas (mínimo 0)
+  **`SemRec`** · STRING — Recuperación: `VERDE` ≥ 100 % de la meta · `AMARILLO` ≥ 75 % · `ROJO`
+  **`TasaContacto`** · DECIMAL — Contactadas / Trabajadas × 100
+  **`TasaCotizacion`** · DECIMAL — Cotizadas / Contactadas × 100
+  **`TasaRecuperacion`** · DECIMAL — Recuperadas / Cotizadas × 100
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - **Alcance:** el agente, o el que pida un supervisor con `IdVendedor`. Siempre se calcula **solo el grupo del agente**; los demás renglones de `ttCartAgente` son las mini barras de su grupo.
+  - **Mismas reglas** que `/Ventas/DashTM/Cartera`: asignadas = `AsignacionTM` vigentes; recuperadas = estatus Recuperada con fecha de recuperación en el mes; actividades = llamadas + WhatsApp + correos + cotizaciones.
+  - **Metas:** `Dash-Cart-MetaAsigAgente` (10) y `Dash-Cart-MetaRecAgente` (5).
+  - El agente aparece aunque no esté en la lista `TodoTM-Agentes`.
+  - La HU-10 pone semáforo ≥ 20 / ≥ 15 en asignadas pero meta 10; se usa la meta del parámetro. Pendiente de confirmar con la PM.
+
+  **Mensajes de error**
+  - `"Se requiere el usuario (IdUser)."`
+  - `"El usuario X no tiene acceso al grupo Y."`
+  - `"Solo puedes consultar tu propia informacion."`
+  - `"El usuario X no es un vendedor activo; indica el grupo a consultar."`
+  - `"Indica el agente a consultar (IdVendedor)."`
+
+  ---
+
+  ## 10. Relacionados
+
+  - HU-03: `GET /Ventas/DashTM/Cartera`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
