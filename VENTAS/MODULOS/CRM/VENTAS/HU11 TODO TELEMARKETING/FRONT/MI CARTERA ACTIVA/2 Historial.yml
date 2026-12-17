@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Historial?IdUser=olds&IdCliente=52297
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Historial?IdUser=olds&IdCliente=53819
   params:
     - name: IdUser
       value: olds
       type: query
     - name: IdCliente
-      value: "52297"
+      value: "53819"
       type: query
   auth: inherit
 

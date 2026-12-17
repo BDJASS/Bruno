@@ -1,0 +1,216 @@
+info:
+  name: 7 Actividad Llamadas
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Actividad/Llamadas?IdUser=olds&IdCliente=56945&Vista=CARTERA
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdCliente
+      value: "56945"
+      type: query
+    - name: Vista
+      value: CARTERA
+      type: query
+    - name: IdAsignacion
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Detalle de Llamadas del cliente (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Detalle de Llamadas (clic en el contador 📞 del grid)**
+  Detalle de las llamadas que se cuentan en la columna de Llamadas de **Mi Cartera Activa** o de **Cuentas Recién Asignadas** para el cliente del renglón. Arriba trae los datos del cliente, el periodo, el contador del grid y un resumen. Abajo trae cada llamada con fecha, hora, duración y el agente o extensión que la hizo, con su vendedor.
+  Programa: `todotmactividad.p` · Procedimiento: `leeLlamadas` · Ticket 4371.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Actividad/Llamadas
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta. Debe ser un vendedor activo (`Vendedor.Iniciales`).
+  **`IdCliente`** · INTEGER · ✅ — Cliente del renglón del grid.
+  **`Vista`** · STRING · ❌ — De qué pestaña viene el clic. Vacío = `CARTERA`.
+  - `CARTERA` Mi Cartera Activa · `ASIGNADA` Cuentas Recién Asignadas
+
+  **`IdAsignacion`** · INTEGER · ❌ — Solo con `Vista=ASIGNADA`: la asignación del renglón. Si no viene, se usa la asignación vigente del cliente.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/TodoTM/Actividad/Llamadas?IdUser=olds&IdCliente=56945&Vista=CARTERA
+  GET .../Ventas/TodoTM/Actividad/Llamadas?IdUser=olds&IdCliente=38994&Vista=ASIGNADA&IdAsignacion=8
+  ```
+
+  Clientes con datos en DEV (.14, corte 08/12/2026, periodo 01/12/2026 al 08/12/2026):
+
+  - `56945` JESUS ANTONIO SANCHEZ GONZALEZ (MLO) — 9 llamadas
+  - `40116` INMOBILIARIA MEXICO NORTE (MLA) — 8 llamadas
+  - `57502` SANDY VAZQUEZ CORONADO (MLA) — 3 llamadas, 2 correos y 2 WhatsApp (sirve para los 3 servicios)
+  - `38994` FABERCON, asignación `8` (Recién Asignadas, cuenta R) — ejemplo de la vista ASIGNADA. En .14 su contador está en 0 porque el proceso nocturno de Asignadas no ha corrido desde que se asignó (11/12/2026); el periodo va de la fecha de asignación a ayer
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "3 llamada(s) del 01/12/2026 al 16/12/2026.",
+      "dsActLlamadas": {
+        "dsActLlamadas": {
+          "ttLlamCte": [{
+            "IdCliente": 31564, "RazonSocial": "PAPELERIA EL SOL SA DE CV", "RFC": "PSO010101AB1",
+            "Segmento": "05", "Telefono1": "8112345678", "Telefono2": "", "Telefono3": "",
+            "Correo": "compras@elsol.com", "IdVendedor": "5477", "Vendedor": "FLOR LOPEZ CRUZ",
+            "IdUbiVta": "MLO", "Vista": "CARTERA", "IdAsignacion": 0,
+            "FecIni": "2026-12-01", "FecFin": "2026-12-16", "Contador": 3, "Registros": 3,
+            "FecUltima": "2026-12-15T11:42:10.000", "Contestadas": 2, "SinContestar": 1,
+            "DuracionTot": 412, "DuracionTotTxt": "00:06:52", "DuracionProm": 206, "Agentes": 2
+          }],
+          "ttLlam": [
+            { "Renglon": 1, "Fecha": "2026-12-15", "Hora": "11:42:10", "FecHora": "2026-12-15T11:42:10.000",
+              "Duracion": 318, "DuracionTxt": "00:05:18", "Contestada": true,
+              "Agente": "agente07", "IdVendedor": "5477", "Vendedor": "FLOR LOPEZ CRUZ", "EsVendedorCte": true,
+              "Telefono": "8112345678", "Sentido": "SALIDA" },
+            { "Renglon": 2, "Fecha": "2026-12-09", "Hora": "16:05:33", "FecHora": "2026-12-09T16:05:33.000",
+              "Duracion": 94, "DuracionTxt": "00:01:34", "Contestada": true,
+              "Agente": "agente12", "IdVendedor": "4785", "Vendedor": "MARIA RUIZ DIAZ", "EsVendedorCte": false,
+              "Telefono": "8112345678", "Sentido": "SALIDA" },
+            { "Renglon": 3, "Fecha": "2026-12-03", "Hora": "10:20:01", "FecHora": "2026-12-03T10:20:01.000",
+              "Duracion": 0, "DuracionTxt": "00:00:00", "Contestada": false,
+              "Agente": "agente07", "IdVendedor": "5477", "Vendedor": "FLOR LOPEZ CRUZ", "EsVendedorCte": true,
+              "Telefono": "8112345678", "Sentido": "SALIDA" }
+          ]
+        }
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (validación o error).
+  **`Respuesta`** · STRING — Total y periodo; avisa si el detalle no cuadra con el contador o si el periodo va vacío.
+
+  ### Encabezado (`ttLlamCte`) — un registro
+
+  **`IdCliente`** · INTEGER — Cliente.
+  **`RazonSocial`** · STRING — Razón social.
+  **`RFC`** · STRING — RFC.
+  **`Segmento`** · STRING — `Cliente.Id-Segmento`.
+  **`Telefono1`** · STRING — `Cliente.Tel1` (con estos teléfonos se relacionan las llamadas).
+  **`Telefono2`** · STRING — `Cliente.Tel2`.
+  **`Telefono3`** · STRING — `Cliente.Tel3`.
+  **`Correo`** · STRING — `Cliente.e-mail`.
+  **`IdVendedor`** · STRING — Vendedor del cliente.
+  **`Vendedor`** · STRING — Nombre del vendedor del cliente.
+  **`IdUbiVta`** · STRING — Grupo (ubicación de venta) de la cartera o de la asignación.
+  **`Vista`** · STRING — `CARTERA` o `ASIGNADA`.
+  **`IdAsignacion`** · INTEGER — Asignación usada (`0` en CARTERA).
+  **`FecIni`** · DATE — Inicio del periodo.
+  **`FecFin`** · DATE — Fin del periodo (corte).
+  **`Contador`** · INTEGER — Número que muestra el grid.
+  **`Registros`** · INTEGER — Llamadas en el detalle (debe ser igual a `Contador`).
+  **`FecUltima`** · DATETIME — Última llamada del periodo.
+  **`Contestadas`** · INTEGER — Llamadas con duración mayor a 0.
+  **`SinContestar`** · INTEGER — Llamadas con duración 0 (no contestó).
+  **`DuracionTot`** · INTEGER — Duración total en segundos.
+  **`DuracionTotTxt`** · STRING — Duración total `hh:mm:ss`.
+  **`DuracionProm`** · INTEGER — Duración promedio de las contestadas, en segundos.
+  **`Agentes`** · INTEGER — Agentes distintos que le llamaron.
+
+  ### Detalle (`ttLlam`) — más reciente primero
+
+  **`Renglon`** · INTEGER — `1` = la llamada más reciente.
+  **`Fecha`** · DATE — Fecha de la llamada.
+  **`Hora`** · STRING — Hora `hh:mm:ss`.
+  **`FecHora`** · DATETIME — Fecha y hora juntas (para ordenar).
+  **`Duracion`** · INTEGER — Duración en segundos.
+  **`DuracionTxt`** · STRING — Duración `hh:mm:ss`.
+  **`Contestada`** · BOOLEAN — `true` = duración mayor a 0; `false` = no contestó.
+  **`Agente`** · STRING — Agente de InConcert (extensión) que hizo la llamada, p. ej. `agente07`.
+  **`IdVendedor`** · STRING — Vendedor de ese agente (`Vendedor.Id-Inconcert`). Vacío si el agente no está ligado a un vendedor.
+  **`Vendedor`** · STRING — Nombre del vendedor del agente.
+  **`EsVendedorCte`** · BOOLEAN — `true` = la hizo el vendedor del cliente; `false` = otro agente.
+  **`Telefono`** · STRING — Teléfono del cliente que se marcó (últimos 10 dígitos).
+  **`Sentido`** · STRING — Siempre `SALIDA` (son las que cuenta el grid).
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - `IdUser` e `IdCliente` obligatorios. El usuario debe ser vendedor activo y el cliente debe existir.
+  - `Vista` solo acepta `CARTERA` o `ASIGNADA`.
+  - **Vista CARTERA:**
+    - El cliente debe estar en Mi Cartera Activa.
+    - **Periodo** = del día 1 del mes en curso al corte (`CarteraTM.FecCorte`, ayer). Es el mismo periodo del contador.
+    - El día 1 del mes el corte cae en el mes anterior: el periodo va vacío y se avisa en `Respuesta`.
+  - **Vista ASIGNADA:**
+    - Usa la asignación `IdAsignacion`, que debe ser del cliente. Si no viene, usa la asignación vigente del cliente.
+    - **Periodo** = de la fecha de asignación al corte de la asignación (`AsignacionTM.FecCorte`).
+    - Las cuentas no registradas sin datos completos no cuentan actividad: el detalle va vacío y se avisa.
+  - **Qué entra (la misma regla del contador):**
+    - Llamadas **salientes** de un agente de InConcert a cualquiera de los teléfonos del cliente (Tel1/Tel2/Tel3, últimos 10 dígitos), guardadas por el proceso nocturno.
+    - Entran aunque las haya hecho un agente distinto al vendedor asignado: por eso se regresan el agente, su vendedor y `EsVendedorCte`.
+    - Las llamadas de entrada no se cuentan y no salen.
+  - **Contador vs. detalle:** deben coincidir. Si no, `Respuesta` lo avisa; se corrige en la siguiente corrida nocturna.
+  - **Formato:** las fechas salen en ISO y el front las muestra `dd/mm/aaaa`. La hora y la duración salen en segundos y también en `hh:mm:ss`, para que el front use el formato que se confirme.
+  - Solo lectura: no graba nada.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/TodoTM/Cartera` — grid de Mi Cartera Activa (contador `Llamadas`).
+  - `GET /Ventas/TodoTM/Asignadas` — grid de Cuentas Recién Asignadas (contador `Llamadas`).
+  - `GET /Ventas/TodoTM/Actividad/Correos` · `GET /Ventas/TodoTM/Actividad/WhatsApp` — los otros dos detalles.
+  - Cotizaciones y Pedidos: el front abre los modales de consulta existentes con cliente y periodo (`FecIni`/`FecFin`).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

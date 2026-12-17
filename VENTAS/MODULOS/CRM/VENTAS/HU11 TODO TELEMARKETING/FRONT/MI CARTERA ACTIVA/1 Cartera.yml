@@ -5,14 +5,15 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Cartera?IdUser=olds&Grupo=MLA
+  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Cartera?IdUser=flc
   params:
     - name: IdUser
-      value: olds
+      value: flc
       type: query
     - name: Grupo
       value: MLA
       type: query
+      disabled: true
   auth: inherit
 
 settings:

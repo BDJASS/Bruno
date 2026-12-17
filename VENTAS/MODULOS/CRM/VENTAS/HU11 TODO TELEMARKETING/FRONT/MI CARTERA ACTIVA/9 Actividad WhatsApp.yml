@@ -1,0 +1,225 @@
+info:
+  name: 9 Actividad WhatsApp
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Actividad/WhatsApp?IdUser=olds&IdCliente=56677&Vista=CARTERA
+  params:
+    - name: IdUser
+      value: olds
+      type: query
+    - name: IdCliente
+      value: "56677"
+      type: query
+    - name: Vista
+      value: CARTERA
+      type: query
+    - name: IdAsignacion
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — To-Do TeleMarketing · Detalle de WhatsApp del cliente (HU-11)
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Detalle de WhatsApp (clic en el contador de WhatsApp del grid)**
+  Detalle de las conversaciones de WhatsApp que se cuentan en la columna de WhatsApp de **Mi Cartera Activa** o de **Cuentas Recién Asignadas** para el cliente del renglón. Arriba trae los datos del cliente, el periodo, el contador del grid y un resumen. Abajo trae cada conversación con fecha, hora, duración, agente o extensión, quién la inició, si se respondió y cuántos mensajes tuvo.
+  Programa: `todotmactividad.p` · Procedimiento: `leeWhatsApp` · Ticket 4371.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Actividad/WhatsApp
+  ```
+
+  ---
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que consulta. Debe ser un vendedor activo (`Vendedor.Iniciales`).
+  **`IdCliente`** · INTEGER · ✅ — Cliente del renglón del grid.
+  **`Vista`** · STRING · ❌ — De qué pestaña viene el clic. Vacío = `CARTERA`.
+  - `CARTERA` Mi Cartera Activa · `ASIGNADA` Cuentas Recién Asignadas
+
+  **`IdAsignacion`** · INTEGER · ❌ — Solo con `Vista=ASIGNADA`: la asignación del renglón. Si no viene, se usa la asignación vigente del cliente.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Ventas/TodoTM/Actividad/WhatsApp?IdUser=olds&IdCliente=56677&Vista=CARTERA
+  GET .../Ventas/TodoTM/Actividad/WhatsApp?IdUser=olds&IdCliente=38994&Vista=ASIGNADA&IdAsignacion=8
+  ```
+
+  Clientes con datos en DEV (.14, corte 08/12/2026, periodo 01/12/2026 al 08/12/2026):
+
+  - `56677` ASESORIAS ACADEMICAS SAN PEDRO (MLO) — 5 conversaciones
+  - `37046` COMERCIALIZADORA DELSA (MLO) — 5 conversaciones
+  - `55620` MARITZA DEYANIRA GONZALEZ TORRES (11T) — 5 conversaciones
+  - `57502` SANDY VAZQUEZ CORONADO (MLA) — 3 llamadas, 2 correos y 2 WhatsApp (sirve para los 3 servicios)
+  - `38994` FABERCON, asignación `8` (Recién Asignadas, cuenta R) — ejemplo de la vista ASIGNADA. En .14 su contador está en 0 porque el proceso nocturno de Asignadas no ha corrido desde que se asignó (11/12/2026); el periodo va de la fecha de asignación a ayer
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "2 conversacion(es) de WhatsApp del 01/12/2026 al 16/12/2026.",
+      "dsActWhatsApp": {
+        "dsActWhatsApp": {
+          "ttWACte": [{
+            "IdCliente": 31564, "RazonSocial": "PAPELERIA EL SOL SA DE CV", "RFC": "PSO010101AB1",
+            "Segmento": "05", "Telefono1": "8112345678", "Telefono2": "", "Telefono3": "",
+            "Correo": "compras@elsol.com", "IdVendedor": "5477", "Vendedor": "FLOR LOPEZ CRUZ",
+            "IdUbiVta": "MLO", "Vista": "CARTERA", "IdAsignacion": 0,
+            "FecIni": "2026-12-01", "FecFin": "2026-12-16", "Contador": 2, "Registros": 2,
+            "FecUltima": "2026-12-12T17:03:44.000", "Entrantes": 1, "Salientes": 1, "Respondidas": 2,
+            "Mensajes": 27, "DuracionTot": 2140, "DuracionTotTxt": "00:35:40", "Agentes": 1
+          }],
+          "ttWA": [
+            { "Renglon": 1, "Fecha": "2026-12-12", "Hora": "17:03:44",
+              "FecInicio": "2026-12-12T17:03:44.000", "FecFin": "2026-12-12T17:31:02.000",
+              "Duracion": 1638, "DuracionTxt": "00:27:18",
+              "Agente": "agente07", "IdVendedor": "5477", "Vendedor": "FLOR LOPEZ CRUZ", "EsVendedorCte": true,
+              "Telefono": "8112345678", "Entrante": true, "Respondida": true,
+              "FecPrimResp": "2026-12-12T17:05:10.000", "TRespProm": 95,
+              "Mensajes": 19, "MsjCliente": 9, "MsjAgente": 8, "MsjBot": 2,
+              "Campana": "Ventas MLO", "Transferida": false, "DestTransfer": "", "IdConv": "8f3a..." },
+            { "Renglon": 2, "Fecha": "2026-12-04", "Hora": "10:12:09",
+              "FecInicio": "2026-12-04T10:12:09.000", "FecFin": "2026-12-04T10:20:31.000",
+              "Duracion": 502, "DuracionTxt": "00:08:22",
+              "Agente": "agente07", "IdVendedor": "5477", "Vendedor": "FLOR LOPEZ CRUZ", "EsVendedorCte": true,
+              "Telefono": "8112345678", "Entrante": false, "Respondida": true,
+              "FecPrimResp": "2026-12-04T10:14:40.000", "TRespProm": 60,
+              "Mensajes": 8, "MsjCliente": 3, "MsjAgente": 5, "MsjBot": 0,
+              "Campana": "Ventas MLO", "Transferida": false, "DestTransfer": "", "IdConv": "7c21..." }
+          ]
+        }
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se pudo consultar (validación o error).
+  **`Respuesta`** · STRING — Total y periodo. También avisa si el detalle no cuadra con el contador, si el periodo va vacío o si el cliente no tiene un teléfono válido.
+
+  ### Encabezado (`ttWACte`) — un registro
+
+  **`IdCliente`** · INTEGER — Cliente.
+  **`RazonSocial`** · STRING — Razón social.
+  **`RFC`** · STRING — RFC.
+  **`Segmento`** · STRING — `Cliente.Id-Segmento`.
+  **`Telefono1`** · STRING — `Cliente.Tel1` (con estos teléfonos se relacionan las conversaciones).
+  **`Telefono2`** · STRING — `Cliente.Tel2`.
+  **`Telefono3`** · STRING — `Cliente.Tel3`.
+  **`Correo`** · STRING — `Cliente.e-mail`.
+  **`IdVendedor`** · STRING — Vendedor del cliente.
+  **`Vendedor`** · STRING — Nombre del vendedor del cliente.
+  **`IdUbiVta`** · STRING — Grupo de la cartera o de la asignación.
+  **`Vista`** · STRING — `CARTERA` o `ASIGNADA`.
+  **`IdAsignacion`** · INTEGER — Asignación usada (`0` en CARTERA).
+  **`FecIni`** · DATE — Inicio del periodo.
+  **`FecFin`** · DATE — Fin del periodo (corte).
+  **`Contador`** · INTEGER — Número que muestra el grid.
+  **`Registros`** · INTEGER — Conversaciones en el detalle (debe ser igual a `Contador`).
+  **`FecUltima`** · DATETIME — Inicio de la conversación más reciente.
+  **`Entrantes`** · INTEGER — Conversaciones que inició el cliente.
+  **`Salientes`** · INTEGER — Conversaciones que inició el agente.
+  **`Respondidas`** · INTEGER — Conversaciones que respondió un agente.
+  **`Mensajes`** · INTEGER — Mensajes totales del periodo.
+  **`DuracionTot`** · INTEGER — Duración total en segundos.
+  **`DuracionTotTxt`** · STRING — Duración total `hh:mm:ss`.
+  **`Agentes`** · INTEGER — Agentes distintos que lo atendieron.
+
+  ### Detalle (`ttWA`) — más reciente primero
+
+  **`Renglon`** · INTEGER — `1` = la conversación más reciente.
+  **`Fecha`** · DATE — Fecha de la conversación.
+  **`Hora`** · STRING — Hora de inicio `hh:mm:ss`.
+  **`FecInicio`** · DATETIME — Inicio de la conversación.
+  **`FecFin`** · DATETIME — Fin de la conversación.
+  **`Duracion`** · INTEGER — Duración en segundos.
+  **`DuracionTxt`** · STRING — Duración `hh:mm:ss`.
+  **`Agente`** · STRING — Agente de InConcert (extensión) que la atendió.
+  **`IdVendedor`** · STRING — Vendedor del agente (el guardado en la carga o `Vendedor.Id-Inconcert`).
+  **`Vendedor`** · STRING — Nombre del vendedor del agente.
+  **`EsVendedorCte`** · BOOLEAN — `true` = la atendió el vendedor del cliente.
+  **`Telefono`** · STRING — Teléfono del cliente (últimos 10 dígitos).
+  **`Entrante`** · BOOLEAN — `true` = la inició el cliente; `false` = la inició el agente.
+  **`Respondida`** · BOOLEAN — `true` = la respondió un agente.
+  **`FecPrimResp`** · DATETIME — Primera respuesta del agente.
+  **`TRespProm`** · INTEGER — Tiempo promedio de respuesta del agente, en segundos.
+  **`Mensajes`** · INTEGER — Mensajes totales.
+  **`MsjCliente`** · INTEGER — Mensajes del cliente.
+  **`MsjAgente`** · INTEGER — Mensajes del agente.
+  **`MsjBot`** · INTEGER — Mensajes del bot.
+  **`Campana`** · STRING — Campaña de InConcert.
+  **`Transferida`** · BOOLEAN — `true` = se transfirió.
+  **`DestTransfer`** · STRING — A quién se transfirió.
+  **`IdConv`** · STRING — Id de la conversación en InConcert.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - Mismas validaciones y periodos que el detalle de Llamadas:
+    - `CARTERA` = del día 1 del mes en curso al corte.
+    - `ASIGNADA` = de la fecha de asignación al corte de la asignación.
+  - **Qué entra (la misma regla del contador):**
+    - Las conversaciones de WhatsApp de InConcert del periodo cuyo teléfono (últimos 10 dígitos) es Tel1, Tel2 o Tel3 del cliente.
+    - Entran las atendidas por **cualquier agente**: por eso se regresan el agente, su vendedor y `EsVendedorCte`.
+    - Cada conversación cuenta 1.
+  - **No se guarda el texto de los mensajes**, solo los datos de la conversación que entrega InConcert.
+  - **Teléfonos:** si el teléfono del cliente trae guiones, espacios o tiene menos de 10 dígitos, no se relaciona; el proceso nocturno aplica la misma regla. Si ninguno de sus teléfonos es válido, el detalle va vacío y `Respuesta` lo avisa.
+  - **Contador vs. detalle:** se relaciona con los teléfonos actuales del cliente. Si se cambiaron después del corte, el detalle puede no cuadrar con el contador; `Respuesta` lo avisa y la siguiente corrida nocturna lo iguala.
+  - Solo lectura: no graba nada.
+
+  ---
+
+  ## 10. Relacionados
+
+  - `GET /Ventas/TodoTM/Cartera` · `GET /Ventas/TodoTM/Asignadas` — contador `WhatsApp`.
+  - `GET /Ventas/TodoTM/Actividad/Llamadas` · `GET /Ventas/TodoTM/Actividad/Correos`.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -18,9 +18,13 @@ docs:
     | 🚫 No Molestar: lista de motivos | 4 Catalogo No Molestar |
     | 🚫 No Molestar: guardar | 5 No Molestar |
     | Quitar No Molestar (no lo pide el SRS) | 6 Reactiva No Molestar |
+    | 📞 Clic en Llamadas: detalle | 7 Actividad Llamadas |
+    | ✉ Clic en Correos: detalle | 8 Actividad Correos |
+    | 💬 Clic en WhatsApp: detalle | 9 Actividad WhatsApp |
 
     - Meta, Avance y Prioridad los calcula el front con lo que trae Cartera.
-    - 📞 💬 📄 (Llamadas, WhatsApp, Cotizaciones) solo muestran el número de Cartera; no llaman a ningún servicio de registro. El +1 de Cotización lo pinta el front cuando el alta de cotización responde OK.
+    - 📞 ✉ 💬 Al dar clic en el número se abre el detalle (7, 8 y 9) con `Vista=CARTERA`: mismo periodo del contador (del 1o del mes al corte) y el cliente arriba.
+    - 📄 Cotizaciones y Pedidos abren los modales de consulta que ya existen. El +1 de Cotización lo pinta el front cuando el alta de cotización responde OK.
 
     ---
     **Desarrollado por:** SIS10 - JASS
