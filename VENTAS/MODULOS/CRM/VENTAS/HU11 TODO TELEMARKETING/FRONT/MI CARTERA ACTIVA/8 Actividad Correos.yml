@@ -16,10 +16,6 @@ http:
     - name: Vista
       value: CARTERA
       type: query
-    - name: IdAsignacion
-      value: ""
-      type: query
-      disabled: true
   auth: inherit
 
 settings:
@@ -37,7 +33,7 @@ docs: |
   ## 1. Título del Servicio
 
   **Detalle de Correos (clic en el contador ✉️ del grid)**
-  Detalle de los correos que se cuentan en la columna de Correos de **Mi Cartera Activa** o de **Cuentas Recién Asignadas** para el cliente del renglón. Arriba trae los datos del cliente, el periodo, el contador del grid y un resumen. Abajo trae cada correo con quién lo envió, fecha, hora, a qué correo del cliente y el asunto.
+  Detalle de los correos que se cuentan en la columna de Correos de **Mi Cartera Activa** para el cliente del renglón. Arriba trae los datos del cliente, el periodo, el contador del grid y un resumen. Abajo trae cada correo con quién lo envió, fecha, hora, a qué correo del cliente y el asunto.
   Programa: `todotmactividad.p` · Procedimiento: `leeCorreos` · Ticket 4371.
 
   ---
@@ -64,10 +60,7 @@ docs: |
 
   **`IdUser`** · STRING · ✅ — Usuario que consulta. Debe ser un vendedor activo (`Vendedor.Iniciales`).
   **`IdCliente`** · INTEGER · ✅ — Cliente del renglón del grid.
-  **`Vista`** · STRING · ❌ — De qué pestaña viene el clic. Vacío = `CARTERA`.
-  - `CARTERA` Mi Cartera Activa · `ASIGNADA` Cuentas Recién Asignadas
-
-  **`IdAsignacion`** · INTEGER · ❌ — Solo con `Vista=ASIGNADA`: la asignación del renglón. Si no viene, se usa la asignación vigente del cliente.
+  **`Vista`** · STRING · ✅ — Siempre `CARTERA` (Mi Cartera Activa). Es el único valor que acepta.
 
   ---
 
@@ -81,7 +74,6 @@ docs: |
 
   ```
   GET .../Ventas/TodoTM/Actividad/Correos?IdUser=olds&IdCliente=34483&Vista=CARTERA
-  GET .../Ventas/TodoTM/Actividad/Correos?IdUser=olds&IdCliente=38994&Vista=ASIGNADA&IdAsignacion=8
   ```
 
   Clientes con datos en DEV (.14, corte 08/12/2026, periodo 01/12/2026 al 08/12/2026):
@@ -89,7 +81,6 @@ docs: |
   - `34483` PAPELES Y CONSUMIBLES DEL NORTE (MLO) — 42 correos
   - `37846` ANA LUCIA FLORES LUGO (MLA) — 17 correos
   - `57502` SANDY VAZQUEZ CORONADO (MLA) — 3 llamadas, 2 correos y 2 WhatsApp (sirve para los 3 servicios)
-  - `38994` FABERCON, asignación `8` (Recién Asignadas, cuenta R) — ejemplo de la vista ASIGNADA. En .14 su contador está en 0 porque el proceso nocturno de Asignadas no ha corrido desde que se asignó (11/12/2026); el periodo va de la fecha de asignación a ayer
 
   ---
 
@@ -106,7 +97,7 @@ docs: |
             "IdCliente": 31564, "RazonSocial": "PAPELERIA EL SOL SA DE CV", "RFC": "PSO010101AB1",
             "Segmento": "05", "Telefono1": "8112345678", "Telefono2": "", "Telefono3": "",
             "Correo": "compras@elsol.com", "IdVendedor": "5477", "Vendedor": "FLOR LOPEZ CRUZ",
-            "IdUbiVta": "MLO", "Vista": "CARTERA", "IdAsignacion": 0,
+            "IdUbiVta": "MLO", "Vista": "CARTERA",
             "FecIni": "2026-12-01", "FecFin": "2026-12-16", "Contador": 2, "Registros": 2,
             "FecUltima": "2026-12-14T09:15:02.000", "Remitentes": 2, "Destinatarios": 1
           }],
@@ -145,9 +136,8 @@ docs: |
   **`Correo`** · STRING — `Cliente.e-mail` (con estos correos se relacionan los envíos).
   **`IdVendedor`** · STRING — Vendedor del cliente.
   **`Vendedor`** · STRING — Nombre del vendedor del cliente.
-  **`IdUbiVta`** · STRING — Grupo de la cartera o de la asignación.
-  **`Vista`** · STRING — `CARTERA` o `ASIGNADA`.
-  **`IdAsignacion`** · INTEGER — Asignación usada (`0` en CARTERA).
+  **`IdUbiVta`** · STRING — Grupo de la cartera.
+  **`Vista`** · STRING — Siempre `CARTERA`.
   **`FecIni`** · DATE — Inicio del periodo.
   **`FecFin`** · DATE — Fin del periodo (corte).
   **`Contador`** · INTEGER — Número que muestra el grid.
@@ -173,9 +163,7 @@ docs: |
 
   ## 9. Reglas y Validaciones
 
-  - Mismas validaciones y periodos que el detalle de Llamadas:
-    - `CARTERA` = del día 1 del mes en curso al corte.
-    - `ASIGNADA` = de la fecha de asignación al corte de la asignación.
+  - Mismas validaciones y periodo que el detalle de Llamadas: `Vista=CARTERA` obligatoria; periodo del día 1 del mes en curso al corte.
   - **Qué entra (la misma regla del contador):**
     - Correos que salieron por la cola de correo a una dirección del cliente (`Cliente.e-mail`; si trae varias, cuenta cada una). Los guarda el proceso nocturno.
     - Los destinatarios `@adosa.com.mx` no cuentan.
@@ -188,7 +176,7 @@ docs: |
 
   ## 10. Relacionados
 
-  - `GET /Ventas/TodoTM/Cartera` · `GET /Ventas/TodoTM/Asignadas` — contador `Correos`.
+  - `GET /Ventas/TodoTM/Cartera` — grid de Mi Cartera Activa (contador `Correos`).
   - `GET /Ventas/TodoTM/Actividad/Llamadas` · `GET /Ventas/TodoTM/Actividad/WhatsApp`.
 
   ---
