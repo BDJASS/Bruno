@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8810/RestADOSA3/rest/RestADOSA/articulos2?sDescr=MARCATEXTOS
+  url: http://192.0.1.9:8810/RestADOSA3/rest/RestADOSA/articulos2?sDescr=CUADERNO
   params:
     - name: sDescr
-      value: MARCATEXTOS
+      value: CUADERNO
       type: query
     - name: IdArticulo
       value: "021118"

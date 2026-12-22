@@ -146,7 +146,8 @@ docs: |
 
   - **Quién:** cualquier vendedor activo puede asignarse cuentas. Asignar a **otro** vendedor solo Gerente de Ventas o Coordinador de TeleMarketing (SRS J131).
   - El vendedor destino debe estar activo y su ubicación tener Bolsa de Trabajo (`MLO, MLA, MFR, 11T, 12T, ESP`).
-  - **Por cuenta** (cada una en su propia transacción, el resto sigue): debe seguir en la Bolsa; sin asignación vigente; sin No Molestar; una cuenta **R** solo a un vendedor de su misma ubicación.
+  - **Por cuenta** (cada una en su propia transacción, el resto sigue): debe seguir en la Bolsa; sin asignación vigente; sin No Molestar.
+  - **Ubicación de la cuenta R:** cuando el vendedor se la asigna a sí mismo, solo cuentas R de **su** ubicación. El **Gerente y las Coordinadoras** (asignar a otro vendedor) pueden asignarla a un vendedor de **cualquier** ubicación con Bolsa (desde 2026-12-08); la asignación queda con la ubicación del vendedor que la recibe.
   - **Plazo:** parámetro `TodoTM-Asig-DiasPlazo` (3 días hábiles, lunes a viernes, sin festivos). Se guarda en la asignación con su `FecVence`; cambiar el parámetro no altera las ya hechas.
   - Guarda la foto de la Bolsa (última compra, montos, meses sin comprar, contacto) y cuántas veces se ha asignado la cuenta.
   - Una cuenta **N** queda con `DatosCompletos = no`: su actividad no cuenta en los KPI hasta ligar el alta de cliente (`PUT /Ventas/TodoTM/LigaCliente`).

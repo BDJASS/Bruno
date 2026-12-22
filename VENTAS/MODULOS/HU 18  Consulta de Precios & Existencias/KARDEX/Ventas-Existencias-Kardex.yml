@@ -1,0 +1,268 @@
+info:
+  name: /Ventas/Existencias/Kardex
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Existencias/Kardex?IdArticulo=002741&IdColor=0&IdAlm=02B&FecIni=2026-11-01&FecFin=2026-11-27&IdUser=jpom
+  params:
+    - name: IdArticulo
+      value: "002741"
+      type: query
+    - name: IdColor
+      value: "0"
+      type: query
+    - name: IdAlm
+      value: 02B
+      type: query
+    - name: FecIni
+      value: 2026-11-01
+      type: query
+    - name: FecFin
+      value: 2026-11-27
+      type: query
+    - name: IdUser
+      value: jpom
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Kardex del Artículo por Almacén
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Kardex (Ventas / Existencias / Kardex)**
+  Dado un artículo, color y almacén, más un rango de fechas, devuelve el **Kardex**: saldo inicial, un renglón por movimiento de inventario con su saldo acumulado y los totales de entradas y salidas por concepto. Es la misma consulta que en terminal se abre con **F6** sobre un renglón de la consulta de existencias.
+  Lo usa AdCorex › Ventas › Precio Artículos › modal **Detalle del Artículo** › sección **Existencias por Ubicación** (botón *Kardex*).
+  Programa servidor: `artkardex.p` · Procedimiento: `leeKardex`.
+
+  > Creado 2026-12-21 (ticket 4147). Consumo en AdCorex: ticket de front 4300.
+  > Servicios hermanos de la misma sección: `artcomprometido-MercanciaComprometida.md`, `artporrecibirinterno-MercanciaPorRecibirInterno.md`, `artporrecibirprov-MercanciaPorRecibirProv.md`, `artdiasmov-DiasSinMovimiento.md`.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Existencias/Kardex
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional · **Todos son obligatorios: no enviar nulos ni vacíos.**
+
+  **`IdArticulo`** · STRING · ✅ — Código del artículo (debe existir)
+  **`IdColor`** · STRING · ✅ — Color del renglón seleccionado (entero ≥ 0)
+  - `0` = artículo sin color
+  **`IdAlm`** · STRING · ✅ — Almacén del renglón seleccionado (debe existir)
+  - Ej: `02B`, `03A`
+  **`FecIni`** · STRING · ✅ — Fecha inicial, formato `AAAA-MM-DD`
+  - Se acepta sufijo de hora (`2026-11-01T00:00:00`); se toma solo la fecha
+  **`FecFin`** · STRING · ✅ — Fecha final, formato `AAAA-MM-DD` (mayor o igual a `FecIni`)
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la consulta
+
+  > **Valores por defecto en pantalla (igual que terminal):** la primera vez `FecIni` = `FecFin` = **hoy**; después se proponen las últimas fechas que capturó el usuario mientras siga en el modal. El front los controla; el servicio siempre recibe las dos fechas.
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Método `GET`.
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor                                  |
+  |----------------|----------------------------------------|
+  | `Accept`       | `application/json`                     |
+  | `Content-Type` | `application/json` *(opcional en GET)* |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET .../Ventas/Existencias/Kardex?IdArticulo=002741&IdColor=0&IdAlm=02B&FecIni=2026-11-01&FecFin=2026-11-27&IdUser=jass
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Consulta generada.",
+      "dsKardex": {
+        "dsKardex": {
+          "ttKardexEnc": [
+            {
+              "IdAlm": "02B",
+              "Almacen": "BODEGA CEDIS",
+              "IdArticulo": "002741",
+              "ArtDescr": "BOND BLANCO SCRIBE ECOLOGICO 21.5 X 28 CMS. CARTA 75 GM",
+              "IdColor": 0,
+              "ColorAbrev": "",
+              "Minimo": 0.0,
+              "Maximo": 0.0,
+              "UMI": "PAQ",
+              "CPM": 5499.0,
+              "UDC": "CO/10",
+              "EquivUDC": 10.0,
+              "FecIni": "2026-11-01",
+              "FecFin": "2026-11-27"
+            }
+          ],
+          "ttKardexMov": [
+            {
+              "Seq": 1, "Tipo": "S.Inicial", "Folio": "", "Marca": "", "FecReg": null,
+              "Entradas": 0.0, "Salidas": 0.0, "Pres": "", "SaldoUMI": 3500.0,
+              "Descripcion": "", "Resaltar": false
+            },
+            {
+              "Seq": 2, "Tipo": "sVtaCP", "Folio": "2004511", "Marca": "*", "FecReg": "2026-11-03",
+              "Entradas": 0.0, "Salidas": 120.0, "Pres": "PAQ", "SaldoUMI": 3380.0,
+              "Descripcion": "PAPELERIA DEL NORTE SA DE Fac:", "Resaltar": true
+            },
+            {
+              "Seq": 3, "Tipo": "eRecibo", "Folio": "R105522", "Marca": "", "FecReg": "2026-11-10",
+              "Entradas": 400.0, "Salidas": 0.0, "Pres": "PAQ", "SaldoUMI": 3780.0,
+              "Descripcion": "Fact: A-8812 Prov: 2084 BIO PAPPEL, S.A. DE", "Resaltar": false
+            }
+          ],
+          "ttKardexTot": [
+            {
+              "CanEComp": 400.0, "OpEComp": 1, "CanSVta": 120.0, "OpSVta": 1,
+              "CanETrasp": 0.0, "OpETrasp": 0, "CanSTrasp": 0.0, "OpSTrasp": 0,
+              "CanEAjuste": 0.0, "OpEAjuste": 0, "CanSAjuste": 0.0, "OpSAjuste": 0,
+              "CanEOtros": 0.0, "OpEOtros": 0, "CanSOtros": 0.0, "OpSOtros": 0,
+              "CanETotal": 400.0, "OpETotal": 1, "CanSTotal": 120.0, "OpSTotal": 1
+            }
+          ]
+        }
+      }
+    }
+  }
+  ```
+
+  Sin movimientos y sin existencia registrada en el almacén (no es error):
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "No existen movimientos del articulo en el almacen 02B.",
+      "dsKardex": { "dsKardex": { "ttKardexEnc": [ { "...": "..." } ], "ttKardexMov": [], "ttKardexTot": [ { "...": 0 } ] } }
+    }
+  }
+  ```
+
+  ### Campos de `ttKardexEnc` (1 registro — encabezado)
+
+  **`IdAlm`** · STRING — Almacén consultado
+  **`Almacen`** · STRING — Nombre del almacén
+  **`IdArticulo`** · STRING — Código del artículo
+  **`ArtDescr`** · STRING — Descripción del artículo
+  **`IdColor`** · INTEGER — Color consultado
+  **`ColorAbrev`** · STRING — Abreviatura del color (vacío si no tiene)
+  **`Minimo`** · DECIMAL — Mínimo del artículo en el almacén (en UMI)
+  **`Maximo`** · DECIMAL — Máximo del artículo en el almacén (en UMI)
+  **`UMI`** · STRING — Presentación de la unidad mínima de inventario
+  **`CPM`** · DECIMAL — Consumo promedio mensual de los últimos 180 días (mismo cálculo que terminal)
+  **`UDC`** · STRING — Presentación de compra con el proveedor principal
+  **`EquivUDC`** · DECIMAL — Equivalencia de la UDC en UMI
+  **`FecIni`** · DATE — Fecha inicial consultada
+  **`FecFin`** · DATE — Fecha final consultada
+
+  ### Campos de `ttKardexMov` (saldo inicial + 1 registro por movimiento, en orden)
+
+  **`Seq`** · INTEGER — Orden de despliegue (1 = saldo inicial)
+  **`Tipo`** · STRING — Concepto del movimiento (`S.Inicial`, `sVtaCF`, `sVtaCR`, `sVtaCP`, `eRecibo`, `eXComp`, `sTrasp`, `eTrasp`, `sAjust`, `eAjust`, `eDevCl`, `sCanc`, `eCanc`, …)
+  **`Folio`** · STRING — Referencia del documento (factura, pedido, recibo, traspaso, ajuste…)
+  **`Marca`** · STRING — `*` = venta de pedido sin factura, o recibo sin entrada de compra; vacío en los demás
+  **`FecReg`** · DATE — Fecha del movimiento (nulo en el saldo inicial)
+  **`Entradas`** · DECIMAL — Cantidad en la presentación del movimiento; negativa si es cancelación de una entrada; `0` si no es entrada
+  **`Salidas`** · DECIMAL — Cantidad en la presentación del movimiento; negativa si es cancelación de una salida; `0` si no es salida
+  **`Pres`** · STRING — Presentación del movimiento
+  **`SaldoUMI`** · DECIMAL — Saldo acumulado en UMI después del movimiento
+  **`Descripcion`** · STRING — "Más información" de terminal: cliente y factura, proveedor, empleado, origen o destino del traspaso, comentario del ajuste, y quién canceló cuando aplica
+  **`Resaltar`** · BOOLEAN — `true` = salida por venta que no cuenta para máximos y mínimos (en terminal se pinta resaltada)
+
+  ### Campos de `ttKardexTot` (1 registro — totales del rango)
+
+  **`CanEComp`** / **`OpEComp`** · DECIMAL / INTEGER — Entradas por compra (EC y recibos) y su número de operaciones
+  **`CanSVta`** / **`OpSVta`** · DECIMAL / INTEGER — Salidas por venta
+  **`CanETrasp`** / **`OpETrasp`** · DECIMAL / INTEGER — Entradas por traspaso
+  **`CanSTrasp`** / **`OpSTrasp`** · DECIMAL / INTEGER — Salidas por traspaso
+  **`CanEAjuste`** / **`OpEAjuste`** · DECIMAL / INTEGER — Entradas por ajuste
+  **`CanSAjuste`** / **`OpSAjuste`** · DECIMAL / INTEGER — Salidas por ajuste
+  **`CanEOtros`** / **`OpEOtros`** · DECIMAL / INTEGER — Otras entradas
+  **`CanSOtros`** / **`OpSOtros`** · DECIMAL / INTEGER — Otras salidas
+  **`CanETotal`** / **`OpETotal`** · DECIMAL / INTEGER — Total de entradas
+  **`CanSTotal`** / **`OpSTotal`** · DECIMAL / INTEGER — Total de salidas
+
+  > Cantidades de totales en UMI, igual que en terminal (las salidas se muestran en positivo).
+
+  ---
+
+  ## 9. Validaciones del Servicio
+
+  | Condición | Comportamiento |
+  |-----------|----------------|
+  | `IdUser` vacío o nulo | `IdError: true` — `"Se requiere el usuario (IdUser)."` |
+  | `IdArticulo` vacío o nulo | `IdError: true` — `"Se requiere el articulo."` |
+  | `IdColor` vacío o nulo | `IdError: true` — `"Se requiere el color del articulo."` |
+  | `IdColor` no numérico o negativo | `IdError: true` — `"Numero de color invalido."` |
+  | `IdAlm` vacío o nulo | `IdError: true` — `"Se requiere el almacen."` |
+  | `FecIni` vacía o nula | `IdError: true` — `"Se requiere la fecha inicial."` |
+  | `FecIni` con otro formato o fecha inexistente (ej. `2026-02-30`) | `IdError: true` — `"La fecha inicial no es valida. Use el formato AAAA-MM-DD."` |
+  | `FecFin` vacía o nula | `IdError: true` — `"Se requiere la fecha final."` |
+  | `FecFin` con otro formato o fecha inexistente | `IdError: true` — `"La fecha final no es valida. Use el formato AAAA-MM-DD."` |
+  | `FecIni` mayor que `FecFin` | `IdError: true` — `"La fecha inicial no puede ser mayor a la fecha final."` |
+  | Artículo no existe | `IdError: true` — `"El articulo NNNNNN no existe."` |
+  | Almacén no existe | `IdError: true` — `"El almacen XXX no existe."` |
+  | Sin movimientos ni existencia en el almacén | `IdError: false` — `"No existen movimientos del articulo en el almacen XXX."`, `ttKardexMov` vacío |
+
+  > No hay tope de rango de fechas (igual que terminal).
+
+  ---
+
+  ## 10. Observaciones Técnicas
+
+  1. **Por renglón:** el Kardex es por **almacén + artículo + color**. El front envía los datos del renglón seleccionado en *Existencias por Ubicación*, igual que *Mercancía Comprometida*.
+  2. **Lectura por índice:** se leen solo los movimientos del rango por el índice artículo + color + almacén + fecha + folio. Terminal recorría todo el historial del artículo; el orden (fecha, folio) y el resultado son los mismos.
+  3. **Saldo inicial:** existencia antes del primer movimiento del rango. Si no hay movimientos en el rango: existencia del último movimiento anterior; si no, la del primero posterior; si no, existencia + comprometido del almacén. Sin nada de eso responde "No existen movimientos".
+  4. **No incluido respecto a terminal:**
+     - Opción **Detalle** (abre la pantalla de cada tipo de movimiento): no incluida en esta versión.
+     - Opción **Imprime**: se resuelve en el front (exportar).
+     - Consulta en **bases históricas** para la descripción de pedidos antiguos (más de 180 días que ya no están en la base viva): no se hace; `Descripcion` queda vacía en esos casos (acordado con PM).
+     - Importes de venta: terminal los calcula pero no los muestra; no se calculan.
+  5. **Quién canceló:** se busca la cancelación del movimiento por índice (tipo de movimiento + referencia) en lugar del barrido completo que hacía terminal; se obtiene el mismo registro.
+  6. **Ñ:** `Almacen`, `ArtDescr` y `Descripcion` salen con la corrección de la Ñ (`FixEnie`).
+  7. **Binding** en `resourceModel.xml`, `artkardex.pidl` y `adapters.pamf`.
+
+  ---
+
+  **Desarrollado por:** SIS10 - JASS

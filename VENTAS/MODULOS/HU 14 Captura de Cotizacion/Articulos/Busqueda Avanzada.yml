@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Articulos/BusquedaAvanzada?IdArticulo=153086
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Articulos/BusquedaAvanzada?sDescr=BOND BLANCO
   params:
+    - name: sDescr
+      value: BOND BLANCO
+      type: query
     - name: IdArticulo
       value: "153086"
-      type: query
-    - name: sDescr
-      value: aire comprimido
       type: query
       disabled: true
     - name: IdMarca
@@ -48,6 +48,7 @@ docs: |
 
   **Búsqueda Avanzada de Artículos (Catálogo)**
   Devuelve un listado de artículos filtrado por múltiples criterios (código, familia, grupo, marca, proveedor, modelo, descripción, genérico, medidas y peso). Regresa por artículo: `IdArticulo`, `Descr`, `IdTipoArt`, `TpoCorte`, `Modelo` y —desde el **ticket 3304**— `Exist`, `UMI` y `PrecioMay`.
+  Desde el **ticket 4354** la lista llega **ya ordenada** por tipo de papel y gramaje (ver sección 10); la pantalla solo debe respetar el orden recibido.
   Programa: `articulo3_p.p` · Procedimiento: `leeArticulos`.
 
   ---
@@ -84,7 +85,7 @@ docs: |
 
   **`sModelo`** · STRING · ❌ — Búsqueda tipo "contiene" sobre el Modelo.
 
-  **`sDescr`** · STRING · ❌ — Búsqueda tipo "contiene" sobre la Descripción. Los espacios se tratan como comodín (`"PAPEL BOND"` → `*PAPEL*BOND*`). Además dispara la búsqueda por sinónimos (`ArtSinon`).
+  **`sDescr`** · STRING · ❌ — Búsqueda tipo "contiene" sobre la Descripción. Los espacios se tratan como comodín (`"PAPEL BOND"` → `*PAPEL*BOND*`). Además dispara la búsqueda por palabras sinónimas (`Sinon`).
 
   **`sGenerico`** · STRING · ❌ — Búsqueda tipo "contiene" sobre el Genérico.
 
@@ -121,12 +122,17 @@ docs: |
 
   ```json
   {
-    "IdError": false,
-    "Respuesta": "Consulta generada.",
-    "ttArticulo": [
-      { "IdArticulo": "10045", "Descr": "PAPEL BOND BLANCO 75 GMS. 57 X 87 CMS.", "IdTipoArt": "P", "TpoCorte": 1, "Modelo": "", "Exist": 1250, "UMI": "PZA", "PrecioMay": 2.35 },
-      { "IdArticulo": "10046", "Descr": "PAPEL BOND BLANCO 90 GMS. CARTA", "IdTipoArt": "P", "TpoCorte": 0, "Modelo": "", "Exist": 340, "UMI": "PQT", "PrecioMay": 78.9 }
-    ]
+    "response": {
+      "IdError": false,
+      "Respuesta": "Consulta generada.",
+      "ttArticulo": {
+        "ttArticulo": [
+          { "IdArticulo": "153031", "Descr": "BOND BLANCO 56 GMS. 57 X 87 CMS. COSMO 28 KGS. BCO.92%", "IdTipoArt": "A", "TpoCorte": 0, "Modelo": "", "Exist": 1250.0, "UMI": "PAQ", "PrecioMay": 100.0 },
+          { "IdArticulo": "153050", "Descr": "BOND BLANCO 60 GMS. 57 X 87 CMS. ECLIPSE  30 KGS. BCO.92%", "IdTipoArt": "A", "TpoCorte": 0, "Modelo": "", "Exist": 340.0, "UMI": "PAQ", "PrecioMay": 100.0 },
+          { "IdArticulo": "002741", "Descr": "BOND BLANCO 75 GMS. 21.5 X 28 CMS. SCRIBE ECOLOGICO CARTA C/500 BCO.93%", "IdTipoArt": "A", "TpoCorte": 0, "Modelo": "ECOLOGICO", "Exist": 52521.0, "UMI": "PAQ", "PrecioMay": 76.72 }
+        ]
+      }
+    }
   }
   ```
 
@@ -136,7 +142,7 @@ docs: |
 
   ## 9. Campos de la Respuesta
 
-  **`ttArticulo`** — arreglo de artículos que cumplen los filtros:
+  **`ttArticulo`** — arreglo de artículos que cumplen los filtros, ya ordenado (viene dentro de `response.ttArticulo.ttArticulo`):
 
   **`IdArticulo`** · CHARACTER — Código del artículo.
   **`Descr`** · CHARACTER — Descripción del artículo (con el reacomodo de gramaje/medidas aplicado para papeles BOND, CUBIERTO, MULTICAPA, FOAMY y ADHESIVO).
@@ -157,10 +163,26 @@ docs: |
   - Todos los filtros numéricos (`IdArticulo`, `IdFamilia`, `IdGrupo`, `IdMarca`, `IdProv`) deben ser numéricos; si vienen con un valor no numérico → `IdError = true` con un mensaje amigable (p. ej. `"Numero de articulo invalido."`).
   - Siempre se filtran únicamente artículos **activos** y con `Id-TipoArt <> 'U'`.
   - `IdGrupo` tiene prioridad sobre `IdFamilia`: si se envía grupo, la familia se ignora.
-  - Cuando se envía `sDescr`, además de la búsqueda directa por Descripción se ejecuta una segunda búsqueda por **sinónimos** (`ArtSinon`); los resultados se **deduplican** por `IdArticulo`.
+  - Cuando se envía `sDescr`, además de la búsqueda directa por Descripción se ejecuta una segunda búsqueda por **palabras sinónimas** (`Sinon`, p. ej. CUADERNO también trae LIBRETA); los resultados se **deduplican** por `IdArticulo`.
   - La `Descr` se normaliza para papeles BOND BLANCO / BOND COLORES / CUBIERTO (reacomodo de gramaje, medidas y "CARTA") y se recompone para MULTICAPA (1C/2C), FOAMY y ADHESIVO.
   - **(Ticket 3304)** `Exist`, `UMI` y `PrecioMay` se resuelven con la misma presentación UMI por artículo; `PrecioMay` es precio de **lista** (sin cliente). Para el precio real por cliente usar el servicio de partidas `/Pedido/Captura/Partidas`.
+  - **(Ticket 4354)** El orden lo define el servicio; ver "Orden de los resultados".
   - Ante cualquier fallo la respuesta es amigable y `IdError = true`; el detalle técnico nunca se expone al front.
+
+  ### Orden de los resultados (Ticket 4354)
+
+  1. **Tipos con regla, primero:** descripciones que **empiezan** con `BOND BLANCO`, `BOND COLORES` o `CUBIERTO` (sin distinguir mayúsculas), en orden alfabético por tipo.
+  2. **Gramaje:** dentro de cada tipo, de menor a mayor **como número**: 56, 60, 75, 100, 120.
+  3. **Empates:** mismo gramaje → por `Descr` A→Z (y por `IdArticulo` si la descripción es idéntica).
+  4. **Sin gramaje:** al final de su tipo, por `Descr` A→Z.
+  5. **Demás artículos:** después de los tipos con regla, por `Descr` A→Z.
+
+  - El gramaje es el primer número, entero o decimal, seguido de espacio y de `GMS`, `GRMS`, `GR` o `G`, con o sin punto.
+  - El orden se calcula sobre la `Descr` que se devuelve (ya normalizada).
+  - Agregar un tipo de papel nuevo se hace solo en el servicio; las pantallas no cambian.
+  - No cambiaron la estructura de la respuesta, los filtros ni el número de resultados. Antes la lista salía por `IdArticulo`.
+
+  > **Front:** no reordenar la lista al recibirla (ticket asociado 4355); si la pantalla ordena por descripción como texto, se pierde el orden por gramaje.
 
   > **Nota:** a diferencia de los catálogos CRM, este endpoint **no** recibe `IdUser`; se registró solo con los filtros de búsqueda.
 

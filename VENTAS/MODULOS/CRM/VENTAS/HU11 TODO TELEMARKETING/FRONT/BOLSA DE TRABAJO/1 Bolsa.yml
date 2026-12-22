@@ -5,21 +5,19 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.9:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Bolsa?IdUser=flc
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/TodoTM/Bolsa?IdUser=FLC&Tipo=R&Orden=ULTIMA
   params:
     - name: IdUser
-      value: flc
+      value: FLC
+      type: query
+    - name: Tipo
+      value: R
+      type: query
+    - name: Orden
+      value: ULTIMA
       type: query
     - name: Busqueda
       value: ""
-      type: query
-      disabled: true
-    - name: Tipo
-      value: N
-      type: query
-      disabled: true
-    - name: Orden
-      value: MONTO
       type: query
       disabled: true
     - name: Pagina
@@ -126,13 +124,15 @@ docs: |
           "Correo": "compras@aceros.com", "Telefono": "8112345678",
           "FecUltCompra": "2025-03-14", "MontoUltCompra": 18500.00, "MontoTotal": 412000.00,
           "NumCompras": 22, "MesesSinComprar": 19, "PromCompra": 22888.89, "SinAlta": false,
-          "IdClase": 2, "TipoCliente": "CORPORATIVO" },
+          "IdClase": 2, "TipoCliente": "CORPORATIVO", "DiasSinComprar": 576,
+          "IdVendedor": "045", "Vendedor": "MARIA LOPEZ GARZA", "VendedorActivo": false, "EsPropio": false },
         { "Orden": 2, "Tipo": "N", "Llave": "PEMJ800101AB1", "IdCliente": 0, "RFC": "PEMJ800101AB1",
           "RazonSocial": "JUAN PEREZ MARTINEZ", "Segmento": "",
           "Correo": "", "Telefono": "8187654321",
           "FecUltCompra": "2026-08-02", "MontoUltCompra": 3200.00, "MontoTotal": 15700.00,
           "NumCompras": 6, "MesesSinComprar": 0, "PromCompra": 0.00, "SinAlta": true,
-          "IdClase": 0, "TipoCliente": "" }
+          "IdClase": 0, "TipoCliente": "", "DiasSinComprar": 70,
+          "IdVendedor": "", "Vendedor": "", "VendedorActivo": false, "EsPropio": false }
       ]
     }
   }
@@ -173,11 +173,18 @@ docs: |
   **`MontoUltCompra`** · DECIMAL — Monto del documento de la compra más reciente.
   **`MontoTotal`** · DECIMAL — `N` = monto total comprado en el periodo («Monto total de compra») · `R` = monto del periodo de promedio.
   **`NumCompras`** · INTEGER — Documentos que forman `MontoTotal`.
-  **`MesesSinComprar`** · INTEGER — Meses completos desde la última compra hasta el corte. `0` en `N`.
+  **`MesesSinComprar`** · INTEGER — Meses completos desde la última compra hasta el corte. `0` en `N`. Se conserva por compatibilidad; para la pantalla usar `DiasSinComprar`.
   **`PromCompra`** · DECIMAL — Promedio de compra (solo `R`).
   **`SinAlta`** · BOOLEAN — `true` = cliente no registrado: el front muestra la etiqueta «Sin Alta en Adosa». En `N` no hay vendedor, segmento ni tipo de cliente.
   **`IdClase`** · INTEGER — Clase del cliente (`Cliente.Id-ClaseCte`). Solo `R`; `0` en `N`.
   **`TipoCliente`** · STRING — «Tipo Cliente» del modal **Recuperación de Inactivos** (SRS F172) = descripción de la clase (`ClaseCte.Descr`). Solo `R`; vacío en `N` (SRS J172: no aplica a tipo 3) o si la clase no existe en el catálogo. El color del badge lo decide el front según la clase.
+  **`DiasSinComprar`** · INTEGER — Días desde la última compra hasta el corte (`FecCorte − FecUltCompra`). Aplica a `R` y `N`. Es el dato para «Sin compra reciente» (ticket 4417: el tiempo sin comprar se muestra en días, no en meses).
+  **`IdVendedor`** · STRING — **Vendedor asignado** al cliente (`Cliente.Id-Vendedor`), leído en línea (si se reasignó después del corte ya sale el nuevo). Solo `R`; vacío en `N` o si el cliente no tiene vendedor.
+  **`Vendedor`** · STRING — Nombre del vendedor asignado (`Empleado.Nombre` por sus iniciales). Vacío si no se encuentra.
+  **`VendedorActivo`** · BOOLEAN — `true` = el vendedor asignado sigue activo · `false` = ya no está activo, no existe en el catálogo o el cliente no tiene vendedor.
+  **`EsPropio`** · BOOLEAN — `true` = el vendedor asignado es el mismo usuario que consulta (`IdUser`).
+
+  **Columna «Vendedor asignado» (ticket 4417):** mostrar `Vendedor` (o `IdVendedor` si viene vacío). Con `VendedorActivo` y `EsPropio` el front distingue los tres casos que pide el ticket: lo tiene **otro vendedor activo**, lo tiene **un vendedor que ya no está** o es **del mismo usuario**. En `N` la celda va vacía.
 
   **Qué mostrar según el tipo:** en `R` la columna de monto es **«Monto última compra»** (`MontoUltCompra`); en `N` es **«Monto total de compra»** (`MontoTotal`), como pide el SRS.
 
@@ -192,6 +199,7 @@ docs: |
   - **Se omiten** los clientes registrados con una marca **No Molestar** vigente.
   - **Paginación opcional:** sin `PorPagina` se devuelven todos los renglones. Si la primera corrida muestra un volumen grande, el front debe paginar.
   - **Orden estable:** con el mismo criterio, el desempate es el consecutivo interno, así que las páginas no repiten ni saltan renglones.
+  - **Vendedor asignado:** se toma del cliente al momento de consultar, no de la tabla del proceso nocturno.
   - **Se omiten** las cuentas con **asignación vigente** (están en Cuentas Recién Asignadas) y las no registradas con **No Molestar** por RFC. Cuando la asignación se cierra sin recuperar, la cuenta vuelve a salir aquí.
 
   ---

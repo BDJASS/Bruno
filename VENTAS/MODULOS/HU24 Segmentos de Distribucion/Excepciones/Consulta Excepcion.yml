@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/SegmentoDistribucion/Excepciones/Consulta?IdSegmento=D2x
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/SegmentoDistribucion/Excepciones/Consulta?IdSegmento=D1
   params:
     - name: IdSegmento
-      value: D2x
+      value: D1
       type: query
   auth: inherit
 
@@ -17,6 +17,7 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true
 
 docs: |
   # Servicio REST — Excepciones de Segmento de Distribución (Consulta)
@@ -26,7 +27,7 @@ docs: |
   ## 1. Título del Servicio
 
   **Excepciones de Segmento de Distribución — Consulta**
-  Lista las excepciones (`DetSegmento`) de un segmento de distribución: renglón, tipo (Proveedor / Categoría / Familia / Marca / Grupo), clave y descripción del catálogo correspondiente, y margen sobre costo. Pensado para el **tab "Excepciones"** del mantenimiento de segmentos: siempre se consulta por segmento.
+  Lista las excepciones (`DetSegmento`) de un segmento de distribución: renglón, tipo (Proveedor / Categoría / Familia / Marca / Grupo), clave y descripción del catálogo correspondiente, margen sobre costo y, para los segmentos de familia D/E/I, el margen de referencia de la misma excepción en los segmentos hermanos (`MargenesRef`). Pensado para el **tab "Excepciones"** del mantenimiento de segmentos: siempre se consulta por segmento.
   Programa servidor: `segmentodist.p` · Procedimiento: `leeExcepciones` | Versión REST del browse de `vtaa0251.p` "Excepciones de segmentos de distribución" (modo carácter).
 
   ---
@@ -73,50 +74,60 @@ docs: |
   ## 7. Ejemplo de Request
 
   ```
-  GET .../Ventas/SegmentoDistribucion/Excepciones/Consulta?IdSegmento=DIST01
+  GET .../Ventas/SegmentoDistribucion/Excepciones/Consulta?IdSegmento=D2
   ```
 
   ---
 
   ## 8. Ejemplo de Response
 
+  ### Segmento de familia (`IdSegmento=D2`)
+
   ```json
   {
     "response": {
       "IdError": false,
-      "Respuesta": "Consulta generada: 3 excepcion(es).",
+      "Respuesta": "Consulta generada: 56 excepcion(es).",
       "ttExcepcion": {
         "ttExcepcion": [
           {
-            "IdSegmento": "DIST01",
+            "IdSegmento": "D2",
             "Reng": 1,
             "TipoExcepcion": 1,
             "Tipo": "PROVEEDOR",
-            "IdExcepcion": "245",
-            "Descr": "PAPELERA DEL NORTE SA DE CV",
-            "MargenCosto": 8.00
+            "IdExcepcion": "718",
+            "Descr": "EXEL DEL NORTE,S.A.P.I. DE C.V.",
+            "MargenCosto": 12.0,
+            "MargenesRef": "D1:10, D3:15, D4:ND"
           },
           {
-            "IdSegmento": "DIST01",
+            "IdSegmento": "D2",
             "Reng": 2,
             "TipoExcepcion": 4,
             "Tipo": "MARCA",
             "IdExcepcion": "37",
             "Descr": "SCRIBE",
-            "MargenCosto": 10.50
-          },
-          {
-            "IdSegmento": "DIST01",
-            "Reng": 3,
-            "TipoExcepcion": 2,
-            "Tipo": "CATEGORIA",
-            "IdExcepcion": "PAP",
-            "Descr": "PAPELERIA",
-            "MargenCosto": 9.00
+            "MargenCosto": 10.5,
+            "MargenesRef": "D1:10.5, D3:ND, D4:9"
           }
         ]
       }
     }
+  }
+  ```
+
+  ### Segmento sin familia (`IdSegmento=COOL`)
+
+  ```json
+  {
+    "IdSegmento": "COOL",
+    "Reng": 1,
+    "TipoExcepcion": 2,
+    "Tipo": "CATEGORIA",
+    "IdExcepcion": "PAP",
+    "Descr": "PAPELERIA",
+    "MargenCosto": 9.0,
+    "MargenesRef": ""
   }
   ```
 
@@ -129,6 +140,12 @@ docs: |
   **`IdExcepcion`** · STRING — Clave en el catálogo del tipo (numérica excepto Categoría)
   **`Descr`** · STRING — Descripción tomada del catálogo (`Prov.Nombre`, `Catego.Descr`, `Familia.Descr`, `Marca.Descr`, `Grupo.Descr`); vacía si la clave ya no existe
   **`MargenCosto`** · DECIMAL — Margen sobre el costo de la excepción
+  **`MargenesRef`** · STRING — Solo referencia. Margen de la **misma excepción** (`TipoExcepcion` + `IdExcepcion`) en los **otros** segmentos de la familia, en formato `SEG:margen` separados por coma
+  - Familia = misma letra `D`, `E` o `I` seguida solo de dígitos (D1–D4, E1–E2, I1–I3); no incluye el segmento consultado
+  - Orden por el número del segmento (D1, D3, D4… D9, D10), no alfabético
+  - `ND` = el segmento hermano no tiene esa excepción
+  - Margen con el mismo formato decimal que el resto de la respuesta (`10`, `10.5`)
+  - Vacío `""` si el segmento no es de familia (BICD, COOL, DNW, JBH, PM, PN, SAUBER)
 
   ### Response de error controlado
 
@@ -149,6 +166,8 @@ docs: |
   | `IdSegmento` vacío | `IdError: true` — `"Se requiere el segmento (IdSegmento)."` |
   | `IdSegmento` inexistente | `IdError: true` — `"Segmento inexistente."` |
   | Segmento sin excepciones | Consulta OK; `Respuesta: "El segmento <X> no tiene excepciones registradas."` y tabla vacía |
+  | Segmento de familia D/E/I | Cada excepción trae `MargenesRef` con los hermanos de la familia (`ND` donde no exista) |
+  | Segmento sin familia | `MargenesRef` vacío; resto de la respuesta sin cambios |
 
   ---
 
@@ -181,6 +200,7 @@ docs: |
   3. **Encabezado del tab:** los datos del segmento (descripción, promedio mínimo, margen general, número de excepciones) se obtienen del GET del maestro `segmentodist-SegmentoConsulta.md` con `IdSegmento` puntual.
   4. **Operaciones relacionadas:** alta `segmentodist-ExcepcionAlta.md`, edición `segmentodist-ExcepcionModifica.md`, baja `segmentodist-ExcepcionBaja.md`.
   5. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
+  6. **`MargenesRef` (ticket 3658):** los hermanos se toman del catálogo `Segmento` (misma letra + solo dígitos), así que un segmento nuevo de la familia (p. ej. `D5`) aparece sin cambios de código. Las excepciones de los hermanos se leen una vez por consulta (índice `IdxTipo`) y se cruzan en memoria por tipo + clave. Es solo de lectura: los márgenes de los hermanos se editan desde su propio segmento.
 
   ---
   **Desarrollado por:** SIS10 - JASS
