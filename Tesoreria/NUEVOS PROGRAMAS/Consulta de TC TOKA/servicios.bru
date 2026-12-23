@@ -19,3 +19,108 @@ settings {
   encodeUrl: true
   timeout: 0
 }
+
+docs {
+  # Servicio REST — Reporte de Tarjetas
+
+  ## 1. Título del Servicio
+
+  **Reporte de Tarjetas (Contabilidad)**
+  Devuelve los pagos con tarjeta de un rango de fechas. Cada pago incluye la **sucursal (tienda) donde se cobró**.
+
+  Programa: `teserp027.p` · Procedure: `GetReporteTarjetas`
+
+  ## 2. Método HTTP
+
+  `GET`
+
+  ## 3. URL
+
+  **Desarrollo**
+  ```
+  http://192.0.1.14:8823/RestADOSATes/rest/RestADOSATes/RepTarjetas
+  ```
+
+  **Producción**
+  ```
+  http://192.0.1.9:8823/RestADOSATes/rest/RestADOSATes/RepTarjetas
+  ```
+
+  ## 4. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`FecIni`** · DATE · ✅ — Fecha de operación inicial
+  - Formato: `YYYY-MM-DD` · Ej: `2026-03-01`
+
+  **`FecFin`** · DATE · ✅ — Fecha de operación final (se incluye en el resultado)
+  - Formato: `YYYY-MM-DD` · Ej: `2026-03-31`
+
+  ## 5. Body
+
+  No aplica.
+
+  ## 6. Headers
+
+  `Accept: application/json`
+
+  ## 7. Ejemplo de request
+
+  ```
+  GET /RepTarjetas?FecIni=2026-03-01&FecFin=2026-03-31
+  ```
+
+  ## 8. Response
+
+  Ejemplo ilustrativo:
+
+  ```json
+  {
+    "dsTarjetas": {
+      "ttTarjetas": [
+        {
+          "Factura": "10871NF",
+          "IdCaja": 102,
+          "FecOper": "2026-03-02",
+          "MontoPago": 649.5,
+          "Plazo": 1,
+          "NoTarjeta": "477214******9660",
+          "TipoTarjeta": "",
+          "InfoTarjeta": "CREDITO/BBVA/Visa",
+          "IdSucursal": "515",
+          "Sucursal": "CERR DE ANAHUAC"
+        }
+      ]
+    }
+  }
+  ```
+
+  ### Campos de `ttTarjetas`
+
+  - **`Factura`** · STRING — Referencia del movimiento de caja
+  - **`IdCaja`** · INTEGER — Caja donde se cobró
+  - **`FecOper`** · DATE — Fecha de operación
+  - **`MontoPago`** · DECIMAL — Monto pagado con la tarjeta
+  - **`Plazo`** · INTEGER — Plazo del pago
+  - **`NoTarjeta`** · STRING — Número de tarjeta enmascarado
+  - **`TipoTarjeta`** · STRING — `TOKA`, `CREDOMATIC`, `SODEXO` o `SI VALE`; vacío = otra tarjeta
+  - **`InfoTarjeta`** · STRING — Tipo, banco y marca separados por `/`
+  - **`IdSucursal`** · STRING — 🆕 Clave de la sucursal de la caja
+  - **`Sucursal`** · STRING — 🆕 Nombre de la sucursal. **Es el campo para la columna "Sucursal"**
+
+  ## 9. Origen de la sucursal
+
+  Se toma de la caja donde se cobró, igual que en el Corte Diario de Tesorería:
+
+  `MovCaja.Id-Caja` → `Caja.Id-Depto` → `Depto.Nombre`
+
+  - Si la caja no está en el catálogo, `IdSucursal` y `Sucursal` llegan vacíos y el pago sí aparece.
+  - Si la sucursal no está en el catálogo, llega `IdSucursal` y `Sucursal` queda vacío.
+
+  ## 10. Cambio del ticket #1758
+
+  Se agregan `IdSucursal` y `Sucursal`. Los parámetros, los filtros y los demás campos quedan igual.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
+}

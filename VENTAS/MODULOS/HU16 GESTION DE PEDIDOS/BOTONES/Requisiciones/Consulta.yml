@@ -35,6 +35,28 @@ docs: |
 
   ---
 
+  **Ticket:** 4221 · **Actualización:** 2026-12-22
+
+  ### Cambios de esta versión (4221)
+
+  - **`Cancelada`** ahora es `true` también cuando la salida de traspaso se canceló completa. Antes salía `false`.
+  - **`EstatusReq`** y **`Origen`** son campos nuevos, con los mismos valores que `GET .../Pedido/Requisicion`. El front ya no necesita la consulta extra para homologar el estatus.
+  - **Fechas del ciclo** y usuario de cada una: autorización, cancelación, surtido, empaque, salida, embarque y entrada.
+  - Los campos anteriores no cambian de nombre ni de tipo. `IdEstatus` y `Estatus` siguen igual.
+
+  ### ⚠️ Cambio de regla: cuándo es `CANCELADA` (4221)
+
+  Aplica igual en los tres servicios: `Pedido/Requisicion`, `Pedidos/Requisicion/PorPedido` y `Pedidos/Requisicion/Consulta`.
+
+  - **Ahora:** la requisición sale cancelada cuando se canceló todo lo **enviado** en su salida de traspaso, o cuando se canceló la requisición misma.
+  - **Antes** (solo en `Pedido/Requisicion`; los otros dos no revisaban la salida de traspaso): se comparaba contra lo **solicitado**, y eso fallaba en dos casos:
+    - Una requisición ya recibida podía salir `CANCELADA`. Ahora sale `MERCANCIA RECIBIDA`.
+    - Una salida surtida parcial y cancelada completa salía `MERCANCIA RECIBIDA`. Ahora sale `CANCELADA`.
+  - **Cancelación parcial:** si solo se canceló una parte de lo enviado, no es `CANCELADA`.
+  - **Para el front:** usar `Cancelada` o `EstatusReq` directo, sin recalcular. No cambian la ruta, los parámetros, los nombres ni los tipos de los campos. Algunas requisiciones pueden mostrar un estatus distinto al que tenían.
+
+  ---
+
   ## 2. Método HTTP
 
   ```
@@ -89,7 +111,7 @@ docs: |
     "response": {
       "IdError": false,
       "Respuesta": "Requisicion R000123-0 consultada.",
-      "ttReqAlm": [
+      "ttReqAlm": { "ttReqAlm": [
         {
           "IdReq": "R000123", "Resto": 0, "FecReg": "2026-07-20",
           "IdEstatus": 2, "Estatus": "FIN DE SURTIDO",
@@ -98,17 +120,25 @@ docs: |
           "IdSolic": "JPG", "NomSolic": "JUAN PEREZ GARCIA",
           "Coment1": "Reposicion semanal",
           "IdPedido": "2956181", "PedResto": 0,
-          "Autorizada": true, "Cancelada": false
+          "Autorizada": true, "Cancelada": false,
+          "EstatusReq": "EN PROCESO", "Origen": "",
+          "FecAut": null, "UsuAut": "AUT",
+          "FecCanc": null, "UsuCanc": "",
+          "FecIniSurt": "2026-07-21", "FecFinSurt": "2026-07-21", "UsuSurtio": "SUR",
+          "FecIniEmp": null, "FecFinEmp": null, "UsuEmpaco": "",
+          "FecSalida": null, "UsuSalida": "",
+          "FecEmb": null,
+          "FecEntrada": null, "UsuEntrada": ""
         }
-      ],
-      "ttDetReq": [
+      ] },
+      "ttDetReq": { "ttDetReq": [
         {
           "IdReq": "R000123", "Seq": 1, "Reng": 1, "IdArticulo": "096340",
           "DescrArt": "PAPEL BOND CARTA", "IdColor": 2, "Kolor": "BLA",
           "IdPres": 4, "Presentacion": "CAJA",
           "CantPres": 10, "CantUMI": 100, "CantSurt": 60
         }
-      ]
+      ] }
     }
   }
   ```
@@ -120,8 +150,8 @@ docs: |
     "response": {
       "IdError": true,
       "Respuesta": "Requisicion inexistente.",
-      "ttReqAlm": [],
-      "ttDetReq": []
+      "ttReqAlm": { "ttReqAlm": [] },
+      "ttDetReq": { "ttDetReq": [] }
     }
   }
   ```
@@ -149,7 +179,32 @@ docs: |
   **`IdPedido`** · STRING — Pedido ligado; vacío si no tiene
   **`PedResto`** · INTEGER — Resto del pedido ligado
   **`Autorizada`** · BOOLEAN — `true` = tiene folio real y ya comprometió inventario
-  **`Cancelada`** · BOOLEAN — `true` = requisición cancelada
+  **`Cancelada`** · BOOLEAN — `true` = requisición cancelada, o se canceló todo lo enviado en su salida de traspaso (🆕 4221); `false` = vigente
+  **`EstatusReq`** · STRING — 🆕 4221 · Estatus de seguimiento, el mismo que regresa `GET .../Pedido/Requisicion`
+  - `EN PROCESO` aún no sale del almacén · `SALIDA X TRASPASO` ya salió · `MERCANCIA RECIBIDA` ya se recibió · `CANCELADA` requisición o salida de traspaso cancelada
+  - Vacío = la requisición no tiene seguimiento, o está embarcada (`IdEstatus = 6`)
+
+  **`Origen`** · STRING — 🆕 4221 · `AUT` = requisición automática; vacío = capturada por un usuario
+
+  ### Fechas del ciclo (🆕 4221)
+
+  > Formato `aaaa-MM-dd`. `null` = ese paso no ha ocurrido o no se registró. Los usuarios son claves; vacío si no hay dato.
+
+  **`FecAut`** · DATE — Autorización
+  **`UsuAut`** · STRING — Quién autorizó. `AUT` = autorizada al darla de alta, en ese caso `FecAut` puede venir en `null`
+  **`FecCanc`** · DATE — Cancelación de la requisición o, si lo cancelado fue la salida de traspaso, de esa salida
+  **`UsuCanc`** · STRING — Quién canceló
+  **`FecIniSurt`** · DATE — Inicio de surtido
+  **`FecFinSurt`** · DATE — Fin de surtido
+  **`UsuSurtio`** · STRING — Quién surtió
+  **`FecIniEmp`** · DATE — Inicio de empaque
+  **`FecFinEmp`** · DATE — Fin de empaque
+  **`UsuEmpaco`** · STRING — Quién empacó
+  **`FecSalida`** · DATE — Salida por traspaso
+  **`UsuSalida`** · STRING — Quién registró la salida
+  **`FecEmb`** · DATE — Embarque. `null` si la requisición no se envió en un embarque
+  **`FecEntrada`** · DATE — Entrada (recepción). Si hubo varias entradas parciales, la última
+  **`UsuEntrada`** · STRING — Quién registró la entrada
 
   ---
 
@@ -175,7 +230,7 @@ docs: |
   ## 11. Validaciones del Servicio
 
   **`"Requisicion inexistente."`** — no hay `ReqAlm` con ese folio + resto
-  **`"Error en consulta de la requisicion: <detalle>"`** — error inesperado
+  **`"Error en consulta de la requisicion: {detalle}"`** — error inesperado
 
   ---
 

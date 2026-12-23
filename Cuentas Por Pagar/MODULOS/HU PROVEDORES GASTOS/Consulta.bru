@@ -19,3 +19,102 @@ settings {
   encodeUrl: true
   timeout: 0
 }
+
+docs {
+  # Detalles del Proveedor Gastos: información bancaria, 4 correos y cuentas contables
+
+  ## 1. Servicio
+
+  **Método:** GET
+  **URL:** `http://192.0.1.9:8857/RestADOSACxp/rest/RestADOSACxp/ProveedoresGastos`
+
+  La pantalla lo consume a través de `GetProvGastosPorId`, que entrega los mismos campos con inicial minúscula (`idBanco`, `buzonFiscal`, `conIVA`).
+
+  ## 2. Parámetros de entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdProvGastos`** · INTEGER · ✅ — Número de proveedor de gastos
+  - `0` = todos
+
+  **`Estatus`** · INTEGER · ❌ — Filtro por estatus
+  - `0` Todos · `1` Activos · `2` Inactivos
+
+  Ejemplo: `GET /ProveedoresGastos?IdProvGastos=237&Estatus=1`
+
+  ## 3. Campos a mostrar (dsProvGastos.ttProvGastos)
+
+  ### Información Bancaria
+
+  **`IdBanco`** · INTEGER — Banco (clave; el nombre se obtiene del catálogo, ver sección 4)
+  **`Cuenta`** · STRING — Número de cuenta
+  **`Suc`** · STRING — Sucursal
+  **`Clabe`** · STRING — CLABE
+  **`Referencia`** · STRING — Ref. Bancaria (no usar `Refer`)
+
+  ### 4 correos
+
+  **`Email`** · STRING — Email
+  **`Email2`** · STRING — Email 2
+  **`Email3`** · STRING — Email 3
+  **`BuzonFiscal`** · STRING — Email 4 (no existe un campo `Email4`)
+
+  ### Cuentas Contables
+
+  **`IdCia`** · INTEGER — Compañía
+  **`IdCta`** · INTEGER — Cuenta
+  **`IdSCta`** · INTEGER — SubCuenta
+  **`IdSSCta`** · INTEGER — Sub Sub Cuenta
+  **`IdSSSCta`** · INTEGER — Sub Sub Sub Cuenta
+  **`DescCia`** · STRING — Descripción de la cuenta contable (no es el nombre de la compañía)
+  **`ConIVA`** · BOOLEAN — Aplica IVA: `true` = sí; `false` = no
+
+  ## 4. Nombre del banco
+
+  El servicio devuelve solo la clave. El nombre está en el catálogo existente de CYC:
+
+  `GET /RestADOSACyc/rest/RestADOSACyc/Banco?IdBanco=36`
+
+  ```json
+  { "ttBanco": [ { "IdBanco": 36, "Nombre": "BANCO REGIONAL DE MONTERREY", "NomCto": "BANREGIO" } ] }
+  ```
+
+  ## 5. Ejemplo de response (valores ilustrativos, solo los campos de este ticket)
+
+  ```json
+  {
+    "dsProvGastos": {
+      "ttProvGastos": [
+        {
+          "IdProvGastos": 999,
+          "Email": "correo1@ejemplo.com",
+          "Email2": "correo2@ejemplo.com",
+          "Email3": "correo3@ejemplo.com",
+          "BuzonFiscal": "correo4@ejemplo.com",
+          "IdBanco": 36,
+          "Cuenta": "000000000000",
+          "Suc": "001",
+          "Clabe": "000000000000000000",
+          "Referencia": "5690",
+          "IdCia": 1,
+          "IdCta": 6102,
+          "IdSCta": 7,
+          "IdSSCta": 2,
+          "IdSSSCta": 8,
+          "DescCia": "SERVICIO DE GUARDIAS",
+          "ConIVA": false
+        }
+      ]
+    }
+  }
+  ```
+
+  ## 6. Consideraciones para la pantalla
+
+  - Un valor vacío, `0` o `null` significa que el dato no está capturado en el proveedor. Los correos y las cuentas contables pueden venir en `null`.
+  - Son pocos los proveedores con cuenta contable capturada. Hay casos con cuenta y con `IdCia` en `0`.
+  - Para probar: `2602` (4 correos y cuentas contables con compañía), `237` (datos bancarios), `56` (referencia bancaria), `5` (Email y Email 4), `31` (valores en `null`).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
+}

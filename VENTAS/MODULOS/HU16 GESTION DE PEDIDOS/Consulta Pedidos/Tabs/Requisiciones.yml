@@ -38,6 +38,19 @@ docs: |
 
   > Versión optimizada de `requisicion.p` (sis6, 2021): sin consulta dinámica ni `MESSAGE` de depuración, consulta estática por pedido + resto, temp-table limpio (se quitaron `CodError`/`Mensaje`, se pobló `IdCliente`) y cálculo de "CANCELADA" corregido. Adaptada a la convención `RestADOSAVentas`: `IdUser` obligatorio y salida `IdError`/`Respuesta`.
 
+  **Ticket:** 4221 · **Actualización:** 2026-12-22
+
+  ### ⚠️ Cambio de regla: cuándo es `CANCELADA` (4221)
+
+  Aplica igual en los tres servicios: `Pedido/Requisicion`, `Pedidos/Requisicion/PorPedido` y `Pedidos/Requisicion/Consulta`.
+
+  - **Ahora:** la requisición sale cancelada cuando se canceló todo lo **enviado** en su salida de traspaso, o cuando se canceló la requisición misma.
+  - **Antes** (solo en `Pedido/Requisicion`; los otros dos no revisaban la salida de traspaso): se comparaba contra lo **solicitado**, y eso fallaba en dos casos:
+    - Una requisición ya recibida podía salir `CANCELADA`. Ahora sale `MERCANCIA RECIBIDA`.
+    - Una salida surtida parcial y cancelada completa salía `MERCANCIA RECIBIDA`. Ahora sale `CANCELADA`.
+  - **Cancelación parcial:** si solo se canceló una parte de lo enviado, no es `CANCELADA`.
+  - **Para el front:** usar `Estatus` directo, sin recalcular. No cambian la ruta, los parámetros, los nombres ni los tipos de los campos. Algunas requisiciones pueden mostrar un estatus distinto al que tenían.
+
   ---
 
   ## 2. Método HTTP
@@ -93,19 +106,23 @@ docs: |
 
   ```json
   {
-    "IdError": false,
-    "Respuesta": "Requisiciones del pedido 0322707 cargadas.",
-    "ttRequisicion": [
-      {
-        "IdReq": "0459812",
-        "FecReg": "2026-08-07",
-        "IdDest": "03A",
-        "Destino": "CEDIS GUADALUPE",
-        "IdSol": 267,
-        "Estatus": "MERCANCIA RECIBIDA",
-        "Origen": "AUT"
+    "response": {
+      "IdError": false,
+      "Respuesta": "Requisiciones del pedido 0322707 cargadas.",
+      "ttRequisicion": {
+        "ttRequisicion": [
+          {
+            "IdReq": "0459812",
+            "FecReg": "2026-08-07",
+            "IdDest": "03A",
+            "Destino": "CEDIS GUADALUPE",
+            "IdSol": 267,
+            "Estatus": "MERCANCIA RECIBIDA",
+            "Origen": "AUT"
+          }
+        ]
       }
-    ]
+    }
   }
   ```
 
@@ -116,7 +133,7 @@ docs: |
   **`IdDest`** · STRING — Clave del almacén destino (`ReqAlm.Id-Dest`)
   **`Destino`** · STRING — Referencia/nombre del almacén destino (`Almacen.Refer`); vacío si no se localizó
   **`IdSol`** · INT — Clave del solicitante/vendedor (`ReqAlm.Id-Sol`)
-  **`Estatus`** · STRING — Estatus legible (ver sección 13)
+  **`Estatus`** · STRING — Estatus legible (ver sección 10)
   **`Origen`** · STRING — `"AUT"` si la requisición es automática (`ReqAlm.Coment` inicia con `REQ AUTOMATICA`); vacío en otro caso
 
   ### Response sin resultados
@@ -124,13 +141,29 @@ docs: |
   Si el pedido existe pero no tiene requisiciones, `ttRequisicion` regresa vacío (sin error):
 
   ```json
-  { "IdError": false, "Respuesta": "Requisiciones del pedido 0322707 cargadas.", "ttRequisicion": [] }
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Requisiciones del pedido 0322707 cargadas.",
+      "ttRequisicion": {
+        "ttRequisicion": []
+      }
+    }
+  }
   ```
 
   ### Response de error controlado
 
   ```json
-  { "IdError": true, "Respuesta": "Se requiere el resto.", "ttRequisicion": [] }
+  {
+    "response": {
+      "IdError": true,
+      "Respuesta": "Se requiere el resto.",
+      "ttRequisicion": {
+        "ttRequisicion": []
+      }
+    }
+  }
   ```
 
   ---
@@ -149,29 +182,7 @@ docs: |
 
   ---
 
-  ## 10. Evidencia de Ejecución
-
-  *Pendiente de captura por parte del equipo de QA.*
-
-  ---
-
-  ## 11. Fecha de Prueba
-
-  | Ambiente | Fecha         | Ejecutado por |
-  |----------|---------------|---------------|
-  | DEV      | *(pendiente)* | *(pendiente)* |
-
-  ---
-
-  ## 12. Resultado
-
-  | Estado              | Descripción                                                       |
-  |---------------------|-------------------------------------------------------------------|
-  | ⏳ Pendiente prueba | Servicio desplegado en DEV. Pendiente de ejecución formal por QA. |
-
-  ---
-
-  ## 13. Observaciones Técnicas
+  ## 10. Observaciones Técnicas
 
   1. **Consulta estática:** `FOR EACH Pedido ... , EACH ReqAlm ...` fijo por `IdPedido` + `Resto`, ordenado `BY ReqAlm.FecReg DESCENDING BY ReqAlm.Id-Req`.
   2. **Derivación del `Estatus`** (a partir de `EstPedido` por `Id-Pedido = ReqAlm.Id-Req` y `Id-Seq = ReqAlm.Resto`):
@@ -179,12 +190,12 @@ docs: |
      - `= 5` → `"SALIDA X TRASPASO"`
      - `= 7` → `"MERCANCIA RECIBIDA"`
      - Si no hay `EstPedido` y `ReqAlm.Cancelado` → `"CANCELADA"`
-  3. **CANCELADA por salida de traspaso:** cuando `EstPedido.Estatus = 7` y hay factura, se revisa el detalle (`sTrasp` / `DetSTrasp`). Si **todos** los renglones están cancelados (`CantReq - CancUMI = 0`) el estatus pasa a `"CANCELADA"`. Se usan contadores locales `iTotReng`/`iCancReng` por requisición (solo aplica si `iTotReng > 0`), corrigiendo el `ACCUM COUNT` global del programa original.
+  3. **CANCELADA por salida de traspaso:** cuando `EstPedido.Estatus = 7` y hay factura, se revisa el detalle (`sTrasp` / `DetSTrasp`). Si **todos** los renglones están cancelados (`CantUMI - CancUMI = 0`, lo enviado menos lo cancelado) el estatus pasa a `"CANCELADA"`. Se usan contadores locales `iTotReng`/`iCancReng` por requisición (solo aplica si `iTotReng > 0`; los renglones sin cantidad enviada no cuentan), corrigiendo el `ACCUM COUNT` global del programa original.
   4. **`Origen`:** `"AUT"` cuando `SUBSTRING(ReqAlm.Coment,1,14) = "REQ AUTOMATICA"`.
   5. **Existencia del pedido:** se valida con `CAN-FIND` antes de recorrer; si no existe se responde con error controlado.
   6. **Convención de salida:** `IdError` (LOGICAL) + `Respuesta` (CHARACTER) + `ttRequisicion`, mensajes amigables sin verbos HTTP (estándar `RestADOSAVentas`).
   7. **Auditoría:** se registra la consulta con `programas/auditoria.p` (no crítica).
-  8. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer <token>`.
+  8. **Autenticación:** servicio sobre OpenEdge PASOE; si el ambiente requiere Bearer, incluir `Authorization: Bearer {token}`.
 
   ---
   **Desarrollado por:** SIS10 - JASS
