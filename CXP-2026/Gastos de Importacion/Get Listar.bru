@@ -1,0 +1,135 @@
+meta {
+  name: Get Listar
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/GastosImportacion/Listar?IdProv=2033&Articulo=&IdUsuario=meev
+  body: none
+  auth: inherit
+}
+
+params:query {
+  IdProv: 2033
+  Articulo: 
+  IdUsuario: meev
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Listar Gastos de Importación
+  
+  ---
+  
+  ## 1. Título del Servicio
+  
+  **Art — Listar Gastos de Importación**
+  Lista los artículos de un proveedor con su porcentaje de gastos de importación. Equivale a la consulta y a la opción Busca de `cnfa0420`.
+  Programa servidor: `artgastos.p` · Procedure: `ListarGastos`
+  
+  > `Gastos` es un **porcentaje (%)**, no un importe en pesos. Un valor de `8.25` incrementa el costo 8.25 %.
+  
+  ---
+  
+  ## 2. Método HTTP
+  
+  ```
+  GET
+  ```
+  
+  ---
+  
+  ## 3. URL Completa
+  
+  ```
+  http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/GastosImportacion/Listar
+  ```
+  
+  ---
+  
+  ## 4. Parámetros de Entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`IdProv`** · INTEGER · ✅ — Número de proveedor
+  
+  **`Articulo`** · STRING · ❌ — Código o parte de la descripción
+  - Ej: `5502` busca el código `005502` · `barrilito` busca en la descripción · Vacío = todos
+  
+  **`IdUsuario`** · STRING · ✅ — Usuario que consulta
+  
+  ---
+  
+  ## 5. Body
+  
+  No aplica. Método `GET`.
+  
+  ---
+  
+  ## 6. Campos de Response
+  
+  **`IdError`** · BOOLEAN — `true` = error; `false` = correcto
+  **`Respuesta`** · STRING — Mensaje del resultado
+  **`NombreProv`** · STRING — Nombre del proveedor
+  
+  ### ttGastos
+  
+  **`IdArticulo`** · STRING — Código (6 caracteres, conserva ceros a la izquierda)
+  **`IdTipoArt`** · STRING — Tipo de artículo (columna Tipo)
+  **`NombreTipoArt`** · STRING — Descripción del tipo
+  **`Articulo`** · STRING — Descripción del artículo
+  **`Gastos`** · DECIMAL — Porcentaje capturado actualmente
+  **`Activo`** · BOOLEAN — `true` = activo; `false` = inactivo
+  
+  > Incluye artículos activos e inactivos, ordenados por código. Sin coincidencias regresa `IdError = false` y `Respuesta = "No se encontraron articulos"`.
+  
+  ---
+  
+  ## 7. Ejemplo de Response
+  
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "1 articulo(s) encontrado(s)",
+      "NombreProv": "(BARRILITO) ACCO MEXICANA, S.A. DE C.V.",
+      "ttGastos": {
+        "ttGastos": [
+          {
+            "IdArticulo": "005502",
+            "IdTipoArt": "I",
+            "NombreTipoArt": "INACTIVO",
+            "Articulo": "IMPRENTILLAS PARA SELLO ACME 2015-A",
+            "Gastos": 0.0,
+            "Activo": false
+          }
+        ]
+      }
+    }
+  }
+  ```
+  
+  Con error:
+  
+  ```json
+  {
+    "response": {
+      "IdError": true,
+      "Respuesta": "El proveedor no existe"
+    }
+  }
+  ```
+  
+  ---
+  
+  ## 8. Mensajes de Error
+  
+  - `Usuario Incorrecto`
+  - `Campo obligatorio: IdProv`
+  - `El proveedor no existe`
+}

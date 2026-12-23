@@ -1,0 +1,141 @@
+meta {
+  name: Actualizar Gastos
+  type: http
+  seq: 2
+}
+
+put {
+  url: http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/GastosImportacion/Actualizar?IdProv=2033&IdUsuario=meev
+  body: json
+  auth: inherit
+}
+
+params:query {
+  IdProv: 2033
+  IdUsuario: meev
+}
+
+body:json {
+  {
+    "ttGastosUpd": [
+      {
+        "IdArticulo": "005502",
+        "Gastos": 0
+      }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Actualizar Gastos de Importación
+  
+  ---
+  
+  ## 1. Título del Servicio
+  
+  **Art — Actualizar Gastos de Importación**
+  Guarda el porcentaje de gastos de uno o varios artículos del proveedor (botón Guardar cambios). Equivale a la opción Cambio de `cnfa0420`.
+  Programa servidor: `artgastos.p` · Procedure: `ActualizarGastos`
+  
+  > `Gastos` es un **porcentaje (%)**, no un importe en pesos. Un valor de `8.25` incrementa el costo 8.25 %.
+  
+  ---
+  
+  ## 2. Método HTTP
+  
+  ```
+  PUT
+  ```
+  
+  ---
+  
+  ## 3. URL Completa
+  
+  ```
+  http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/GastosImportacion/Actualizar
+  ```
+  
+  ---
+  
+  ## 4. Parámetros de Entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`IdProv`** · INTEGER · ✅ — Número de proveedor
+  
+  **`IdUsuario`** · STRING · ✅ — Usuario que realiza el cambio
+  
+  ---
+  
+  ## 5. Body
+  
+  ```json
+  {
+    "ttGastosUpd": [
+      { "IdArticulo": "005502", "Gastos": 8.25 },
+      { "IdArticulo": "009140", "Gastos": 0 }
+    ]
+  }
+  ```
+  
+  **`IdArticulo`** · STRING · ✅ — Código del artículo, sin repetir en la lista
+  **`Gastos`** · DECIMAL · ✅ — De 0 a 99.99, máximo 2 decimales
+  - Si el usuario deja el campo vacío, enviar `0`, no `null`
+  
+  ---
+  
+  ## 6. Campos de Response
+  
+  **`IdError`** · BOOLEAN — `true` = no se guardó nada; `false` = correcto
+  **`Respuesta`** · STRING — Mensaje del resultado
+  **`Actualizados`** · INTEGER — Artículos que realmente cambiaron de valor
+  
+  > **Todo o nada:** si un artículo falla, no se guarda ninguno y `Respuesta` indica cuál.
+  > Basta con enviar los renglones modificados; los que conservan su valor se ignoran.
+  > Los artículos modificados quedan marcados para el recálculo de precios.
+  
+  ---
+  
+  ## 7. Ejemplo de Response
+  
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "2 articulo(s) actualizado(s)",
+      "Actualizados": 2
+    }
+  }
+  ```
+  
+  Con error:
+  
+  ```json
+  {
+    "response": {
+      "IdError": true,
+      "Respuesta": "El articulo 009140 esta ocupado por otra estacion. No se guardo ningun cambio"
+    }
+  }
+  ```
+  
+  ---
+  
+  ## 8. Mensajes de Error
+  
+  - `Usuario Incorrecto`
+  - `Campo obligatorio: IdProv`
+  - `El proveedor no existe`
+  - `No se recibieron articulos para actualizar`
+  - `Campo obligatorio: IdArticulo`
+  - `Articulo X: Gastos es obligatorio (enviar 0 si queda vacio)`
+  - `Articulo X repetido en la lista`
+  - `Articulo X: Gastos debe ser un porcentaje entre 0 y 99.99, con maximo 2 decimales`
+  - `El articulo X no pertenece al proveedor Y`
+  - `El articulo X esta ocupado por otra estacion` — reintentar en un momento
+}

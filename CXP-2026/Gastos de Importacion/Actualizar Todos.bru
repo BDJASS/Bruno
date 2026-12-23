@@ -1,0 +1,120 @@
+meta {
+  name: Actualizar Todos
+  type: http
+  seq: 3
+}
+
+put {
+  url: http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/GastosImportacion/Todos?IdProv=2033&Gastos=&IdUsuario=meev
+  body: none
+  auth: inherit
+}
+
+params:query {
+  IdProv: 2033
+  Gastos: 
+  IdUsuario: meev
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Actualizar Gastos a Todos los Artículos
+  
+  ---
+  
+  ## 1. Título del Servicio
+  
+  **Art — Actualizar Gastos a Todos los Artículos**
+  Asigna el mismo porcentaje de gastos a todos los artículos del proveedor. Equivale a la opción Todos de `cnfa0420`.
+  Programa servidor: `artgastos.p` · Procedure: `ActualizarGastosTodos`
+  
+  > `Gastos` es un **porcentaje (%)**, no un importe en pesos. Un valor de `8.25` incrementa el costo 8.25 %.
+  
+  ---
+  
+  ## 2. Método HTTP
+  
+  ```
+  PUT
+  ```
+  
+  ---
+  
+  ## 3. URL Completa
+  
+  ```
+  http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/GastosImportacion/Todos
+  ```
+  
+  ---
+  
+  ## 4. Parámetros de Entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`IdProv`** · INTEGER · ✅ — Número de proveedor
+  
+  **`Gastos`** · DECIMAL · ✅ — De 0 a 99.99, máximo 2 decimales
+  - Ej: `8.25`
+  
+  **`IdUsuario`** · STRING · ✅ — Usuario que realiza el cambio
+  
+  > Afecta a **todos** los artículos del proveedor, incluidos los inactivos y los que no se ven por el filtro de la pantalla. Se recomienda pedir confirmación al usuario.
+  
+  ---
+  
+  ## 5. Body
+  
+  No aplica.
+  
+  ---
+  
+  ## 6. Campos de Response
+  
+  **`IdError`** · BOOLEAN — `true` = no se guardó nada; `false` = correcto
+  **`Respuesta`** · STRING — Mensaje del resultado
+  **`Actualizados`** · INTEGER — Total de artículos afectados
+  
+  > **Todo o nada:** si un artículo está ocupado, no se guarda ninguno.
+  > Todos los artículos afectados quedan marcados para el recálculo de precios.
+  
+  ---
+  
+  ## 7. Ejemplo de Response
+  
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "773 articulo(s) actualizado(s)",
+      "Actualizados": 773
+    }
+  }
+  ```
+  
+  Con error:
+  
+  ```json
+  {
+    "response": {
+      "IdError": true,
+      "Respuesta": "El articulo 009140 esta ocupado por otra estacion. No se guardo ningun cambio"
+    }
+  }
+  ```
+  
+  ---
+  
+  ## 8. Mensajes de Error
+  
+  - `Usuario Incorrecto`
+  - `Campo obligatorio: IdProv`
+  - `El proveedor no existe`
+  - `Gastos debe ser un porcentaje entre 0 y 99.99, con maximo 2 decimales`
+  - `El proveedor no tiene articulos`
+  - `El articulo X esta ocupado por otra estacion` — reintentar en un momento
+}
