@@ -1,0 +1,142 @@
+info:
+  name: Consulta
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCliente/BOSurtido/Consulta?IdCliente=575&IdUser=OLDS
+  params:
+    - name: IdCliente
+      value: "575"
+      type: query
+    - name: IdUser
+      value: OLDS
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # Servicio REST — Gestión de Clientes: Consulta de BO, Surtido, Citas y Anexos
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Gestión de Clientes — Consulta BO y Surtido**
+  Devuelve el tipo de backorder, embarque con remisión, surtido parcial, cita, días de entrega y anexos del cliente. Alimenta el modal **Mtto BO y Surtido**.
+  Ticket 4350 (back) · Ticket 4134 (front). Para guardar, ver **Edición BO y Surtido**.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCliente/BOSurtido/Consulta
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdCliente`** · INTEGER · ✅ — Número de cliente
+  **`IdUser`** · STRING · ✅ — Usuario que consulta; debe existir y estar autorizado, ver Usuarios autorizados
+
+  ---
+
+  ## 5. Headers
+
+  ```
+  Accept: application/json
+  ```
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCliente/BOSurtido/Consulta?IdCliente=575&IdUser=OLDS
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "OK",
+      "ttBOSurtido": {
+        "ttBOSurtido": [
+          {
+            "IdCliente": 575,
+            "RazonSocial": "ARTURO VALDES PEREZ",
+            "BackOrder": 1,
+            "EmbRemision": true,
+            "SurtParcial": false,
+            "RequiereCita": false,
+            "DiasEntrega": "",
+            "ReqAnexos": false,
+            "Anexos": ""
+          }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de Response (`ttBOSurtido`)
+
+  **`IdCliente`** · INTEGER — Número de cliente
+  **`RazonSocial`** · STRING — Razón social (solo consulta)
+  **`BackOrder`** · INTEGER — Tipo de backorder; `0` = sin asignar
+  - `1` Solo existencia · `2` Existencia + Backorder · `3` Enviar completo · `4` Todo o cancelar
+  **`EmbRemision`** · BOOLEAN — `true` = embarque con remisión; en clientes de contado siempre `false`
+  **`SurtParcial`** · BOOLEAN — `true` = acepta surtido parcial
+  **`RequiereCita`** · BOOLEAN — `true` = requiere cita para la entrega
+  **`DiasEntrega`** · STRING — Días o condiciones de entrega, texto libre, máx. 50
+  **`ReqAnexos`** · BOOLEAN — `true` = requiere documentos anexos en la entrega
+  **`Anexos`** · STRING — Descripción de los anexos, texto libre, máx. 50
+
+  ---
+
+  ## 9. Validaciones (mensajes)
+
+  **Sin `IdUser`** → `"Se requiere el usuario (IdUser)."`
+  **Usuario inexistente** → `"El usuario XXX no existe."`
+  **Usuario no autorizado** → `"El usuario XXX no tiene permiso para esta opcion."`
+  **Sin `IdCliente`** → `"Se requiere el cliente (IdCliente)."`
+  **`IdCliente` no numérico o ≤ 0** → `"Numero de cliente invalido."`
+  **Cliente inexistente** → `"Codigo de cliente inexistente, favor de verificar."`
+
+  Todas con `IdError: true` y la tabla vacía.
+
+  ---
+
+  ## 10. Observaciones
+
+  - **Usuarios autorizados:** `ALEX`, `FRANC`, `OLDS`, `MLLR` y `JPOM`, los mismos de la pantalla original; aplica a la consulta y a la edición.
+  - Los campos sin dato regresan vacíos (`""`), sin error.
+  - `EmbRemision` es el mismo dato que `EmbRemision` de `GestionCliente/DatosDelCredito`.
+  - `ReqAnexos` y `Anexos` **no** son los anexos de la Ficha Maestra (`AnexosRequeridos` / `ttAnexo`): se guardan por separado y no se sincronizan.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

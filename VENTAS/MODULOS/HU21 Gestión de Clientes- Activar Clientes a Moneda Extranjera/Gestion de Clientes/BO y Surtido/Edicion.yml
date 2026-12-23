@@ -1,0 +1,187 @@
+info:
+  name: Edicion
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCliente/BOSurtido/Edicion?IdCliente=575&IdUser=OLDS
+  params:
+    - name: IdCliente
+      value: "575"
+      type: query
+    - name: IdUser
+      value: OLDS
+      type: query
+  body:
+    type: json
+    data: |-
+      {
+        "ttBOSurtidoIn": [
+          {
+            "BackOrder": 1,
+            "EmbRemision": true,
+            "SurtParcial": false,
+            "RequiereCita": false,
+            "DiasEntrega": "",
+            "ReqAnexos": false,
+            "Anexos": ""
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |
+  # Servicio REST — Gestión de Clientes: Edición de BO, Surtido, Citas y Anexos
+
+  > ⚠️ Escribe en la BD del ambiente seleccionado (cliente y bitácora).
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Gestión de Clientes — Edición BO y Surtido**
+  Guarda el tipo de backorder, embarque con remisión, surtido parcial, cita, días de entrega y anexos del cliente. Botón **Guardar** del modal **Mtto BO y Surtido**.
+  Ticket 4350 (back) · Ticket 4134 (front). Para leer los datos, ver **Consulta BO y Surtido**.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCliente/BOSurtido/Edicion
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdCliente`** · INTEGER · ✅ — Número de cliente
+  **`IdUser`** · STRING · ✅ — Usuario que modifica; debe existir y estar autorizado, ver Usuarios autorizados
+
+  ---
+
+  ## 5. Body `ttBOSurtidoIn` (1 registro)
+
+  > Todos los campos son opcionales: el que no se envía, o se envía `null`, **no se modifica**. Para borrar un texto se envía `""`.
+
+  **`BackOrder`** · INTEGER · ❌ — Tipo de backorder, un dígito de `0` a `9`
+  - `1` Solo existencia · `2` Existencia + Backorder · `3` Enviar completo · `4` Todo o cancelar
+  **`EmbRemision`** · BOOLEAN · ❌ — Embarque con remisión; no se permite `true` en clientes de contado
+  **`SurtParcial`** · BOOLEAN · ❌ — Acepta surtido parcial
+  **`RequiereCita`** · BOOLEAN · ❌ — Requiere cita para la entrega
+  **`DiasEntrega`** · STRING · ❌ — Texto libre, máx. 50
+  **`ReqAnexos`** · BOOLEAN · ❌ — Requiere documentos anexos
+  **`Anexos`** · STRING · ❌ — Texto libre, máx. 50
+
+  `IdCliente` va en la URL; `IdCliente` y `RazonSocial` no forman parte del body.
+
+  ---
+
+  ## 6. Headers
+
+  ```
+  Content-Type: application/json
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCliente/BOSurtido/Edicion?IdCliente=575&IdUser=OLDS
+  ```
+
+  ```json
+  {
+    "ttBOSurtidoIn": [
+      {
+        "BackOrder": 1,
+        "EmbRemision": true,
+        "SurtParcial": false,
+        "RequiereCita": false,
+        "DiasEntrega": "",
+        "ReqAnexos": false,
+        "Anexos": ""
+      }
+    ]
+  }
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  { "response": { "IdError": false, "Respuesta": "Datos actualizados correctamente para el cliente 575." } }
+  ```
+
+  Sin diferencias contra lo guardado:
+
+  ```json
+  { "response": { "IdError": false, "Respuesta": "No hay cambios por guardar en el cliente 575." } }
+  ```
+
+  ---
+
+  ## 9. Reglas
+
+  - **Usuarios autorizados:** `ALEX`, `FRANC`, `OLDS`, `MLLR` y `JPOM`, los mismos de la pantalla original; aplica a la consulta y a la edición.
+  - **Cliente de contado** (plazo 0): no se permite embarque con remisión. Si lo tenía en Sí de antes, al guardar se corrige a No.
+  - **Cita y anexos:** no se exige capturar `DiasEntrega` ni `Anexos` cuando su bandera está en `true`.
+  - Si una validación falla no se guarda ningún campo.
+  - No modifica pedidos ya registrados.
+
+  ---
+
+  ## 10. Validaciones (mensajes)
+
+  **Sin `IdUser`** → `"Se requiere el usuario (IdUser)."`
+  **Usuario inexistente** → `"El usuario XXX no existe."`
+  **Usuario no autorizado** → `"El usuario XXX no tiene permiso para esta opcion."`
+  **Sin `IdCliente`** → `"Se requiere el cliente (IdCliente)."`
+  **`IdCliente` no numérico o ≤ 0** → `"Numero de cliente invalido."`
+  **Body vacío** → `"No se recibieron los datos del cliente."`
+  **Cliente inexistente** → `"Codigo de cliente inexistente, favor de verificar."`
+  **BackOrder fuera de 0 a 9** → `"Tipo de backorder invalido, capture un valor de 0 a 9."`
+  **Remisión en cliente de contado** → `"No es posible remisionar pedidos a clientes de contado."`
+  **`DiasEntrega` > 50** → `"Los dias de entrega admiten maximo 50 caracteres."`
+  **`Anexos` > 50** → `"Los anexos admiten maximo 50 caracteres."`
+  **Cliente en uso** → mensaje con quién lo tiene bloqueado; reintentar en unos segundos
+
+  Todas con `IdError: true`.
+
+  ---
+
+  ## 11. Bitácora
+
+  Se graba un renglón en la bitácora de cambios del cliente por cada campo que cambia:
+
+  | Campo | Dato |
+  |------:|------|
+  | 910 | BackOrder |
+  | 49 | EmbRemision |
+  | 1190 | SurtParcial |
+  | 1220 | RequiereCita |
+  | 1230 | DiasEntrega |
+  | 1200 | ReqAnexos |
+  | 1210 | Anexos |
+
+  ---
+  **Desarrollado por:** SIS10 - JASS
