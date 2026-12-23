@@ -62,13 +62,20 @@ docs: |
      - Si `TieneColores = true` → regresa `ttColor` (combo de colores con existencias). **Aún no hay presentaciones.**
      - Si `TieneColores = false` → regresa directo `ttPresentacion` (con precios).
   2. El usuario elige un color y se reenvía **`IdArticulo` + `IdColor`** → regresa `ttPresentacion` (con precios).
+     - Con `IdColor` regresa **solo ese color** en `ttColor` (no la lista completa) y sus presentaciones.
+     - Con `IdPres` regresa **solo esa presentación** en `ttPresentacion`.
+     - Si el `IdColor` no pertenece al artículo, o el `IdPres` no existe para el artículo, **no se regresa nada** (`IdError: true` con mensaje).
+     - **Código de barras:** si `IdArticulo` trae **más de 6 caracteres** se toma como código de barras (misma búsqueda que el servicio de código de barras): se resuelven Artículo + Color + Presentación y el servicio regresa el artículo **ya posicionado** en ese color y presentación (`ttColor` con el color, `ttPresentacion` con la presentación y sus precios).
   3. El usuario elige presentación y captura **cantidad**; el **importe = cantidad × precio** lo calcula el front, así como la multiplicidad (`Multiplo` + `Equiv`) y el semáforo de existencias (`Existencia` / `ExistenciaTotal`).
 
   > **Historial de solicitudes del front** (2026-07-02, paridad con call center legado):
   > Cambio 1 (`IndicaPre`, `PrecioCto`) ✅ · Cambio 2 (`IdAlm` + `Existencia`) ✅ ·
   > Cambio 3 (`valpresentacion`) — sin efecto, sustituido por `Multiplo` ✅ ·
   > Cambio 4 (`ExistenciaTotal`, semáforo amarillo/rojo) ✅ ·
-  > Cambio 5 (2026-09-28, `PrecioD1` / `IndicaPreD1` / `IdClienteD1`, precio de referencia distribuidor D1) ⏳
+  > Cambio 5 (2026-09-28, `PrecioD1` / `IndicaPreD1` / `IdClienteD1`, precio de referencia distribuidor D1) ✅ ·
+  > Ticket 3527 (2026-10-09, `IdTipoArt` / `Descontinuado` en `ttArticulo`) ✅ ·
+  > Ticket 3697 (2026-10-30, `NoPP` en `ttPresentacion`, para el alta de pedido) ✅ ·
+  > Ticket 3718 (2026-10-27, `CostoOrg` / `CostoOrig` con gastos de importación en moneda extranjera) ✅
 
   ---
 
@@ -92,9 +99,9 @@ docs: |
 
   > ✅ = Requerido · ❌ = Opcional
 
-  **`IdArticulo`** · STRING · ✅ — Clave del artículo
-  **`IdColor`** · STRING · ❌ — Color elegido. Resuelve las presentaciones cuando el artículo tiene colores · `0`/vacío = sin color
-  **`IdPres`** · STRING · ❌ — Presentación (informativo; no filtra la lista)
+  **`IdArticulo`** · STRING · ✅ — Clave del artículo, o **código de barras** (más de 6 caracteres; ver Flujo)
+  **`IdColor`** · STRING · ❌ — Color elegido. Debe pertenecer al artículo; filtra `ttColor` a ese color y resuelve las presentaciones · `0`/vacío = aún no se elige (comportamiento anterior)
+  **`IdPres`** · STRING · ❌ — Presentación. Filtra `ttPresentacion` a solo esa · `0`/vacío = todas
   **`IdCliente`** · STRING · ❌ — Cliente. **Necesario para el precio del cliente** (`PrecioCliente`, `IndicaPre`, `PrecioCto`). Sin él, solo se devuelve el precio mayoreo simple
   **`IdAlm`** · STRING · ❌ — Almacén de surtido ("Surtir desde", ej. `02B` = CEDIS). Alimenta `Existencia` en `ttColor`/`ttPresentacion` · Default `02B`
   **`PlazoTV`** · STRING · ❌ — Plazo para tipo de venta (de las Condiciones) · Default `0`
@@ -131,6 +138,9 @@ docs: |
 
   # Paso 2: con color elegido -> regresa presentaciones con precio
   GET .../Cotizacion/Captura/Partidas?IdArticulo=017807&IdColor=1601&IdCliente=26&IdAlm=02B
+
+  # Con color y presentación, y las condiciones de la cotización
+  GET .../Cotizacion/Captura/Partidas?IdArticulo=002963&IdColor=2203&IdPres=3&IdCliente=32742&PrecioTemp=no&TipoPrecio=M&Vigencia=10&PrecCalc=NO&PlazoTV=45&IdUbiVta=02B
   ```
 
   ---
@@ -156,6 +166,9 @@ docs: |
           "IdFamilia": 3,
           "IdProv": 210,
           "Multiplo": 12.0,
+          "TipoCorte": 0,
+          "IdTipoArt": "",
+          "Descontinuado": false,
           "ttColor": [
             { "IdArticulo": "017807", "IdColor": 1601, "Descr": "AMARILLO",
               "ExistenciaCEDIS": 120.0, "Existencia": 120.0, "ExistenciaTotal": 167700.0 }
@@ -172,28 +185,34 @@ docs: |
   ```json
   "ttPresentacion": [
     {
-      "IdArticulo": "021118",
-      "IdPres": 4,
-      "Descr": "C/12",
+      "IdArticulo": "002963",
+      "IdPres": 3,
+      "Descr": "BL",
       "Abrev": "",
-      "Equiv": 12.0,
-      "PrecioMay": 48.71,
-      "PrecioMayUM": 4.0591666667,
-      "PrecioCliente": 41.4,
-      "PrecioClienteSinDesc": 48.71,
+      "Equiv": 1.0,
+      "PrecioMay": 6.03,
+      "PrecioMayUM": 6.03,
+      "PrecioCliente": 0.0,
+      "PrecioClienteSinDesc": 6.03,
+      "Precio1": 6.03,
+      "Precio2": 0.0,
       "Descto": 0.0,
-      "IndicaPre": "F",
+      "IndicaPre": "",
       "PrecioCto": 0.0,
-      "Existencia": 385948.0,
-      "ExistenciaTotal": 512000.0,
+      "Existencia": -1000.0,
+      "ExistenciaTotal": 60.0,
       "IdMoneda": 0,
       "SimboloMoneda": "",
       "TCambio": 0.0,
-      "Costo": 0.0,
-      "CostoOrig": 0.0,
-      "PrecioD1": 39.2,
+      "Costo": 4.22414,
+      "CostoOrg": 4.2241,
+      "CostoEsp": 0.0,
+      "VigenciaOfer": "",
+      "CostoOrig": 4.2241,
+      "PrecioD1": 4.97,
       "IndicaPreD1": "D",
-      "IdClienteD1": 46
+      "IdClienteD1": 26,
+      "NoPP": false
     }
   ]
   ```
@@ -207,6 +226,9 @@ docs: |
   **`TieneColores`** · BOOLEAN — `true` = el artículo maneja colores; el front abre el **combo de colores**
   **`IdGrupo` / `IdMarca` / `IdFamilia` / `IdProv`** · INT — Clasificación (para los filtros del Factor global)
   **`Multiplo`** · DECIMAL — Múltiplo por default para cotizar, en unidad mínima: `Equiv` de la `ArtPres` Tipo 3 con Flag `M` (regla de `valpres.p`). `0` = sin restricción de multiplicidad. El front valida: `Cant × Equiv` debe ser múltiplo de `Multiplo` y calcula la cantidad sugerida
+  **`TipoCorte`** · INT — Tipo de corte que se le puede hacer al artículo (`Articulo.TpoCorte`) · `0` = ninguno
+  **`IdTipoArt`** · STRING — Tipo de artículo del catálogo · `D` = descontinuado *(Ticket 3527)*
+  **`Descontinuado`** · BOOLEAN — `true` = artículo descontinuado (`IdTipoArt = "D"`). Al grabar, el alta lo **rechaza si no hay existencia en almacenes**; el front puede advertirlo usando `ExistenciaTotal`
 
   ### Campos de `ttColor` (0..N — colores, anidada en `ttArticulo`)
 
@@ -226,18 +248,24 @@ docs: |
   **`Equiv`** · DECIMAL — Equivalencia en unidades mínimas
   **`PrecioMay`** · DECIMAL — **Precio por presentación** (mayoreo, `Precios.PMay`)
   **`PrecioMayUM`** · DECIMAL — **Precio por unidad** (`PMay / Equiv`)
-  **`PrecioCliente`** · DECIMAL — Precio del cliente **con descuento** (`obtprecdesc.Precio2`)
+  **`PrecioCliente`** · DECIMAL — Precio del cliente **con descuento** (`obtprecdesc.Precio2`). **`0` = no aplica ningún descuento**; en ese caso el precio es `PrecioClienteSinDesc`
   **`PrecioClienteSinDesc`** · DECIMAL — Precio del cliente **sin descuento** (`obtprecdesc.Precio1`)
+  **`Precio1` / `Precio2`** · DECIMAL — Mismos valores que `PrecioClienteSinDesc` / `PrecioCliente`, con los nombres del call center
   **`Descto`** · DECIMAL — % de descuento aplicado al cliente
-  **`IndicaPre`** · STRING — **Indicador de precio del motor**: `""` (lista) · `F` (precio fijo/especial del cliente) · `D` (descuento del cálculo) · `Z` (descuento recalculado) · `X` (moneda extranjera). La letra `C` (contrato) y las marcas `*`/`Y` las asigna el **front**
+  **`IndicaPre`** · STRING — **Indicador de precio del motor**: `""` (lista) · `F` (precio fijo/especial del cliente) · `D` (descuento del cálculo) · `Z` (descuento recalculado) · `X` (moneda extranjera) · `O` (oferta) · `S`/`E`/`N`/`G`/`T` (precio de temporada). La letra `C` (contrato) y las marcas `*`/`Y` las asigna el **front**
   **`PrecioCto`** · DECIMAL — **Precio de contrato** del cliente para esa presentación; `0` = sin contrato vigente. Si `> 0`, el front muestra el modal "¿Desea respetar el precio del contrato?"
   **`Existencia`** · DECIMAL — Existencia del artículo(+color) en el **almacén `IdAlm`** (unidad mínima); se repite en cada presentación para comparar contra `Cant × Equiv`
   **`ExistenciaTotal`** · DECIMAL — Existencia **sumando todos los almacenes** (regla `valpres.p`; ver sección 10)
   **`IdMoneda` / `SimboloMoneda` / `TCambio`** — Moneda del precio y tipo de cambio
-  **`Costo` / `CostoOrig`** · DECIMAL — Costos del motor de precios (para cálculos del front autorizado)
+  **`Costo`** · DECIMAL — Costo de la presentación en pesos, según el motor de precios
+  **`CostoOrg`** · DECIMAL — Costo original de la presentación. En artículos con costo en moneda extranjera va en **esa moneda y con gastos de importación** *(ticket 3718)*
+  **`CostoOrig`** · DECIMAL — Mismo valor que `CostoOrg`; se conserva por compatibilidad
+  **`CostoEsp`** · DECIMAL — Costo especial del contrato del cliente, en pesos · `0` = sin costo especial
+  **`VigenciaOfer`** · STRING — Días que le quedan a la oferta aplicada · `""` = sin oferta
   **`PrecioD1`** · DECIMAL — **Precio de referencia distribuidor D1**: el precio con descuento que el motor daría al cliente de referencia D1 (`IdClienteD1`). Se calcula **siempre**, se mande o no `IdCliente`. Si ningún D1 aplica = `PrecioMay` (lista)
   **`IndicaPreD1`** · STRING — `IndicaPre` del motor para el cliente de referencia. `D`/`Z` = sí hubo descuento de distribuidor · `O` = le ganó una oferta · `""` = sin descuento D1
   **`IdClienteD1`** · INT — Cliente de referencia usado para `PrecioD1` (para validación/QA) · `0` = ningún cliente D1 tiene descuento del artículo ni de su grupo
+  **`NoPP`** · BOOLEAN — `true` = la partida **no lleva descuento por pronto pago** (precio `D`/`Z` u oferta marcada sin pronto pago); `false` = sí aplica. Dato del motor de precios para el cliente *(ticket 3697)*
 
   ### Response de error controlado
 
@@ -245,7 +273,7 @@ docs: |
   {
     "IdError": true,
     "Respuesta": "No se encontro el articulo 999999.",
-    "dsCotPartida": { "ttArticulo": [], "ttColor": [], "ttPresentacion": [] }
+    "dsCotPartida": {}
   }
   ```
 
@@ -259,7 +287,13 @@ docs: |
   | Artículo no encontrado / inactivo | `IdError: true` — *"No se encontro el articulo <id>."* |
   | Artículo con colores y sin `IdColor` | OK; regresa `ttColor`, `ttPresentacion` vacía. *"seleccione un color"* |
   | Artículo sin colores | OK; regresa `ttPresentacion` directo |
-  | `IdColor` enviado | OK; regresa `ttPresentacion` con precios |
+  | `IdColor` enviado | OK; regresa solo ese color en `ttColor` y `ttPresentacion` con precios |
+  | `IdColor` que no pertenece al artículo | `IdError: true` — *"El color <id> no corresponde al articulo <id>."* Sin datos |
+  | `IdColor` enviado a artículo sin colores | `IdError: true` — *"El articulo <id> no maneja colores; enviar color 0."* Sin datos |
+  | `IdPres` enviado | OK; `ttPresentacion` solo con esa presentación |
+  | `IdPres` inexistente para el artículo (y color) | `IdError: true` — *"La presentacion <id> no corresponde al articulo <id> [con el color <id>]."* Sin datos |
+  | `IdArticulo` > 6 caracteres (código de barras) | Se resuelve Artículo + Color + Presentación y regresa el artículo posicionado ahí |
+  | Código de barras no encontrado | `IdError: true` — *"No se encontro el codigo de barras <codigo>."* |
   | Sin `IdCliente` | OK; presentaciones solo con precio mayoreo simple |
   | Sin `IdAlm` | OK; se usa `02B` (CEDIS) como almacén de surtido |
   | `obtprecdesc.p` no desplegado | OK (degrada); solo precio mayoreo simple |
@@ -272,8 +306,8 @@ docs: |
   ## 10. Reglas de Negocio para el Front
 
   1. **Combo de colores:** si `TieneColores = true`, mostrar `Descr` + existencias. Al elegir, reenviar con `IdColor`.
-  2. **Precios:** `PrecioMay` (por presentación) y `PrecioMayUM` (por unidad); con `IdCliente` también `PrecioCliente` (precio final con descuento).
-  3. **Badge del indicador de precio:** usar `IndicaPre` (`""`/`F`/`D`/`Z`/`X`). La letra `C` la asigna el front cuando el usuario acepta aplicar `PrecioCto`; las marcas `*`/`Y` (precio manual/factor) también son del front.
+  2. **Precios:** `PrecioMay` (por presentación) y `PrecioMayUM` (por unidad); con `IdCliente` también `PrecioCliente` (precio final con descuento). Si `PrecioCliente = 0` no hay descuento: usar `PrecioClienteSinDesc`.
+  3. **Badge del indicador de precio:** usar `IndicaPre` (`""`/`F`/`D`/`Z`/`X`/`O` y las de temporada `S`/`E`/`N`/`G`/`T`). La letra `C` la asigna el front cuando el usuario acepta aplicar `PrecioCto`; las marcas `*`/`Y` (precio manual/factor) también son del front.
   4. **Modal de contrato:** si `PrecioCto > 0`, preguntar "¿Desea respetar el precio del contrato?" (mismo flujo que el legado).
   5. **Multiplicidad:** validar en front con `Multiplo` + `Equiv` (cantidad sugerida); sustituye al servicio `valpresentacion` del legado.
   6. **Semáforo de existencias** (contra `requerido = Cant × Equiv`, en unidad mínima):
@@ -282,6 +316,7 @@ docs: |
      - `requerido > ExistenciaTotal` (o total = 0) → **rojo** ("No hay existencias en almacenes")
   7. **Importe:** `cantidad × precio` lo calcula el front.
   8. **Monitoreo precio D1:** si el precio capturado es **menor que `PrecioD1`** y `IdClienteD1 > 0`, el artículo se está vendiendo más barato que a un distribuidor D1. Con `IdClienteD1 = 0` no hay precio de distribuidor contra el cual comparar (`PrecioD1` = lista).
+  9. **Pedidos:** al capturar un pedido con este servicio, enviar `NoPP` de la presentación elegida en la partida (`ttPartPed.NoPP`) del alta de pedido, para que al remisionar no se aplique el descuento por pronto pago a esas partidas.
 
   ---
 
@@ -299,15 +334,7 @@ docs: |
 
   ---
 
-  ## 13. Resultado
-
-  | Estado              | Descripción                                                       |
-  |---------------------|-------------------------------------------------------------------|
-  | ⏳ Pendiente prueba | Cambios 1, 2 y Multiplo validados contra DEV por el front. Cambio 4 (`ExistenciaTotal`) liberado, pendiente de validación. QA formal pendiente. |
-
-  ---
-
-  ## 14. Observaciones Técnicas
+  ## 13. Observaciones Técnicas
 
   1. **Servicio progresivo:** una sola operación (`leeArticuloCotiza`) que devuelve más o menos tablas según los parámetros (artículo / +color). El front (.NET) acumula el estado.
   2. **Dataset de 3 tablas:** `ttColor` y `ttPresentacion` van **anidadas** dentro de `ttArticulo` (relaciones `NESTED` por `IdArticulo`).
