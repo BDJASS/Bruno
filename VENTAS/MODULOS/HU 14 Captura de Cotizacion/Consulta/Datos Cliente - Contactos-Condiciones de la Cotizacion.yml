@@ -117,7 +117,10 @@ docs: |
           "DiasEntrega": 0,
           "Plazo": 30,
           "Vigencia": 10,
-          "PrecioTemporada": false
+          "PrecioTemporada": false,
+          "DescPP": 3.00,
+          "DescPP2": 0.00,
+          "PlazoPP": 25
         }
       ]
     }
@@ -158,6 +161,9 @@ docs: |
   **`Plazo`** · INT — Plazo de crédito del cliente (`Cliente.Plazo`). `0` = contado
   **`Vigencia`** · INT — Días de vigencia de la cotización. Default `10`
   **`PrecioTemporada`** · BOOLEAN — `true` = maneja precios de temporada. Default `false`
+  **`DescPP`** · DECIMAL — **DESC. 1** de la sección PRONTO PAGO, en % (`Cliente.DescPP1`). `0` = sin descuento *(ticket 3427)*
+  **`DescPP2`** · DECIMAL — **DESC. 2** de la sección PRONTO PAGO, en % (`Cliente.DescPP2`). `0` = sin descuento *(ticket 3427)*
+  **`PlazoPP`** · INT — **PLAZO** de la sección PRONTO PAGO, en días (`Cliente.PlazoPP`). Es distinto de `Plazo`, que es el plazo de crédito *(ticket 3427)*
 
   ### Response de error controlado
 
@@ -224,15 +230,7 @@ docs: |
 
   ---
 
-  ## 13. Resultado
-
-  | Estado              | Descripción                                                       |
-  |---------------------|-------------------------------------------------------------------|
-  | ⏳ Pendiente prueba | Servicio desplegado en DEV. Pendiente de ejecución formal por QA. |
-
-  ---
-
-  ## 14. Observaciones Técnicas
+  ## 13. Observaciones Técnicas
 
   1. **Consulta independiente:** el servicio no depende de otros programas REST; busca directo en `Cliente`, `CteEmp`, `Ciudad`, `Estado`, `Pais` y `adosa.URL`.
   2. **Dataset de 3 tablas:** `ttClienteCot` (cliente) y `ttCondCot` (condiciones), con `ttContactoCot` **anidada** dentro de `ttClienteCot` (relación `NESTED` por `IdCliente`).
