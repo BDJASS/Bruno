@@ -176,7 +176,11 @@ docs: |
   - Se imprimió pero el correo falló → `IdError = false` y la `Respuesta` lo avisa.
   - No se imprimió → `IdError = true`; el correo se manda de todos modos y la `Respuesta` dice si salió.
 
-  ### 10.5 Diferencias contra el carácter
+  ### 10.5 Historial
+
+  Cada envío queda registrado, también si falló la impresión o el correo. Los intentos rechazados por las validaciones no se registran. Se consulta en `/GestionCotizacion/HistorialEnvios`.
+
+  ### 10.6 Diferencias contra el carácter
 
   - **Cotización no autorizada:** el carácter deja imprimirla con la leyenda *COTIZACION NO AUTORIZADA*. Aquí se **bloquea**: no se imprime ni se manda el correo.
   - La sucursal del encabezado sale de la **tienda elegida**: Chihuahua para la tienda 8; para las demás, Saltillo (el reporte solo conoce esas dos sucursales). El carácter la toma de la ubicación del usuario.

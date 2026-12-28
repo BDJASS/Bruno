@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/Cierra?Folio=LD-2026-0003&IdMotivoCierre=1&Nota=El cliente eligio otro proveedor&IdUser=jjlg
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/Cierra?Folio=LD-2026-0003&IdMotivoCierre=1&Nota=El cliente eligio otro proveedor&CondPlazo=&CondPrecio=&CondEntrega=&IdUser=jjlg
   params:
     - name: Folio
       value: LD-2026-0003
@@ -15,6 +15,15 @@ http:
       type: query
     - name: Nota
       value: El cliente eligio otro proveedor
+      type: query
+    - name: CondPlazo
+      value: ""
+      type: query
+    - name: CondPrecio
+      value: ""
+      type: query
+    - name: CondEntrega
+      value: ""
       type: query
     - name: IdUser
       value: jjlg
@@ -36,7 +45,7 @@ docs: |
   ## 1. Título del Servicio
 
   **Cierre de Lead (sin conversión) (HU-07)**
-  Cierra un lead que no se convertirá a cuenta. Deja `Estatus=4` (Cierre sin Conversión) y guarda el motivo (catálogo) y una nota opcional.
+  Cierra un lead que no se convertirá a cuenta. Deja `Estatus=4` (Cierre sin Conversión) y guarda el motivo (catálogo) y una nota opcional. Con el motivo **"Condiciones no aceptables para ADOSA"** guarda además Plazo, Precio y Condiciones de entrega, cada uno por separado (Ticket 3887).
   Programa servidor: `lead.p` · Procedimiento: `cierraLead`.
 
   ---
@@ -64,6 +73,9 @@ docs: |
   **``Folio``** · STRING · ✅ — Folio del lead.
   **``IdMotivoCierre``** · INTEGER · ✅ — FK a `MotivoCierreLead`.
   **``Nota``** · STRING · ❌ — Nota adicional (obligatoria en el front cuando el motivo es "Otro").
+  **``CondPlazo``** · STRING · ❌ — Plazo no aceptable, texto libre.
+  **``CondPrecio``** · STRING · ❌ — Precio no aceptable, texto libre.
+  **``CondEntrega``** · STRING · ❌ — Condiciones de entrega no aceptables, texto libre.
   **``IdUser``** · STRING · ✅ — Usuario que ejecuta. Vacío/nulo → `IdError=true` con "Se requiere el usuario (IdUser).".
 
   ---
@@ -89,6 +101,12 @@ docs: |
   POST http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/Cierra?Folio=LD-2026-0007&IdMotivoCierre=1&Nota=El cliente eligio otro proveedor&IdUser=jjlg
   ```
 
+  **Con el motivo "Condiciones no aceptables para ADOSA":**
+
+  ```
+  POST http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/Cierra?Folio=LD-2026-0007&IdMotivoCierre=7&Nota=&CondPlazo=Pide 120 dias&CondPrecio=Pide precio menor al costo&CondEntrega=Entrega diaria en 5 sucursales&IdUser=jjlg
+  ```
+
   ---
 
   ## 8. Ejemplo de Response
@@ -109,6 +127,8 @@ docs: |
   ## 10. Reglas y Validaciones
 
   - `IdUser`, `Folio`, `IdMotivoCierre` obligatorios; el motivo debe existir en el catálogo.
+  - `CondPlazo`, `CondPrecio` y `CondEntrega` solo se guardan con el motivo "Condiciones no aceptables para ADOSA"; con cualquier otro motivo se ignoran. Son opcionales y no se mezclan entre sí ni con `Nota`.
+  - Se consultan en `/Lead/Detalle`.
   - Bloquea si `Estatus >= 3`.
   - El lead sigue visible en el grid (no es baja lógica); cambia de estatus a `4`.
 

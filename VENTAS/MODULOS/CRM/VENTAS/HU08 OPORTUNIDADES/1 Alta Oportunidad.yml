@@ -25,6 +25,9 @@ http:
               "IdUrgencia": 1, 
              "ConfirmadaCliente": true, 
              "IdCompetencia": 12, 
+              "IdDiv": "",
+              "IdMarca": 0,
+              "IdFamilia": 0,
               "SolicitudMuestra": false,
               "DescValorAgregado": "Instalacion y capacitacion incluidas", 
              "SolicitarApoyo": false,
@@ -48,7 +51,8 @@ http:
                        "Beneficio": "Mayor productividad", 
                        "Validacion": "Le interesa reducir el ausentismo?" } 
                     ],
-          "ttCorreo": []
+          "ttCorreo": [],
+          "ttMuestra": []
         }
       }
   auth: inherit
@@ -68,7 +72,7 @@ docs: |
   ## 1. Título del Servicio
 
   **Alta de Oportunidad (HU-08)**
-  Crea una oportunidad de venta a partir de una **cuenta (Cliente) existente**. Captura datos del proyecto, mapeo del decisor, prioridades CFS, argumento comercial (CVBV + Valor Agregado) y emisión de la oferta. Genera el **folio `OPP-AAAA-NNNN`**, nace en **Etapa = Receptividad** / **Estado = Activa** y corre el **motor de Pipeline** el motor de Pipeline, que puede subirla a **Enfoque** si ya existe una visita SMART "Realizada" (HU-05).
+  Crea una oportunidad de venta a partir de una **cuenta (Cliente) existente**. Captura datos del proyecto, mapeo del decisor, prioridades CFS, argumento comercial (CVBV + Valor Agregado) y emisión de la oferta. Genera el **folio `OPP-AAAA-NNNN`**, nace en **Etapa = Receptividad** / **Estado = Activa** y corre el **motor de Pipeline**, que puede subirla a **Enfoque** si ya existe una visita SMART "Realizada" (HU-05).
 
   ---
 
@@ -98,7 +102,10 @@ docs: |
 
   **`IdUser`** · STRING · ✅ — Usuario que ejecuta.
   **`IdCliente`** · INTEGER · ✅ — La cuenta. Debe existir en `Cliente`.
-  **`Nombre`** · STRING · ✅ — Nombre de la oportunidad (máx. 200).
+  **`Nombre`** · STRING · ✅ — Nombre de la oportunidad (máx. 200). El front lo envía ya concatenado: División + Marca + Familia.
+  **`IdDiv`** · STRING · ❌ — División (`Div`). **Obligatoria si `SolicitudMuestra=true`**.
+  **`IdMarca`** · INTEGER · ❌ — Marca (`Marca`).
+  **`IdFamilia`** · INTEGER · ❌ — Familia (`Familia`).
   **`IdTipoProy`** · INTEGER · ✅ — FK `TipoProyecto` (activo).
   **`Presupuesto`** · DECIMAL · ✅ — Presupuesto estimado MXN (> 0).
   **`IdFrecProy`** · INTEGER · ❌ — FK `FrecuenciaProy`.
@@ -110,29 +117,38 @@ docs: |
   **`ConfirmadaCliente`** · BOOLEAN · ❌ — `true` = el cliente confirmó las prioridades. Default `false`.
   **`ImpactoStatusQuo`** · STRING · ❌ — Consecuencias de no cambiar de proveedor.
   **`IdCompetencia`** · INTEGER · ❌ — FK `Competencia`.
-  **`SolicitudMuestra`** · BOOLEAN · ❌ — `true` exige `DescMuestra`.
-  **`DescMuestra`** · STRING · ❌ — Obligatorio si `SolicitudMuestra=true`.
+  **`SolicitudMuestra`** · BOOLEAN · ❌ — `true` exige `IdDiv` y al menos un artículo en `ttMuestra`.
+  **`DescMuestra`** · STRING · ❌ — Ya no se requiere; la reemplaza `ttMuestra`.
   **`DescValorAgregado`** · STRING · ❌ — Descripción libre del valor agregado.
   **`SolicitarApoyo`** · BOOLEAN · ❌ — `true` exige `ApoyoRequerido` y ≥ 1 correo.
-  **`ApoyoRequerido`** · STRING · ❌ — Obligatorio si `SolicitarApoyo=true`.
+  **`ApoyoRequerido`** · STRING · ❌ — Obligatorio si `SolicitarApoyo=true`. Texto que se muestra en el correo de Solicitud de Apoyo.
   **`IdCot`** · STRING · ❌ — Folio/Núm. de la cotización asociada (HU14/H16). Máx. 7 caracteres.
   **`MontoCotizado`** · DECIMAL · ❌ — Monto Cotizado Final (= Monto Total de la cotización).
   **`FecCotizacion`** · DATE · ❌ — Fecha de la cotización.
   **`FecPresentacion`** · DATE · ✅ — Fecha planeada de presentación al cliente.
   **`FecRealPresentacion`** · DATE · ❌ — Fecha real de presentación.
 
-  > ℹ️ El **contrato es OPCIONAL en el alta** — se manda en 3 **parámetros escalares** aparte del dataset: `ContratoNombre`, `ContratoMime` y `ContratoB64` (base64, ≤10 MB, PDF/DOC/DOCX/JPG/PNG). Si `ContratoB64` va vacío, no se adjunta. También se puede subir/cambiar después con `/Oportunidad/Documento/Carga`. El binario se guarda en `DocOportunidad`, no en la tabla principal. *(Van como escalares porque OpenEdge no admite `LONGCHAR` dentro de un temp-table; al exponer, mapear estos 3 al **body** junto con `dsOportIn`.)*
+  > ℹ️ El **contrato es OPCIONAL en el alta** — va en 3 campos **dentro de `ttEnc`**: `ContratoNombre`, `ContratoMime` y `ContratoB64` (base64 como STRING, ≤10 MB, PDF/DOC/DOCX/JPG/PNG). Si `ContratoB64` va vacío, no se adjunta. También se puede subir/cambiar después con `/Oportunidad/Documento/Carga`. El binario se guarda en `DocOportunidad`, no en la tabla principal.
 
   ### Hijas
 
   **`ttCfs`** (mín. 1) — **`IdPrioridad`** · INTEGER — FK `PrioridadCFS`.
   **`ttVa`** (mín. 1) — **`IdValorAgr`** · INTEGER — FK `ValorAgregado`.
   **`ttCvbv`** (0..N) — **`Orden`** · INTEGER · **`Caracteristica`** · **`Ventaja`** · **`Beneficio`** · **`Validacion`** · STRING. Las filas totalmente vacías se ignoran.
-  **`ttCorreo`** (obligatorio si `SolicitarApoyo`) — **`Correo`** · STRING.
-  ### Contrato opcional (parámetros escalares, fuera de `dsOportIn`)
+  **`ttCorreo`** (≥ 1 si `SolicitarApoyo`) — **`Correo`** · STRING. Acepta **varios correos separados por coma** en un mismo valor (ej. `"a@adosa.com.mx, b@adosa.com.mx"`); el servicio los separa y guarda uno por uno. Puedes enviar 1 fila con la lista o varias filas; las vacías se ignoran.
+
+  **`ttMuestra`** (≥ 1 si `SolicitudMuestra`) — artículos de muestra:
+  - **`IdArticulo`** · STRING · ✅ — SKU
+  - **`IdPres`** · INTEGER · ✅ — Presentación
+  - **`Cant`** · DECIMAL · ✅ — Cantidad, mayor a 0
+  - **`IdColor`** · INTEGER · ❌ — Color; `0` = sin color
+  - **`Descr`** · STRING · ❌ — Indicaciones, ej. `"Cortar a 30 por 28"` (máx. 200)
+  - **`PUnit`** · DECIMAL · ❌ — Precio unitario mostrado en el grid
+
+  ### Contrato opcional (campos dentro de `ttEnc`)
   **`ContratoNombre`** · STRING · ❌ — Nombre del archivo (ej. `contrato.pdf`).
   **`ContratoMime`** · STRING · ❌ — Tipo MIME (PDF/DOC/DOCX/JPG/PNG).
-  **`ContratoB64`** · LONGCHAR · ❌ — Contenido en base64 (≤10 MB). Vacío = no se adjunta.
+  **`ContratoB64`** · STRING (base64) · ❌ — Contenido en base64 (≤10 MB). Vacío = no se adjunta.
 
   ---
 
@@ -156,7 +172,8 @@ docs: |
         "FecTentCierre": "2026-10-15", "IdVendedor": "5197",
         "DecisorNombre": "ING. LUIS RAMOS", "IdProcAutoriz": 2,
         "IdUrgencia": 1, "ConfirmadaCliente": true, "IdCompetencia": 12,
-        "SolicitudMuestra": false, "DescValorAgregado": "Instalación y capacitación incluidas",
+        "IdDiv": "PAP", "IdMarca": 12, "IdFamilia": 5,
+        "SolicitudMuestra": true, "DescValorAgregado": "Instalación y capacitación incluidas",
         "SolicitarApoyo": false, "MontoCotizado": 248500.00, "FecPresentacion": "2026-09-20"
       }],
       "ttCfs": [{ "IdPrioridad": 1 }, { "IdPrioridad": 4 }],
@@ -164,7 +181,9 @@ docs: |
       "ttCvbv": [{ "Orden": 1, "Caracteristica": "Mobiliario ergonómico",
         "Ventaja": "Reduce fatiga", "Beneficio": "Mayor productividad",
         "Validacion": "¿Le interesa reducir el ausentismo?" }],
-      "ttCorreo": []
+      "ttCorreo": [],
+      "ttMuestra": [{ "IdArticulo": "100101", "IdColor": 0, "IdPres": 1, "Cant": 2,
+        "Descr": "Cortar a 30 por 28", "PUnit": 12.50 }]
     }
   }
   ```
@@ -200,10 +219,13 @@ docs: |
   - La **cuenta** debe existir; `Nombre`, `IdTipoProy`, `Presupuesto` (>0), `FecTentCierre` (≥ hoy), `IdVendedor`, `DecisorNombre`, `IdProcAutoriz`, `IdUrgencia`, `FecPresentacion` obligatorios.
   - **Decisor**: debe ser un contacto de la cuenta en `CteEmp` (`Id-Cliente` + `Nombre`); se guarda snapshot de puesto y correo.
   - **CFS** mínimo 1; **Valor Agregado** mínimo 1.
-  - Si `SolicitudMuestra=true` → `DescMuestra` obligatorio.
-  - Si `SolicitarApoyo=true` → `ApoyoRequerido` + al menos 1 correo obligatorios.
+  - Si `SolicitudMuestra=true` → `IdDiv` y al menos un artículo en `ttMuestra` obligatorios. Si es `false`, no se guarda ningún artículo.
+  - Cada artículo de muestra debe pertenecer a la división, tener una presentación válida y cantidad mayor a 0. No se repite el mismo artículo con la misma presentación (y color, si se envía).
+  - **Potencial de la Cuenta** = `Presupuesto` × factor de la frecuencia. Lo calcula y guarda el servidor; no se envía. Sin frecuencia ("No aplica") el factor es 1.
+  - Si `SolicitarApoyo=true` → `ApoyoRequerido` + al menos 1 correo en `ttCorreo` obligatorios. Los correos pueden ir separados por coma y se guardan uno por uno.
+  - Si `SolicitarApoyo=true`, al crear se envía el correo **"Solicitud de Apoyo – Nueva Oportunidad"**: **TO** = destinatarios capturados en `ttCorreo`; **CC** = correo del vendedor (`Vendedor.Iniciales` → `Usuario.e-Mail`); **CCO** = sistemas (desarrollo10, lo agrega el enví­o). Incluye cuenta, folio, nombre y tipo de la oportunidad, el vendedor con su correo, y el texto de `ApoyoRequerido`. Como sale de una cuenta automática, el cuerpo indica el correo del vendedor para darle seguimiento.
   - **Folio** `OPP-AAAA-NNNN`: consecutivo por año (reinicia en enero), único (`idx-anioconsec`).
-  - Nace en **Etapa=Receptividad (1)** / **Estado=Activa (1)**. El motor el motor de Pipeline la sube a **Enfoque (2)** si la cuenta tiene RFC+Razón Social y existe una visita SMART "Realizada" (HU-05) ligada a la oportunidad.
+  - Nace en **Etapa=Receptividad (1)** / **Estado=Activa (1)**. El motor de Pipeline la sube a **Enfoque (2)** si la cuenta tiene RFC+Razón Social y existe una visita SMART "Realizada" (HU-05) ligada a la oportunidad.
   - *Pendiente Fase 2:* si `SolicitarApoyo`, envío de correo a los destinatarios (plantilla "Solicitar Apoyo").
   - Todo en una transacción: si algo falla, se revierte por completo.
 

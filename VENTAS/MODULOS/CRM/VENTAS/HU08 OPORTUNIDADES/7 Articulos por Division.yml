@@ -1,0 +1,74 @@
+info:
+  name: 7 Articulos por Division
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Oportunidad/Articulos?IdDiv=PAP&Busqueda=&IdUser=jjlg
+  params:
+    - name: IdDiv
+      value: "PAP"
+      type: query
+    - name: Busqueda
+      value: ""
+      type: query
+    - name: IdUser
+      value: "jjlg"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Artículos por división (muestras)
+
+  Búsqueda por SKU para el grid de artículos de muestra de la oportunidad.
+
+  ---
+
+  ## Método / URL
+  ```
+  GET  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Oportunidad/Articulos
+  ```
+
+  ## Parámetros (Query String)
+
+  **`IdDiv`** · STRING · ✅ — División de la oportunidad.
+  **`Busqueda`** · STRING · ❌ — Inicio del SKU. Vacío = los primeros de la división.
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta.
+
+  ## Ejemplo Request
+  ```
+  GET .../Oportunidad/Articulos?IdDiv=PAP&Busqueda=1001&IdUser=jjlg
+  ```
+
+  ## Ejemplo Response
+  ```json
+  {
+    "IdError": false,
+    "Respuesta": "Articulos encontrados: 1.",
+    "ttArtDiv": [{ "IdArticulo": "100101", "Articulo": "PAPEL BOND CARTA" }]
+  }
+  ```
+
+  ## Campos de `ttArtDiv`
+  **`IdArticulo`** · STRING — SKU.
+  **`Articulo`** · STRING — Nombre. Solo activos, máximo 50.
+
+  > Las presentaciones y el precio unitario salen de `/Cotizacion/Captura/Partidas`.
+
+  ---
+
+  ## Reglas
+
+  - `IdDiv` e `IdUser` obligatorios.
+  - Sin coincidencias no es error: `IdError = false` y lista vacía.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

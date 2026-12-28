@@ -1,0 +1,116 @@
+info:
+  name: Historial de Envios
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCotizacion/HistorialEnvios?IdCot=2163676&IdUser=olds
+  params:
+    - name: IdCot
+      value: "2163676"
+      type: query
+    - name: IdUser
+      value: "olds"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Cotizaciones: Historial de envíos a tienda
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Gestión de Cotizaciones — Historial de envíos a tienda**
+  Lista los envíos a tienda de una cotización, del más reciente al más antiguo, incluidos los que fallaron en la impresión o en el correo.
+  Programa servidor: `cotimprime.p` · Procedimiento: `historialEnvios`.
+
+  ---
+
+  ## 2. Método / URL
+
+  ```
+  GET  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/GestionCotizacion/HistorialEnvios
+  ```
+
+  ---
+
+  ## 3. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido
+
+  **`IdCot`** · STRING · ✅ — Folio de la cotización
+  **`IdUser`** · STRING · ✅ — Usuario que consulta
+
+  ---
+
+  ## 4. Ejemplo de Request
+
+  ```
+  GET .../GestionCotizacion/HistorialEnvios?IdCot=0123456&IdUser=olds
+  ```
+
+  ---
+
+  ## 5. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Envios encontrados: 1.",
+      "ttEnvioTda": {
+        "ttEnvioTda": [
+          {
+            "IdEnvio": 1,
+            "IdCot": "0123456",
+            "Fecha": "2026-12-28",
+            "Hora": "10:15:00",
+            "IdTienda": 1,
+            "Tienda": "Matriz",
+            "Correo": "auxt@adosa.com.mx",
+            "IdUser": "olds",
+            "Impreso": true,
+            "CorreoEnviado": true,
+            "Mensaje": "Cotizacion 0123456 enviada a la impresora 3 (Matriz) y por correo a auxt@adosa.com.mx."
+          }
+        ]
+      }
+    }
+  }
+  ```
+
+  ---
+
+  ## 6. Campos de response (`ttEnvioTda`)
+
+  **`IdEnvio`** · INTEGER — Consecutivo del envío
+  **`IdCot`** · STRING — Folio de la cotización
+  **`Fecha`** · DATE — Fecha del envío (`AAAA-MM-DD`)
+  **`Hora`** · STRING — Hora del envío (`HH:MM:SS`, 24 horas)
+  **`IdTienda`** · INTEGER — Clave de la tienda
+  **`Tienda`** · STRING — Nombre de la tienda
+  **`Correo`** · STRING — Correo de la tienda
+  **`IdUser`** · STRING — Usuario que envió
+  **`Impreso`** · BOOLEAN — `true` = se imprimió
+  **`CorreoEnviado`** · BOOLEAN — `true` = salió el correo
+  **`Mensaje`** · STRING — Mensaje que se mostró al usuario
+
+  ---
+
+  ## 7. Reglas
+
+  - Una cotización sin envíos no es error: `IdError = false` y lista vacía.
+  - Cotización inexistente → `IdError = true`, *"La cotizacion X no existe."*
+  - El último envío también viene en la consulta y en el detalle de cotizaciones (`EnvioTienda`, `TiendaEnvio`, `FecHoraEnvio`).
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

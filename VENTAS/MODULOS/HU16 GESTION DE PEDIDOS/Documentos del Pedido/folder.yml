@@ -1,0 +1,7 @@
+info:
+  name: Documentos del Pedido
+  type: folder
+  seq: 8
+
+request:
+  auth: inherit

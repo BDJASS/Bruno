@@ -1,0 +1,193 @@
+meta {
+  name: Detalle de Entrada por Compras
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://192.0.1.14:8857/RestADOSACxp/rest/RestADOSACxp/RepEntradaCompraDetalle?IdEC=B239153
+  body: none
+  auth: inherit
+}
+
+params:query {
+  IdEC: B239153
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # REST API — Detalle de Entrada por Compras
+  
+  ## 1. Servicio
+  
+  **Método:** GET  
+  **URL:** `http://192.0.1.14:8857/RestADOSACxp/rest/RestADOSACxp/RepEntradaCompraDetalle`  
+  **Ticket:** 4452 (Back) · 1107 (Front)
+  
+  ## 2. Descripción
+  
+  Devuelve el encabezado y los renglones de una entrada por compra a partir de su folio. Equivale a la consulta "Entrada por Compras" de la pantalla negra (`inva0109`).
+  
+  Complementa el listado `/RepEntradaCompra`, que no cambia: el `IdEC` de cada renglón del listado es el parámetro de este servicio.
+  
+  ## 3. Ejemplo de llamada
+  
+  ```
+  GET /RepEntradaCompraDetalle?IdEC=B239153
+  ```
+  
+  ## 4. Parámetros de entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`IdEC`** · STRING · ✅ — Folio de la entrada por compra
+  - Ej: `B239153` · No distingue mayúsculas de minúsculas
+  
+  ## 5. Estructura del response
+  
+  **`IdError`** · BOOLEAN — `true` = no se obtuvo la entrada; `false` = consulta correcta  
+  **`Respuesta`** · STRING — Mensaje del resultado  
+  **`dsEntradaCompra`** · OBJECT — Contiene otro objeto `dsEntradaCompra` con las tablas `ttEntrada` y `ttDetEntrada`
+  
+  Rutas de lectura:
+  - Encabezado: `response.dsEntradaCompra.dsEntradaCompra.ttEntrada[0]`
+  - Renglones: `response.dsEntradaCompra.dsEntradaCompra.ttDetEntrada`
+  
+  ## 6. Encabezado (ttEntrada)
+  
+  **`IdEC`** · STRING — Folio  
+  **`FecReg`** · DATE — Fecha de la entrada  
+  **`IdAlm`** · STRING — Almacén  
+  **`NomAlm`** · STRING — Nombre del almacén  
+  **`IdProv`** · INTEGER — Proveedor  
+  **`NomProv`** · STRING — Nombre del proveedor  
+  **`Maquila`** · BOOLEAN — `true` = sí; `false` = no  
+  **`IdOC`** · INTEGER — Número de orden de compra  
+  **`FecOC`** · DATE — Fecha de la orden de compra  
+  **`NumFac`** · STRING — Factura  
+  **`NumRem`** · STRING — Remisión  
+  **`Bultos`** · INTEGER — Bultos  
+  **`Tarimas`** · INTEGER — Tarimas  
+  **`NumGuia`** · STRING — Número de guía  
+  **`ImpGuia`** · DECIMAL — Importe de la guía  
+  **`PedNo`** · STRING — Pedimento  
+  **`IdPuerto`** · STRING — Puerto  
+  **`NomPuerto`** · STRING — Nombre del puerto  
+  **`FecPed`** · DATE — Fecha del pedimento  
+  **`IdTran`** · INTEGER — Transporte  
+  **`NomTransporte`** · STRING — Nombre del transporte  
+  **`FecEmb`** · DATE — Fecha de embarque  
+  **`Coment1`** · STRING — Comentario, primera línea  
+  **`Coment2`** · STRING — Comentario, segunda línea
+  
+  ## 7. Renglones (ttDetEntrada)
+  
+  **`Sec`** · INTEGER — Secuencia; los renglones vienen en este orden  
+  **`IdArticulo`** · STRING — Código  
+  **`UbicPick`** · STRING — Columna "L": `P` = el artículo tiene ubicación PICK; vacío = no. Solo aplica al almacén `02B`  
+  **`Descr`** · STRING — Descripción guardada en la entrada  
+  **`DescrArticulo`** · STRING — Descripción actual del catálogo de artículos  
+  **`IdColor`** · INTEGER — Clave del color  
+  **`NomColor`** · STRING — Color  
+  **`IdPres`** · INTEGER — Clave de la presentación  
+  **`Presentacion`** · STRING — Presentación  
+  **`CantPres`** · DECIMAL — Cantidad en la presentación  
+  **`CantUMI`** · DECIMAL — Cantidad en unidad mínima de inventario
+  
+  ## 8. Ejemplo de response (2 de los 5 renglones)
+  
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Consulta exitosa.",
+      "dsEntradaCompra": {
+        "dsEntradaCompra": {
+          "ttEntrada": [
+            {
+              "IdEC": "B239153",
+              "FecReg": "2024-10-17",
+              "IdAlm": "02B",
+              "NomAlm": "ABASTECEDORA DE OFICINAS, S.A. DE C.V. (CEDIS)",
+              "IdProv": 1292,
+              "NomProv": "PAPEL DISENO Y COLOR, S.A. DE C.V.",
+              "Maquila": false,
+              "IdOC": 46188,
+              "FecOC": "2024-08-08",
+              "NumFac": "TGRVF12581",
+              "NumRem": "",
+              "Bultos": 0,
+              "Tarimas": 0,
+              "NumGuia": "",
+              "ImpGuia": 0.0,
+              "PedNo": "",
+              "IdPuerto": "",
+              "NomPuerto": "",
+              "FecPed": null,
+              "IdTran": 51,
+              "NomTransporte": "TERRESTRE",
+              "FecEmb": "2024-10-16",
+              "Coment1": "CITA",
+              "Coment2": "ARRIBO: 16/10/24, CAPTURO DAVID DE LEON"
+            }
+          ],
+          "ttDetEntrada": [
+            {
+              "Sec": 0,
+              "IdArticulo": "151519",
+              "UbicPick": "P",
+              "Descr": "BOLSA REGALO NAV. PADCOLOR 0480 CHICA",
+              "DescrArticulo": "BOLSA REGALO NAV. PADCOLOR 0480 CHICA",
+              "IdColor": 0,
+              "NomColor": "",
+              "IdPres": 1,
+              "Presentacion": "PZA",
+              "CantPres": 7572.0,
+              "CantUMI": 7572.0
+            },
+            {
+              "Sec": 1,
+              "IdArticulo": "151520",
+              "UbicPick": "P",
+              "Descr": "BOLSA REGALO NAV. PADCOLOR 0375 MEDIANA",
+              "DescrArticulo": "BOLSA REGALO NAV. PADCOLOR 0375 MEDIANA",
+              "IdColor": 0,
+              "NomColor": "",
+              "IdPres": 4,
+              "Presentacion": "C/120",
+              "CantPres": 84.0,
+              "CantUMI": 10080.0
+            }
+          ]
+        }
+      }
+    }
+  }
+  ```
+  
+  ## 9. Respuestas con error
+  
+  En estos casos `IdError` es `true` y el dataset viene vacío, sin `ttEntrada` ni `ttDetEntrada`:
+  
+  ```json
+  { "response": { "IdError": true, "Respuesta": "La entrada por compra X999999 no existe.", "dsEntradaCompra": { "dsEntradaCompra": {} } } }
+  ```
+  
+  - Folio vacío u omitido: `El folio de la entrada (IdEC) es requerido.`
+  - Folio inexistente: `La entrada por compra X999999 no existe.`
+  - Folio de un recibo sin entrada: `El folio XXXXXXX es un recibo de mercancia, no una entrada por compra.`
+  
+  ## 10. Consideraciones para la pantalla
+  
+  - Validar `IdError` antes de leer las tablas y mostrar `Respuesta` cuando sea `true`.
+  - El listado con `FormaPago=3` también incluye recibos de mercancía sin entrada, con el número de recibo en `IdEC`. Para esos renglones el servicio responde el mensaje de recibo.
+  - Solo se devuelven renglones con `CantUMI` mayor a 0, igual que en la pantalla negra. Por eso `Reng` del listado puede ser mayor que los renglones del detalle.
+  - Las fechas sin capturar vienen en `null`.
+  
+  ---
+  **Desarrollado por:** SIS10 - JASS
+}

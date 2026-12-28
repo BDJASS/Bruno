@@ -1,0 +1,211 @@
+info:
+  name: Lista de Documentos
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/Documentos?IdPedido=0331207&Resto=0&IdUser=olds
+  params:
+    - name: IdPedido
+      value: "0331207"
+      type: query
+    - name: Resto
+      value: "0"
+      type: query
+    - name: IdUser
+      value: olds
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Documentos del pedido
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Pedidos — Documentos adjuntos**
+  Adjunta, lista, descarga y elimina documentos de un pedido. Pertenecen a un **pedido y resto**: cada resto muestra solo los que se le adjuntaron.
+  Programa servidor: `peddocumento.p` · Procedimientos: `listaDocumentos`, `descargaDocumento`, `cargaDocumento`, `eliminaDocumento`.
+
+  ---
+
+  ## 2. Endpoint A — Lista (detalle del pedido)
+
+  No incluye el contenido de los archivos.
+
+  ```
+  GET  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/Documentos
+  ```
+
+  ### Parámetros (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido
+  **`Resto`** · STRING · ✅ — Resto del pedido; `0` es válido
+  **`IdUser`** · STRING · ✅ — Usuario que consulta
+
+  ### Ejemplo
+
+  ```
+  GET .../Ventas/Pedido/Documentos?IdPedido=0123456&Resto=0&IdUser=olds
+  ```
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Documentos encontrados: 1.",
+      "ttDocPedido": {
+        "ttDocPedido": [
+          {
+            "IdDoc": 15,
+            "IdPedido": "0123456",
+            "Resto": 0,
+            "TipoDoc": "",
+            "NombreArchivo": "orden-compra.pdf",
+            "MimeType": "application/pdf",
+            "Tamano": 542118,
+            "FecCarga": "2026-12-28T10:15:00.000",
+            "IdUser": "olds"
+          }
+        ]
+      }
+    }
+  }
+  ```
+
+  ### Campos de response (`ttDocPedido`)
+
+  **`IdDoc`** · INTEGER — Clave del documento; se usa para descargarlo y eliminarlo
+  **`IdPedido`** · STRING / **`Resto`** · INTEGER — Pedido y resto
+  **`TipoDoc`** · STRING — Clasificación; vacío = sin clasificar
+  **`NombreArchivo`** · STRING — Nombre original
+  **`MimeType`** · STRING — Tipo de archivo
+  **`Tamano`** · DECIMAL — Tamaño en bytes
+  **`FecCarga`** · DATETIME — Fecha y hora de carga
+  **`IdUser`** · STRING — Usuario que lo adjuntó
+
+  ---
+
+  ## 3. Endpoint B — Descarga (abrir un documento)
+
+  ```
+  GET  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/Documento/Descarga
+  ```
+
+  ### Parámetros (Query String)
+
+  **`IdDoc`** · INTEGER · ✅ — Clave del documento
+  **`IdUser`** · STRING · ✅ — Usuario que consulta
+
+  ### Ejemplo de response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Documento recuperado.",
+      "Archivo": "orden-compra.pdf",
+      "Mime": "application/pdf",
+      "Bytes": 542118,
+      "ContenidoB64": "JVBERi0xLjcNCiXi48/T..."
+    }
+  }
+  ```
+
+  **`Archivo`** · STRING — Nombre del archivo
+  **`Mime`** · STRING — Tipo, para abrirlo en el navegador
+  **`Bytes`** · DECIMAL — Tamaño
+  **`ContenidoB64`** · STRING — Contenido en base64
+
+  ---
+
+  ## 4. Endpoint C — Carga
+
+  ```
+  POST  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/Documento/Carga
+  ```
+
+  ### Body (`ttDocIn`, un registro por documento)
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido
+  **`Resto`** · INTEGER · ✅ — Resto del pedido
+  **`NombreArchivo`** · STRING · ✅ — Nombre con extensión; es el que aparece en la bitácora del pedido
+  **`MimeType`** · STRING · ✅ — PDF, Word, Excel, JPG o PNG
+  **`ContenidoB64`** · STRING · ✅ — Contenido en base64, sin el prefijo `data:`
+  **`IdUser`** · STRING · ✅ — Usuario que adjunta
+  **`TipoDoc`** · STRING · ❌ — Clasificación (máx. 20)
+
+  ```json
+  {
+    "ttDocIn": [
+      { "IdPedido": "0123456", "Resto": 0, "NombreArchivo": "orden-compra.pdf",
+        "MimeType": "application/pdf", "ContenidoB64": "JVBERi0xLjcNCiXi48/T...",
+        "IdUser": "olds" }
+    ]
+  }
+  ```
+
+  ```json
+  { "response": { "IdError": false, "Respuesta": "Documento adjuntado al pedido 0123456-0." } }
+  ```
+
+  ---
+
+  ## 5. Endpoint D — Elimina
+
+  Elimina un documento del pedido. El borrado es definitivo.
+
+  ```
+  DELETE  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Pedido/Documentos
+  ```
+
+  ### Parámetros (Query String)
+
+  **`IdPedido`** · STRING · ✅ — Folio del pedido
+  **`Resto`** · STRING · ✅ — Resto del pedido; `0` es válido
+  **`IdDoc`** · INTEGER · ✅ — Clave del documento, de la lista; debe ser de ese pedido y resto
+  **`IdUser`** · STRING · ✅ — Usuario que elimina
+
+  ### Ejemplo
+
+  ```
+  DELETE .../Ventas/Pedido/Documentos?IdPedido=0123456&Resto=0&IdDoc=15&IdUser=olds
+  ```
+
+  ```json
+  { "response": { "IdError": false, "Respuesta": "Documento eliminado del pedido 0123456-0." } }
+  ```
+
+  ---
+
+  ## 6. Bitácora del pedido
+
+  Cada documento adjuntado o eliminado deja un renglón en `/Ventas/Pedidos/Bitacora`, con el usuario, la fecha y la hora (`Campo` = `9016`):
+
+  - **Al adjuntar:** `Descr` = `Documento adjuntado` y `ValorNuevo` = nombre del archivo.
+  - **Al eliminar:** `Descr` = `Documento eliminado` y `ValorOld` = nombre del archivo.
+
+  El nombre se guarda a un máximo de 80 caracteres.
+
+  ---
+
+  ## 7. Reglas
+
+  - Máximo **10 MB** por documento.
+  - Se pueden enviar varios en una misma carga. Si uno no es válido, no se guarda ninguno.
+  - El pedido debe existir. En Alta y Conversión a pedido, la carga se envía después de recibir el folio.
+  - Un resto nuevo no hereda los documentos del anterior.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

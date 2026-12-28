@@ -244,6 +244,12 @@ docs: |
   **`MargenV`** · DECIMAL — Margen (%) de la cotización **sobre venta**: `(1 − Σ costo×cant / Σ Importe) × 100` (equivale a `MargenBruto / (100 + MargenBruto) × 100`; ej. 12.5 % sobre costo = 11.11 % sobre venta). Se toma de **`Cot.MargenV`** (grabado en el alta) o al vuelo en cotizaciones anteriores. Mismo permiso que `MargenBruto` (sección 13); para el resto `0`
   **`MargenActual`** · DECIMAL — **Margen al día** (%) de la cotización, sobre costo, con el **costo actual** del artículo (`HCosto × Equiv`, TC real en `X`/`Y`/`Z`, descuentos de pronto pago). Es el mismo margen de autorización que se ve en pantalla negra (`vtad0100.p`). Se compara contra `MargenBruto` (costo grabado): pueden diferir por ofertas o actualizaciones de costo. **Solo en cotizaciones pendientes por autorizar** (no autorizadas ni canceladas) y para usuarios autorizados a ver margen; en otro caso `0` *(ticket 3561)*
 
+  Último envío a tienda (`ttCondVenta`):
+
+  **`EnvioTienda`** · BOOLEAN — `true` = la cotización ya se envió a una tienda (se imprimió o salió por correo); `false` = no *(Ticket 4000)*
+  **`TiendaEnvio`** · STRING — Tienda del último envío; vacío si no se ha enviado *(Ticket 4000)*
+  **`FecHoraEnvio`** · DATETIME — Fecha y hora del último envío; `null` si no se ha enviado *(Ticket 4000)*
+
   ### Campos de `ttDetCotDet` (1 registro por partida)
 
   **`IdCot`** · STRING — Folio de la cotización

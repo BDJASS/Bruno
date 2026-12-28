@@ -84,10 +84,11 @@ docs: |
   ```json
   {
     "IdError": false,
-    "Respuesta": "Motivos de cierre encontrados: 6.",
+    "Respuesta": "Motivos de cierre encontrados: 7.",
     "ttCatCierre": [
       { "Id": 1, "Nombre": "Precio" },
-      { "Id": 6, "Nombre": "Otro" }
+      { "Id": 6, "Nombre": "Otro" },
+      { "Id": 7, "Nombre": "Condiciones no aceptables para ADOSA" }
     ]
   }
   ```
@@ -106,7 +107,7 @@ docs: |
   ## 10. Notas
 
   - Solo devuelve registros con `MotivoCierreLead.Activo = TRUE`, ordenados por Id.
-  - Se puebla vía `inccargacatalogos2.p`. Valores base: Precio · Competencia · Tiempos de Entrega · No Interesado · Ya tiene un proveedor · Otro.
+  - Se puebla vía `inccargacatalogos2.p`. Valores base: Precio · Competencia · Tiempos de Entrega · No Interesado · Ya tiene un proveedor · Otro · Condiciones no aceptables para ADOSA (Ticket 3887).
 
   ---
   **Desarrollado por:** SIS10 - JASS

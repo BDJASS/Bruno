@@ -42,7 +42,7 @@ docs: |
   ## 1. Título del Servicio
 
   **Consulta de Leads (Grid + KPIs) (HU-07)**
-  Grid principal del módulo de Leads con los 4 KPIs de semáforo. Filtra por vendedor, estatus, periodo (Fecha de Alta) y texto (folio/prospecto/razón social/teléfono). **El grid incluye TODOS los estatus, incluidos los Cancelados** (Estatus=5): con `Estatus` vacío trae todo, y `Estatus=5` lista solo los cancelados. *(Los cancelados quedan con `Activo=false`, pero el grid ya no filtra por `Activo`.)*
+  Grid principal del módulo de Leads con los 4 KPIs de semáforo y el acumulado del año (YTD). Filtra por vendedor, estatus, periodo (Fecha de Alta) y texto (folio/prospecto/razón social/teléfono). **El grid incluye TODOS los estatus, incluidos los Cancelados** (Estatus=5): con `Estatus` vacío trae todo, y `Estatus=5` lista solo los cancelados. *(Los cancelados quedan con `Activo=false`, pero el grid ya no filtra por `Activo`.)*
   Programa servidor: `lead.p` · Procedimiento: `leeLeads`.
 
   ---
@@ -118,7 +118,14 @@ docs: |
         }
       ],
       "ttKpi": [
-        { "EnGestion": 1, "RequiereAtencion": 0, "RiesgoPerdida": 0, "NuevosSemana": 2 }
+        {
+          "EnGestion": 1, "RequiereAtencion": 0, "RiesgoPerdida": 0, "NuevosSemana": 2,
+          "FecIniYTD": "2026-01-01", "FecFinYTD": "2026-11-09",
+          "TotalYTD": 7, "PctTotalYTD": 100.0,
+          "ConvertidosYTD": 3, "PctConvertidosYTD": 42.9,
+          "CerradosYTD": 1, "PctCerradosYTD": 14.3,
+          "CanceladosYTD": 1, "PctCanceladosYTD": 14.3
+        }
       ]
     }
   }
@@ -149,6 +156,18 @@ docs: |
   - **`RiesgoPerdida`**
   - **`NuevosSemana`** · INTEGER.
 
+  **Acumulado del año (YTD) en `ttKpi`** — Ticket 3886:
+  - **`FecIniYTD`** · DATE — 01/01 del año en curso.
+  - **`FecFinYTD`** · DATE — Fecha de hoy.
+  - **`TotalYTD`** · INTEGER — Total de leads del año, en cualquier estatus. Base de los porcentajes.
+  - **`PctTotalYTD`** · DECIMAL — `100.0`; `0.0` si no hay leads en el año.
+  - **`ConvertidosYTD`** · INTEGER — Leads en Estatus 3 (Lead Convertido).
+  - **`PctConvertidosYTD`** · DECIMAL — Porcentaje sobre `TotalYTD`.
+  - **`CerradosYTD`** · INTEGER — Leads en Estatus 4 (Cierre sin Conversión).
+  - **`PctCerradosYTD`** · DECIMAL — Porcentaje sobre `TotalYTD`.
+  - **`CanceladosYTD`** · INTEGER — Leads en Estatus 5 (Cancelado).
+  - **`PctCanceladosYTD`** · DECIMAL — Porcentaje sobre `TotalYTD`.
+
   ---
 
   ## 10. Reglas y Validaciones
@@ -158,6 +177,7 @@ docs: |
   - **`EnGestion`** (en el front: card **"En Tiempo"**) — **Ticket 3382:** cuenta exactamente los leads con **semáforo "En Tiempo"**: activos (Estatus **1 o 2**) con 0–7 días (`TODAY − FecUltAct`). **Ya no exige Estatus En Gestión**, así que un lead Nuevo de 0–7 días sí cuenta. Usa la misma función que el semáforo del grid, por eso siempre cuadra.
   - **`RequiereAtencion`** (8–14 días) y **`RiesgoPerdida`** (más de 14) cuentan **solo** leads en **Estatus 2** (ya tuvieron ≥1 gestión).
   - `Nuevos Esta Semana` = leads con Fecha de Alta dentro de la semana en curso **Lunes 00:00 → Sábado 23:59:59** (Lun–Sáb), excluye Cerrado/Cancelado.
+  - **Acumulado del año (YTD), Ticket 3886:** cuenta los leads con Fecha de Alta del 01/01 a hoy, **incluidos los Cancelados**, según su estatus actual. **No depende** de `IdVendedor`, `Estatus`, `FechaIni`, `FechaFin` ni `Busqueda`. Los porcentajes llevan un decimal con redondeo aritmético; sin leads en el año todo llega en `0`. Los leads Nuevos y En Gestión solo suman en `TotalYTD`, por eso los tres porcentajes no siempre dan 100.
   - El semáforo y los días se recalculan en cada consulta (no se persisten).
   - *Rendimiento:* la vista "todos" ordena por `FecAlta DESC`. Cuando se dé de alta el índice **`idx-fecalta` (`- FecAlta`)** en la tabla `Lead`, se elimina ese *sort*; por vendedor/estatus ya lo cubren `idx-vendedor`/`idx-estatus`.
 

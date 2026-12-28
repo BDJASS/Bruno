@@ -32,7 +32,7 @@ docs: |
   **Detalle del Lead (HU-07)**
   Devuelve el encabezado del lead **y el timeline de gestión** (llamadas/correos). Alimenta el modal Ver/Editar Lead.
 
-  > **Timeline:** el `dsLeadDet` trae `ttLeadDet` (encabezado) **+ `ttTimeline`** (interacciones desde `LeadActividad`, más reciente primero). La tabla `LeadActividad` ya está dada de alta; la alimenta el proceso de match (Teléfono/Correo) desde InConcert / correos de salida. Si el lead aún no tiene actividades, `ttTimeline` viene vacío.
+  > **Ticket 3204:** el `dsLeadDet` trae `ttLeadDet` (encabezado) **+ `ttTimeline`** (interacciones desde `LeadActividad`, más reciente primero). La tabla `LeadActividad` ya está dada de alta; la alimenta el proceso de match (Teléfono/Correo) desde InConcert / correos de salida. Si el lead aún no tiene actividades, `ttTimeline` viene vacío.
 
   ---
 
@@ -98,7 +98,8 @@ docs: |
           "IdVendedor": "5197", "Vendedor": "JULIA LUCIO GARCIA",
           "FecAlta": "2026-08-20", "FecUltAct": "2026-09-13", "DiasSinSeg": 2,
           "Semaforo": "En Tiempo", "Estatus": 2, "EstatusDescr": "En Gestion", "IdCliente": 0,
-          "FecEstatus": null, "IdMotivo": 0, "Motivo": "", "MotivoNota": "" }
+          "FecEstatus": null, "IdMotivo": 0, "Motivo": "", "MotivoNota": "",
+          "CondPlazo": "", "CondPrecio": "", "CondEntrega": "" }
       ],
       "ttTimeline": [
         { "Id": 41, "Tipo": "CORREO", "Sentido": "SALIDA", "FecHora": "2026-09-13T11:00:00",
@@ -126,10 +127,15 @@ docs: |
   ## 9. Campos de la Respuesta
 
   **`ttLeadDet`** — encabezado; mismos campos del grid (ver Consulta), **más** los del cierre (Ticket 3202):
-  - **`FecEstatus`** · DATE — Fecha en que se registró el estatus de cierre (fecha de última modificación, sellada al cerrar/cancelar). Solo se llena en Estatus 4/5; vacía en el resto.
+  - **`FecEstatus`** · DATE — Fecha en que se registró el estatus de cierre (`= FecMod`, sellada al cerrar/cancelar). Solo se llena en Estatus 4/5; vacía en el resto.
   - **`IdMotivo`** · INTEGER — Id del motivo (de cierre o de cancelación según el estatus). `0` si no aplica.
   - **`Motivo`** · CHARACTER — Nombre del motivo: catálogo `MotivoCierreLead` (Estatus 4) o `MotivoCancelacionLead` (Estatus 5).
   - **`MotivoNota`** · CHARACTER — Justificación capturada: `NotaCierre` (4) o `MotCancelOtro`/`Observaciones` (5).
+  - **`CondPlazo`** · CHARACTER — Plazo no aceptable (Ticket 3887).
+  - **`CondPrecio`** · CHARACTER — Precio no aceptable (Ticket 3887).
+  - **`CondEntrega`** · CHARACTER — Condiciones de entrega no aceptables (Ticket 3887).
+
+  > **Ticket 3887:** los 3 campos `Cond...` solo traen valor cuando el lead se cerró con el motivo "Condiciones no aceptables para ADOSA"; en los demás casos llegan vacíos.
 
   > **Ticket 3202:** estos 4 campos solo vienen con valor cuando `Estatus` = **4 (Cierre sin Conversión)** o **5 (Cancelado)**. En cualquier otro estatus llegan vacíos (`FecEstatus` nula, `IdMotivo` 0, `Motivo`/`MotivoNota` ""), y el front los muestra únicamente en esos dos estatus.
 

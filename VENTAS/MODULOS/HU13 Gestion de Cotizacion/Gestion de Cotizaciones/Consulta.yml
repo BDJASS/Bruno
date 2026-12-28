@@ -209,7 +209,10 @@ docs: |
         "MargenBruto": 12.48,
         "MargenV": 11.1,
         "IdFuente": 0,
-        "TipoCliente": "Credito"
+        "TipoCliente": "Credito",
+        "EnvioTienda": true,
+        "TiendaEnvio": "Matriz",
+        "FecHoraEnvio": "2026-12-28T10:15:00.000"
       }
     ]
   }
@@ -241,6 +244,9 @@ docs: |
   **`MargenV`** · DECIMAL — Margen de la cotización (%) **sobre venta**, en todos los estatus: `Cot.MargenV` o, si no está grabado, `(1 − Σ costo×cant / Σ Importe) × 100`. Ej. 12.5 % sobre costo = 11.11 % sobre venta
   **`IdFuente`** · INT — Origen de la cotización (`Cot.Id-Fuente`)
   **`TipoCliente`** · STRING — 🆕 Condición **del cliente**: `Credito` si tiene límite de crédito (`Cliente.Limite > 0`); `Contado` si no tiene límite o el cliente no existe en el catálogo *(Ticket 3777)*
+  **`EnvioTienda`** · BOOLEAN — `true` = la cotización ya se envió a una tienda (se imprimió o salió por correo); `false` = no *(Ticket 4000)*
+  **`TiendaEnvio`** · STRING — Tienda del último envío; vacío si no se ha enviado *(Ticket 4000)*
+  **`FecHoraEnvio`** · DATETIME — Fecha y hora del último envío; `null` si no se ha enviado *(Ticket 4000)*
 
   > El resultado se entrega ordenado por **fecha y folio descendentes** (la cotización más reciente es el primer registro).
 

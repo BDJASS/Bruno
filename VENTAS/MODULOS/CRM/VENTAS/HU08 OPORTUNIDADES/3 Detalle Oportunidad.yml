@@ -106,13 +106,18 @@ docs: |
         "FecRealPresentacion": null,
         "IdEtapa": 2, "Etapa": "Enfoque", "IdEstado": 1, "Estado": "Activa",
         "FecCierre": null, "FecReg": "2026-08-31",
+        "IdDiv": "PAP", "Division": "Papel", "IdMarca": 12, "Marca": "Scribe",
+        "IdFamilia": 5, "Familia": "Bond", "FactorFrec": 1, "PotencialCuenta": 250000.00,
         "ttCfsUI":  [{ "IdPrioridad": 1, "Prioridad": "Financieras" }, { "IdPrioridad": 4, "Prioridad": "Servicio" }],
         "ttCvbvUI": [{ "Orden": 1, "Caracteristica": "Mobiliario ergonómico", "Ventaja": "Reduce fatiga",
                        "Beneficio": "Mayor productividad", "Validacion": "¿Le interesa reducir el ausentismo?" }],
         "ttVaUI":   [{ "IdValorAgr": 1, "ValorAgregado": "Servicios de Apoyo" }, { "IdValorAgr": 2, "ValorAgregado": "Consultoria" }],
         "ttCorreoUI": [],
         "ttDocUI":  [{ "IdDoc": 3, "TipoDoc": "Contrato", "NombreArchivo": "contrato-cnorte.pdf",
-                       "MimeType": "application/pdf", "Tamano": 542118, "FecCarga": "2026-09-05T11:20:00" }]
+                       "MimeType": "application/pdf", "Tamano": 542118, "FecCarga": "2026-09-05T11:20:00" }],
+        "ttMuestraUI": [{ "IdMuestra": 1, "IdArticulo": "100101", "Articulo": "PAPEL BOND CARTA",
+                       "IdColor": 0, "DescColor": "", "IdPres": 1, "Presentacion": "PZA",
+                       "Cant": 2, "Descr": "Cortar a 30 por 28", "PUnit": 12.50 }]
       }]
     }
   }
@@ -128,6 +133,15 @@ docs: |
   **`ttVaUI`** — valor agregado: **`IdValorAgr`** · INTEGER · **`ValorAgregado`** · STRING.
   **`ttCorreoUI`** — correos de apoyo: **`Correo`** · STRING.
   **`ttDocUI`** — documentos adjuntos (**solo metadata**, sin el binario): **`IdDoc`** · INTEGER — para descargar con `/Oportunidad/Documento/Descarga` · **`TipoDoc`** · STRING (`Contrato`, ...) · **`NombreArchivo`** · **`MimeType`** · STRING · **`Tamano`** · DECIMAL (bytes) · **`FecCarga`** · DATETIME.
+
+  **`ttMuestraUI`** — artículos de muestra: **`IdMuestra`** · INTEGER · **`IdArticulo`** · **`Articulo`** · STRING · **`IdColor`** · INTEGER (`0` = sin color) · **`DescColor`** · STRING · **`IdPres`** · INTEGER · **`Presentacion`** · STRING · **`Cant`** · DECIMAL · **`Descr`** · STRING · **`PUnit`** · DECIMAL. Si no hay artículos, el arreglo no viene.
+
+  **Clasificación y potencial en `ttDet`:**
+  **`IdDiv`** / **`Division`** · STRING — División
+  **`IdMarca`** · INTEGER / **`Marca`** · STRING — Marca; `0` = sin marca
+  **`IdFamilia`** · INTEGER / **`Familia`** · STRING — Familia; `0` = sin familia
+  **`FactorFrec`** · INTEGER — Factor de la frecuencia del proyecto
+  **`PotencialCuenta`** · DECIMAL — Presupuesto × factor, guardado al crear o editar. `0` en oportunidades anteriores que no se han vuelto a guardar
 
   > **Campos HU-09 en `ttDet`** (para el modal Ver/Editar de 6 pasos): `PctPenalizacion`, `DecisorTelefono`, `DescOportunidad`, `Observaciones`, `ValorTotalCuenta`, `CotizadoAFecha`, `ProxAccionResumen` (Paso 6), más `HuboObjeciones` (0=sin responder·1=Sí·2=No) y `EtapaMaxAlcanzada`.
 

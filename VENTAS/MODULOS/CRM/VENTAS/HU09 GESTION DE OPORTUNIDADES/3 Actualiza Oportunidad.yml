@@ -92,7 +92,7 @@ docs: |
 
   ## 4. Parámetros de entrada (Body JSON)
 
-  Mismo dataset `dsOportIn` que el Alta (`ttEnc` + hijas `ttCfs`, `ttCvbv`, `ttVa`, `ttCorreo`). El encabezado `ttEnc` agrega estos campos respecto al Alta:
+  Mismo dataset `dsOportIn` que el Alta (`ttEnc` + hijas `ttCfs`, `ttCvbv`, `ttVa`, `ttCorreo`, `ttMuestra`). El encabezado `ttEnc` agrega estos campos respecto al Alta:
 
   > ✅ = Requerido · ❌ = Opcional
 
@@ -106,6 +106,8 @@ docs: |
   **`ValorTotalCuenta`** · DECIMAL · ❌ — Valor total de la cuenta (Paso 6).
   **`CotizadoAFecha`** · DECIMAL · ❌ — Cotizado a la fecha (Paso 6).
   **`ProxAccionResumen`** · STRING · ❌ — Próxima acción, resumen (Paso 6).
+
+  > **División, marca, familia y muestras:** `IdDiv`, `IdMarca` e `IdFamilia` se editan igual que en el Alta; si no se envían, conservan su valor. `ttMuestra` se envía **completo**: lo que no venga se elimina, y con `SolicitudMuestra=false` se eliminan todos. Si cambia la división, los artículos deben ser de la nueva. El Potencial de la Cuenta se recalcula al guardar.
 
   > **NO editables** (se ignoran aunque se envíen): `IdCliente` (Cuenta), `Nombre`, `Folio`, `IdVendedor`. El resto de campos editables (Tipo, Presupuesto, Frecuencia, Decisor, Proc. Autorización, CFS, Urgencia, Confirmada, Impacto, Competencia, Muestra, Valor Agregado, Solicitar Apoyo, oferta) son iguales al Alta. Ver [Alta de Oportunidad](oportunidad-AltaOportunidad.md) §4.
 

@@ -23,102 +23,65 @@ settings:
   forwardAuthorizationHeader: true
 
 docs: |
-  # Servicio REST — Catálogos y Contactos de Oportunidad
+  # Servicio REST — Catálogo Prioridad del Negocio (CFS)
 
   ---
 
   ## 1. Título del Servicio
 
-  **Catálogos de Oportunidad (HU-08)**
-  Alimenta los selects del formulario de Oportunidad y el autocomplete del Decisor.
+  **Oportunidades — Catálogo `PrioridadCFS`**
+  Regresa las prioridades de negocio (CFS) que se seleccionan en Crear y Editar Oportunidad.
 
   ---
 
-  ## 2. Endpoint A — Catálogos del formulario
+  ## 2. Método / URL
 
-  ### Método / URL
   ```
-  GET  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Oportunidad/Consulta
+  GET  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Catalogo/Oportunidad/Consulta?Catalogo=PrioridadCFS&IdUser=jjlg
   ```
 
-  ### Parámetros (Query String)
+  ---
+
+  ## 3. Parámetros de entrada (Query String)
 
   > ✅ = Requerido
 
-  **`Catalogo`** · STRING · ✅ — Nombre del catálogo a leer. Uno de:
-  - **HU-08:** `TipoProyecto` · `ProcesoAutoriz` · `PrioridadCFS` · `UrgenciaOport` · `ValorAgregado` · `FrecuenciaProy` · `Competencia` · `EstadoOportunidad` · `EtapaPipeline`
-  - **HU-09:** `TipoObjecion` · `EstatusObjecion` · `TipoEvidenciaObjecion` · `MotivoPerdidaOport` · `TecnicaCierre` · `ProximaAccion` · `Desventaja`
+  **`Catalogo`** · STRING · ✅ — Catálogo a leer. Para este servicio siempre `PrioridadCFS`
+  **`IdUser`** · STRING · ✅ — Usuario que consulta
 
-  **`IdUser`** · STRING · ✅ — Usuario que ejecuta.
+  ---
 
-  ### Ejemplo Request
-  ```
-  GET .../Catalogo/Oportunidad/Consulta?Catalogo=PrioridadCFS&IdUser=jjlg
-  ```
+  ## 4. Ejemplo de response
 
-  ### Ejemplo Response
   ```json
   {
     "IdError": false,
     "Respuesta": "Consulta ejecutada correctamente.",
     "ttCat": [
-      { "Id": 1, "Nombre": "Financieras" }, { "Id": 2, "Nombre": "Desempeno" },
-      { "Id": 3, "Nombre": "Imagen" }, { "Id": 4, "Nombre": "Servicio" },
-      { "Id": 5, "Nombre": "Relacion" }
+      { "Id": 1, "Nombre": "Financieras", "Factor": 0 },
+      { "Id": 2, "Nombre": "Desempeno", "Factor": 0 },
+      { "Id": 3, "Nombre": "Imagen", "Factor": 0 },
+      { "Id": 4, "Nombre": "Servicio", "Factor": 0 },
+      { "Id": 5, "Nombre": "Relacion", "Factor": 0 }
     ]
   }
   ```
 
-  ### Campos de `ttCat`
-  **`Id`** · INTEGER — Clave del catálogo.
-  **`Nombre`** · STRING — Descripción. Solo devuelve activos.
+  ---
+
+  ## 5. Campos de response (`ttCat`)
+
+  **`Id`** · INTEGER — Clave; se envía en `ttCfs.IdPrioridad` a `/Oportunidad/Alta` y `/Oportunidad/Actualiza`
+  **`Nombre`** · STRING — Descripción que se muestra
+  **`Factor`** · INTEGER — No aplica a este catálogo; siempre `0`
 
   ---
 
-  ## 3. Endpoint B — Contactos de la cuenta (Decisor)
+  ## 6. Reglas
 
-  Alimenta el autocomplete "¿Quién tiene la firma final?" con los contactos de la cuenta (tabla `CteEmp`).
-
-  ### Método / URL
-  ```
-  GET  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Oportunidad/Contactos
-  ```
-
-  ### Parámetros (Query String)
-
-  **`IdCliente`** · INTEGER · ✅ — La cuenta.
-  **`Busqueda`** · STRING · ❌ — Texto parcial en nombre o puesto.
-  **`IdUser`** · STRING · ✅ — Usuario que ejecuta.
-
-  ### Ejemplo Request
-  ```
-  GET .../Oportunidad/Contactos?IdCliente=55987&Busqueda=&IdUser=jjlg
-  ```
-
-  ### Ejemplo Response
-  ```json
-  {
-    "IdError": false,
-    "Respuesta": "Consulta ejecutada correctamente.",
-    "ttContacto": [
-      { "Nombre": "ING. LUIS RAMOS", "Puesto": "Gerente de Compras",
-        "Correo": "lramos@cnorte.com", "Telefono": "8112345678", "Principal": true }
-    ]
-  }
-  ```
-
-  ### Campos de `ttContacto`
-  **`Nombre`** · STRING — Nombre del contacto (llave natural con `IdCliente`; es lo que se envía en `DecisorNombre`).
-  **`Puesto`** · STRING · **`Correo`** · STRING · **`Telefono`** · STRING.
-  **`Principal`** · BOOLEAN — `true` = responsable de compras.
-
-  ---
-
-  ## 4. Reglas
-
-  - `IdUser` obligatorio en ambos endpoints.
-  - `leeCatalogo`: si el catálogo no está en la lista permitida → `IdError=true`.
-  - Solo se devuelven registros activos (catálogos).
+  - Solo regresa registros activos, ordenados por `Id`.
+  - Selección múltiple: un registro en `ttCfs` por cada prioridad elegida.
+  - Se requiere al menos una.
 
   ---
   **Desarrollado por:** SIS10 - JASS
