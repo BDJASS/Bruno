@@ -1,0 +1,114 @@
+meta {
+  name: Eliminar Pagare
+  type: http
+  seq: 5
+}
+
+delete {
+  url: http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "ttPagare": [
+      {
+        "IdPagare": 0
+      }
+    ]
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Baja de Pagaré
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Baja de un pagaré**
+  Da de baja el pagaré de forma **lógica**: deja de aparecer en las consultas, pero el registro y sus documentos se conservan.
+  Endpoint: `/Pagare`
+
+  > ⚠️ Este request **escribe en la BD** y no hay servicio para reactivar el pagaré. El folio `0` es un marcador: cambiarlo por uno de prueba.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  DELETE
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  No aplica. El folio va en el body.
+
+  ---
+
+  ## 5. Body (`ttPagare`)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdPagare`** · INTEGER · ✅ — Folio del pagaré a dar de baja
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```json
+  {
+    "ttPagare": [
+      {
+        "IdPagare": 154
+      }
+    ]
+  }
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "lMensaje": "Pagare eliminado."
+  }
+  ```
+
+  **`lMensaje`** · STRING — Resultado de la operación
+  - `Pagare eliminado.`
+  - `No se enviaron datos del pagaré para procesar.` · Body sin registros
+
+  ---
+
+  ## 9. Observaciones Técnicas
+
+  1. **Folio inexistente:** también responde `Pagare eliminado.` aunque no haya dado de baja nada.
+  2. **Movimientos de Cliente:** un pagaré dado de baja deja de sumar en `MontoPagare` y de considerarse en `FecVencPagare`.
+}

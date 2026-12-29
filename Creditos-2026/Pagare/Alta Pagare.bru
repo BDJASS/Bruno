@@ -32,3 +32,107 @@ settings {
   encodeUrl: true
   timeout: 0
 }
+
+docs {
+  # Servicio REST — Alta de Pagaré
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Alta de un pagaré**
+  Registra un pagaré para un cliente y devuelve el folio asignado.
+  Endpoint: `/Pagare` · Ticket: 1870 (se agregó `Comentarios`)
+
+  > ⚠️ Este request **escribe en la BD**. Los datos del body son de ejemplo.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  No aplica. Los datos van en el body.
+
+  ---
+
+  ## 5. Body (`ttPagare`)
+
+  > ✅ = Requerido · ❌ = Opcional · El servicio **no valida** los datos: el front debe asegurar los requeridos
+
+  **`IdCliente`** · INTEGER · ✅ — Número de cliente
+  **`RazonSocial`** · STRING · ✅ — Razón social
+  **`RFC`** · STRING · ✅ — RFC
+  **`Telefono`** · STRING · ❌ — Teléfono
+  **`CalleNo`** · STRING · ❌ — Domicilio
+  **`Importe`** · DECIMAL · ✅ — Importe del pagaré
+  **`Interes`** · INTEGER · ✅ — Interés
+  **`FecExp`** · DATE · ✅ — Fecha de expedición (`AAAA-MM-DD`)
+  **`Comentarios`** · STRING · ❌ — Comentarios · Sin valor = vacío
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```json
+  {
+    "ttPagare": [
+      {
+        "IdCliente": 250,
+        "RazonSocial": "CLIENTE DE EJEMPLO SA DE CV",
+        "RFC": "XAXX010101000",
+        "Telefono": "8100000000",
+        "CalleNo": "CALLE EJEMPLO 100",
+        "Importe": 85470,
+        "Interes": 5,
+        "FecExp": "2026-03-18",
+        "Comentarios": "Comentario de ejemplo"
+      }
+    ]
+  }
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "lMensaje": "155"
+  }
+  ```
+
+  **`lMensaje`** · STRING — Folio asignado al pagaré
+
+  ---
+
+  ## 9. Observaciones Técnicas
+
+  1. **Folio:** lo asigna el servicio (el primer número disponible); si se envía `IdPagare` se ignora.
+  2. **Vencimiento:** se calcula como `FecExp` + 3 años; si se envía `FecVenc` se ignora.
+  3. **Documentos:** no se guardan en el alta. Se cargan después con `PUT /Pagare` usando el folio devuelto; mientras tanto el pagaré se consulta como `PENDIENTE`.
+  4. **Un pagaré por petición:** si se envían varios se crean todos, pero `lMensaje` solo devuelve el folio del último.
+}

@@ -6,3 +6,22 @@ meta {
 auth {
   mode: inherit
 }
+
+docs {
+  # Pagarés — `/Pagare`
+
+  **Módulo:** Crédito y Cobranza · **Tickets:** 4455 (consulta por cliente), 1870 (comentarios)
+
+  - **GET** `?Cliente=` → pagarés activos de un cliente, sin documentos. Acepta también `FecIni` y `FecFin` (fecha de expedición).
+  - **GET** `?Pagare=` → un pagaré por folio, con sus documentos en Base64.
+  - **GET** sin parámetros → pagarés activos de todos los clientes.
+  - **POST** → alta; devuelve el folio en `lMensaje`.
+  - **PUT** → edita datos y carga documentos.
+  - **DELETE** → baja lógica.
+
+  El cliente se envía como **`Cliente`** (no `IdCliente`). Sin pagarés, la consulta responde `"ttPagare": []`.
+
+  **Valores de `IdEstatus`:** `POR VENCER` · `VENCIDO` · `PENDIENTE` · `VIGENTE` · `DESCONOCIDO`
+
+  > ⚠️ POST, PUT y DELETE **escriben en la BD**.
+}

@@ -1,0 +1,162 @@
+meta {
+  name: Consulta por Folio
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare?Pagare=154
+  body: none
+  auth: inherit
+}
+
+params:query {
+  Pagare: 154
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Servicio REST — Consulta de Pagaré por Folio
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Consulta de un pagaré con sus documentos**
+  Devuelve un solo pagaré **activo** e incluye sus documentos en Base64.
+  Endpoint: `/Pagare` · Ticket: 4455 (Back)
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Pagare`** · INTEGER · ✅ — Folio del pagaré
+  - Ej: `154` · Vacío o `0` = se comporta como la consulta general
+
+  Si se envía `Pagare`, los filtros `Cliente`, `FecIni` y `FecFin` **se ignoran**: devuelve el folio aunque sea de otro cliente.
+
+  ---
+
+  ## 5. Body
+
+  No aplica.
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  ```
+  GET http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare?Pagare=154
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "ttPagare": [
+      {
+        "IdPagare": 154,
+        "IdCliente": 40946,
+        "RazonSocial": "CLIENTE DE EJEMPLO SA DE CV",
+        "RFC": "XAXX010101000",
+        "Telefono": "8100000000",
+        "CalleNo": "CALLE EJEMPLO 100",
+        "FecExp": "2026-01-22",
+        "Importe": 15000.0,
+        "Interes": 5,
+        "Activo": true,
+        "FecVenc": "2029-01-22",
+        "IdEstatus": "VIGENTE",
+        "DocPagareCargado": true,
+        "DocIneAvalCargado": true,
+        "DocIneDeudorCargado": true,
+        "DocPagare": "JVBERi0xLjYK...",
+        "DocIneAval": "JVBERi0xLjYK...",
+        "DocIneDeudor": "JVBERi0xLjYK...",
+        "Comentarios": ""
+      }
+    ]
+  }
+  ```
+
+  Folio inexistente o dado de baja (HTTP 200, lista vacía):
+
+  ```json
+  {
+    "ttPagare": []
+  }
+  ```
+
+  ### Campos de response (`ttPagare`)
+
+  **`IdPagare`** · INTEGER — Folio del pagaré
+  **`IdCliente`** · INTEGER — Número de cliente
+  **`RazonSocial`** · STRING — Razón social capturada en el pagaré
+  **`RFC`** · STRING — RFC capturado en el pagaré
+  **`Telefono`** · STRING — Teléfono
+  **`CalleNo`** · STRING — Domicilio
+  **`FecExp`** · DATE — Fecha de expedición (`AAAA-MM-DD`)
+  **`FecVenc`** · DATE — Fecha de vencimiento (expedición + 3 años)
+  **`Importe`** · DECIMAL — Importe del pagaré
+  **`Interes`** · INTEGER — Interés capturado
+  **`Activo`** · BOOLEAN — Siempre `true`: los pagarés dados de baja no se devuelven
+  **`IdEstatus`** · STRING — Estatus calculado al consultar (ver valores abajo)
+  **`DocPagareCargado`** · BOOLEAN — `true` = ya se cargó el PDF del pagaré
+  **`DocIneAvalCargado`** · BOOLEAN — `true` = ya se cargó la INE del aval
+  **`DocIneDeudorCargado`** · BOOLEAN — `true` = ya se cargó la INE del deudor
+  **`DocPagare`** · STRING (Base64) — PDF del pagaré; solo viene en la consulta por folio
+  **`DocIneAval`** · STRING (Base64) — INE del aval; solo viene en la consulta por folio
+  **`DocIneDeudor`** · STRING (Base64) — INE del deudor; solo viene en la consulta por folio
+  **`Comentarios`** · STRING — Comentarios del pagaré
+
+  ### Valores de `IdEstatus`
+
+  Llega como **texto en mayúsculas**, no como número. Se evalúan en este orden y se toma el primero que se cumple:
+
+  1. `POR VENCER` — vence entre hoy y los próximos 15 días (aunque le falten documentos)
+  2. `VENCIDO` — la fecha de vencimiento ya pasó (aunque le falten documentos)
+  3. `PENDIENTE` — no está por vencer ni vencido, y falta el PDF del pagaré o la INE del deudor
+  4. `VIGENTE` — no está por vencer ni vencido, y tiene el PDF del pagaré y la INE del deudor
+  5. `DESCONOCIDO` — caso no previsto (por ejemplo, sin fecha de vencimiento)
+
+  La INE del aval **no** influye en el estatus.
+
+  ---
+
+  ## 9. Observaciones Técnicas
+
+  1. **Tamaño:** la respuesta incluye los documentos completos en Base64 y puede pesar varios MB. Usarla solo para ver o descargar un pagaré, no para llenar listados.
+  2. **Documento no cargado:** su campo llega en `null` y su `...Cargado` en `false`.
+}

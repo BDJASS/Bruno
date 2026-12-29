@@ -5,16 +5,199 @@ meta {
 }
 
 get {
-  url: http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare?Pagare=154
+  url: http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare?Cliente=40946
   body: none
   auth: inherit
 }
 
 params:query {
-  Pagare: 154
+  Cliente: 40946
+  ~Pagare: 154
 }
 
 settings {
   encodeUrl: true
   timeout: 0
+}
+
+docs {
+  # Servicio REST — Consulta de Pagarés
+  
+  ---
+  
+  ## 1. Título del Servicio
+  
+  **Consulta de pagarés por cliente**
+  Devuelve los pagarés **activos** de un cliente. También permite filtrar por fecha de expedición o traer los de todos los clientes.
+  Endpoint: `/Pagare` · Ticket: 4455 (Back) · Pantalla: Movimientos de Clientes
+  
+  ---
+  
+  ## 2. Método HTTP
+  
+  ```
+  GET
+  ```
+  
+  ---
+  
+  ## 3. URL Completa
+  
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare
+  ```
+  
+  ---
+  
+  ## 4. Parámetros de Entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional · Los filtros se combinan entre sí, excepto `Pagare`
+  
+  **`Cliente`** · INTEGER · ❌ — Número de cliente
+  - Ej: `40946` · Vacío o `0` = todos los clientes
+  
+  **`FecIni`** · DATE · ❌ — Fecha de expedición inicial
+  - Ej: `2026-01-01` · Vacío = sin límite inicial
+  
+  **`FecFin`** · DATE · ❌ — Fecha de expedición final
+  - Ej: `2026-12-31` · Vacío = sin límite final
+  
+  **`Pagare`** · INTEGER · ❌ — Folio del pagaré
+  - Ej: `154` · Si se envía, se ignoran los demás filtros (ver *Consulta por Folio*)
+  
+  > ⚠️ El parámetro se llama **`Cliente`**, no `IdCliente`. Si se envía `?IdCliente=40946` el servicio lo ignora **sin marcar error** y devuelve los pagarés de **todos** los clientes.
+  
+  ---
+  
+  ## 5. Body
+  
+  No aplica.
+  
+  ---
+  
+  ## 6. Headers
+  
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  
+  ---
+  
+  ## 7. Ejemplo de Request
+  
+  ```
+  GET http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare?Cliente=40946
+  ```
+  
+  Otras consultas:
+  
+  ```
+  GET http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare?Cliente=40946&FecIni=2026-01-01&FecFin=2026-12-31
+  GET http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare?FecIni=2026-01-01&FecFin=2026-12-31
+  GET http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare
+  ```
+  
+  ---
+  
+  ## 8. Ejemplo de Response
+  
+  ```json
+  {
+    "ttPagare": [
+      {
+        "IdPagare": 127,
+        "IdCliente": 40946,
+        "RazonSocial": "CLIENTE DE EJEMPLO SA DE CV",
+        "RFC": "XAXX010101000",
+        "Telefono": "8100000000",
+        "CalleNo": "CALLE EJEMPLO 100",
+        "FecExp": "2025-10-30",
+        "Importe": 15000.0,
+        "Interes": 5,
+        "Activo": true,
+        "FecVenc": "2028-10-30",
+        "IdEstatus": "PENDIENTE",
+        "DocPagareCargado": false,
+        "DocIneAvalCargado": false,
+        "DocIneDeudorCargado": false,
+        "DocPagare": null,
+        "DocIneAval": null,
+        "DocIneDeudor": null,
+        "Comentarios": ""
+      },
+      {
+        "IdPagare": 154,
+        "IdCliente": 40946,
+        "RazonSocial": "CLIENTE DE EJEMPLO SA DE CV",
+        "RFC": "XAXX010101000",
+        "Telefono": "8100000000",
+        "CalleNo": "CALLE EJEMPLO 100",
+        "FecExp": "2026-01-22",
+        "Importe": 15000.0,
+        "Interes": 5,
+        "Activo": true,
+        "FecVenc": "2029-01-22",
+        "IdEstatus": "VIGENTE",
+        "DocPagareCargado": true,
+        "DocIneAvalCargado": true,
+        "DocIneDeudorCargado": true,
+        "DocPagare": null,
+        "DocIneAval": null,
+        "DocIneDeudor": null,
+        "Comentarios": ""
+      }
+    ]
+  }
+  ```
+  
+  Cliente sin pagarés (HTTP 200, lista vacía):
+  
+  ```json
+  {
+    "ttPagare": []
+  }
+  ```
+  
+  ### Campos de response (`ttPagare`)
+  
+  **`IdPagare`** · INTEGER — Folio del pagaré
+  **`IdCliente`** · INTEGER — Número de cliente
+  **`RazonSocial`** · STRING — Razón social capturada en el pagaré
+  **`RFC`** · STRING — RFC capturado en el pagaré
+  **`Telefono`** · STRING — Teléfono
+  **`CalleNo`** · STRING — Domicilio
+  **`FecExp`** · DATE — Fecha de expedición (`AAAA-MM-DD`)
+  **`FecVenc`** · DATE — Fecha de vencimiento (expedición + 3 años)
+  **`Importe`** · DECIMAL — Importe del pagaré
+  **`Interes`** · INTEGER — Interés capturado
+  **`Activo`** · BOOLEAN — Siempre `true`: los pagarés dados de baja no se devuelven
+  **`IdEstatus`** · STRING — Estatus calculado al consultar (ver valores abajo)
+  **`DocPagareCargado`** · BOOLEAN — `true` = ya se cargó el PDF del pagaré
+  **`DocIneAvalCargado`** · BOOLEAN — `true` = ya se cargó la INE del aval
+  **`DocIneDeudorCargado`** · BOOLEAN — `true` = ya se cargó la INE del deudor
+  **`DocPagare`** · STRING (Base64) — PDF del pagaré; solo viene en la consulta por folio
+  **`DocIneAval`** · STRING (Base64) — INE del aval; solo viene en la consulta por folio
+  **`DocIneDeudor`** · STRING (Base64) — INE del deudor; solo viene en la consulta por folio
+  **`Comentarios`** · STRING — Comentarios del pagaré
+  
+  ### Valores de `IdEstatus`
+  
+  Llega como **texto en mayúsculas**, no como número. Se evalúan en este orden y se toma el primero que se cumple:
+  
+  1. `POR VENCER` — vence entre hoy y los próximos 15 días (aunque le falten documentos)
+  2. `VENCIDO` — la fecha de vencimiento ya pasó (aunque le falten documentos)
+  3. `PENDIENTE` — no está por vencer ni vencido, y falta el PDF del pagaré o la INE del deudor
+  4. `VIGENTE` — no está por vencer ni vencido, y tiene el PDF del pagaré y la INE del deudor
+  5. `DESCONOCIDO` — caso no previsto (por ejemplo, sin fecha de vencimiento)
+  
+  La INE del aval **no** influye en el estatus.
+  
+  ---
+  
+  ## 9. Observaciones Técnicas
+  
+  1. **Documentos:** en esta consulta `DocPagare`, `DocIneAval` y `DocIneDeudor` siempre llegan en `null` para que la respuesta sea ligera. Para saber si existen usar los campos `...Cargado`; para obtenerlos, consultar por folio.
+  2. **Solo activos:** los pagarés dados de baja no aparecen en ninguna consulta.
+  3. **Cliente inexistente:** responde igual que un cliente sin pagarés, con la lista vacía.
+  4. **Orden:** ordenar en el front si se requiere un orden específico.
 }

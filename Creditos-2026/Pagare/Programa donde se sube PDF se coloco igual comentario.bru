@@ -26,3 +26,117 @@ settings {
   encodeUrl: true
   timeout: 0
 }
+
+docs {
+  # Servicio REST — Edición de Pagaré y Carga de Documentos
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Edición de un pagaré y carga de sus documentos**
+  Actualiza fecha de expedición, importe y comentarios, y carga los PDF del pagaré e identificaciones. Solo cambia lo que se envía.
+  Endpoint: `/Pagare` · Ticket: 1870 (se agregó `Comentarios`)
+
+  > ⚠️ Este request **escribe en la BD**. Cambiar el folio de ejemplo por uno de prueba.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/Pagare
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  No aplica. Los datos van en el body.
+
+  ---
+
+  ## 5. Body (`ttPagare`)
+
+  > ✅ = Requerido · ❌ = Opcional · Lo que no se envía conserva su valor
+
+  **`IdPagare`** · INTEGER · ✅ — Folio del pagaré a actualizar
+  **`FecExp`** · DATE · ❌ — Fecha de expedición (`AAAA-MM-DD`) · Recalcula el vencimiento a + 3 años
+  **`Importe`** · DECIMAL · ❌ — Importe · Solo se aplica si es mayor a `0`
+  **`Comentarios`** · STRING · ❌ — Comentarios
+  **`DocPagare`** · STRING (Base64) · ❌ — PDF del pagaré
+  **`DocIneAval`** · STRING (Base64) · ❌ — INE del aval
+  **`DocIneDeudor`** · STRING (Base64) · ❌ — INE del deudor
+
+  ---
+
+  ## 6. Headers
+
+  | Header         | Valor              |
+  |----------------|--------------------|
+  | `Accept`       | `application/json` |
+  | `Content-Type` | `application/json` |
+
+  ---
+
+  ## 7. Ejemplo de Request
+
+  Editar datos:
+
+  ```json
+  {
+    "ttPagare": [
+      {
+        "IdPagare": 154,
+        "FecExp": "2026-03-18",
+        "Comentarios": "Comentario editado"
+      }
+    ]
+  }
+  ```
+
+  Cargar documentos:
+
+  ```json
+  {
+    "ttPagare": [
+      {
+        "IdPagare": 154,
+        "DocPagare": "JVBERi0xLjYK...",
+        "DocIneDeudor": "JVBERi0xLjYK..."
+      }
+    ]
+  }
+  ```
+
+  ---
+
+  ## 8. Ejemplo de Response
+
+  ```json
+  {
+    "lMensaje": "Carga de PDF exitoso."
+  }
+  ```
+
+  **`lMensaje`** · STRING — Resultado de la operación
+  - `Carga de PDF exitoso.` · También se devuelve cuando solo se editan datos
+  - `No se enviaron datos del pagaré para procesar.` · Body sin registros
+
+  ---
+
+  ## 9. Observaciones Técnicas
+
+  1. **Folio inexistente:** responde `Carga de PDF exitoso.` aunque no actualice nada. Validar antes que el folio exista con `GET /Pagare?Pagare=`.
+  2. **Estatus:** con el PDF del pagaré y la INE del deudor cargados pasa de `PENDIENTE` a `VIGENTE` (si no está vencido ni por vencer). La INE del aval es opcional.
+  3. **Otros campos:** cliente, razón social, RFC, teléfono, domicilio e interés no se modifican con este servicio.
+  4. **Reemplazo:** enviar de nuevo un documento sustituye al anterior.
+}
