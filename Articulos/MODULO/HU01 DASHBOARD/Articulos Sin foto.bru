@@ -5,16 +5,178 @@ meta {
 }
 
 get {
-  url: http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/ArticulosSinFoto?Tipo=A
+  url: http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/ArticulosSinFoto?Detalle=yes&Tipo=A
   body: none
   auth: inherit
 }
 
 params:query {
+  Detalle: yes
   Tipo: A
 }
 
 settings {
   encodeUrl: true
   timeout: 0
+}
+
+docs {
+  # Servicio REST — Artículos sin Foto
+  
+  ---
+  
+  ## 1. Título del Servicio
+  
+  **Art — Artículos sin Foto**
+  Resumen de disponibilidad de fotos por tipo de artículo y detalle de los artículos activos que no tienen foto, con datos para solicitarla y priorizarla.
+  
+  ---
+  
+  ## 2. Método HTTP
+  
+  ```
+  GET
+  ```
+  
+  ---
+  
+  ## 3. URL Completa
+  
+  ```
+  http://192.0.1.14:8828/RestADOSArt/rest/RestADOSArt/ArticulosSinFoto
+  ```
+  
+  ---
+  
+  ## 4. Parámetros de Entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`Detalle`** · STRING · ❌ — Pide el detalle de solo artículos sin foto
+  - `yes` = regresa `ttDetalleSinFoto` · Vacío o `no` = comportamiento normal
+  
+  **`Tipo`** · STRING · ❌ — Tipo de artículo, sin distinguir mayúsculas de minúsculas
+  - Ej: `A` Alta rotación · `N` Nuevo · `H` Halloween · Vacío = todos
+  
+  ### Combinaciones
+  
+  - Sin parámetros: resumen por tipo en `ttResumenFotos`
+  - `?Tipo=A`: artículos del tipo, con y sin foto, en `ttResumenFotos`
+  - `?Detalle=yes`: todos los artículos sin foto en `ttDetalleSinFoto`
+  - `?Detalle=yes&Tipo=A`: solo los artículos sin foto del tipo en `ttDetalleSinFoto`
+  
+  ---
+  
+  ## 5. Body
+  
+  No aplica. Método `GET`.
+  
+  ---
+  
+  ## 6. Campos de Response
+  
+  **`IdError`** · BOOLEAN — `true` = error; `false` = correcto
+  **`Respuesta`** · STRING — Mensaje del resultado
+  
+  ### ttResumenFotos (sin `Detalle`)
+  
+  **`TipoArticulo`** · STRING — Tipo de artículo
+  **`NombreTipoArticulo`** · STRING — Descripción del tipo
+  **`TotalArticulos`** · INTEGER — Artículos activos del tipo (solo en el resumen)
+  **`ConFoto`** · INTEGER — Artículos con foto (solo en el resumen)
+  **`SinFoto`** · INTEGER — Artículos sin foto (solo en el resumen)
+  **`IdArticulo`** · STRING — Código (solo con `Tipo`)
+  **`Descripcion`** · STRING — Descripción del artículo (solo con `Tipo`)
+  **`TieneFoto`** · BOOLEAN — `true` = tiene foto; `false` = no tiene (solo con `Tipo`)
+  
+  ### ttDetalleSinFoto (con `Detalle=yes`)
+  
+  **`TipoArticulo`** · STRING — Tipo de artículo, siempre en mayúscula
+  **`NombreTipoArticulo`** · STRING — Descripción del tipo
+  **`IdArticulo`** · STRING — Código (conserva ceros a la izquierda)
+  **`Descripcion`** · STRING — Descripción del artículo
+  **`TieneFoto`** · BOOLEAN — Siempre `false`
+  **`IdProveedor`** · INTEGER — Proveedor principal
+  **`NombreProveedor`** · STRING — Nombre del proveedor
+  **`CodigoProveedor`** · STRING — Código del artículo con el proveedor; si hay varios, separados por coma. Vacío si no está capturado
+  **`IdComprador`** · STRING — Comprador asignado al proveedor
+  **`NombreComprador`** · STRING — Nombre del comprador
+  **`TipoCategoria`** · STRING — Clave de la categoría
+  **`NombreCategoria`** · STRING — Descripción de la categoría
+  **`IdGiro`** · INTEGER — Giro del proveedor; `0` = sin giro
+  **`NombreGiro`** · STRING — Descripción del giro
+  **`Existencia`** · DECIMAL — Suma de todos los almacenes en unidad mínima; puede ser negativa
+  **`FechaAlta`** · DATE — Fecha de registro del artículo
+  **`FechaUltimaVenta`** · DATE — Última venta, sin almacenes a consignación; `null` = sin ventas registradas
+  
+  > Si no hay artículos sin foto, `ttDetalleSinFoto` no viene en la respuesta: tratarla como lista vacía.
+  
+  > El total de `?Detalle=yes` es igual a la suma de `SinFoto` del resumen. La respuesta global pesa alrededor de 3.3 MB.
+  
+  ---
+  
+  ## 7. Ejemplo de Response
+  
+  Con `?Detalle=yes&Tipo=A`:
+  
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "OK - Detalle sin foto tipo: A",
+      "dsResumenFotos": {
+        "dsResumenFotos": {
+          "ttDetalleSinFoto": [
+            {
+              "TipoArticulo": "A",
+              "NombreTipoArticulo": "ALTA ROTACION",
+              "IdArticulo": "009314",
+              "Descripcion": "BORRADOR TIPO LAPIZ AZOR 6501 SKIP C/REPUESTO",
+              "TieneFoto": false,
+              "IdProveedor": 1099,
+              "NombreProveedor": "GRUPO AZOR MEXICO, S.A.P.I. DE C.V.",
+              "CodigoProveedor": "301.6501",
+              "IdComprador": "0000",
+              "NombreComprador": "NOMBRE DEL COMPRADOR",
+              "TipoCategoria": "BR",
+              "NombreCategoria": "BORRADORES",
+              "IdGiro": 2,
+              "NombreGiro": "ARTICULOS DE OFICINAS",
+              "Existencia": 885.0,
+              "FechaAlta": "2025-03-06",
+              "FechaUltimaVenta": "2026-10-20"
+            }
+          ]
+        }
+      }
+    }
+  }
+  ```
+  
+  Sin parámetros:
+  
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "OK - Resumen general",
+      "dsResumenFotos": {
+        "dsResumenFotos": {
+          "ttResumenFotos": [
+            {
+              "TipoArticulo": "A",
+              "NombreTipoArticulo": "ALTA ROTACION",
+              "TotalArticulos": 2152,
+              "ConFoto": 1802,
+              "SinFoto": 350,
+              "IdArticulo": "",
+              "Descripcion": "",
+              "TieneFoto": false
+            }
+          ]
+        }
+      }
+    }
+  }
+  ```
 }

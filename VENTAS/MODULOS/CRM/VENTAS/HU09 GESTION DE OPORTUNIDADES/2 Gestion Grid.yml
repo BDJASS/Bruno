@@ -114,8 +114,13 @@ docs: |
           "Valor": 250000.00, "ValorPonderado": 62500.00,
           "IdEstado": 1, "Estado": "Activa",
           "FecTentCierre": "2026-10-15", "DiasCierre": 43, "Semaforo": "En tiempo",
-          "NumObjeciones": 0, "NumVisitas": 2
+          "NumObjeciones": 0, "NumVisitas": 2,
+          "PotencialCuenta": 3000000.00, "EsMeta": false
         }
+      ],
+      "ttCuenta": [
+        { "IdCliente": 55987, "Cuenta": "COMERCIAL DEL NORTE SA", "Oportunidades": 1,
+          "Potencial": 3000000.00, "TieneMeta": false, "Meta": 0.00 }
       ]
     }
   }
@@ -139,6 +144,16 @@ docs: |
   **`Semaforo`** · STRING — `Vencida` · `Urgente` (≤7 días) · `En tiempo` · `Sin fecha` · `-` (si no está Activa).
   **`NumObjeciones`** · INTEGER — Conteo de `OportObjecion`.
   **`NumVisitas`** · INTEGER — Conteo de `AgendaVC` ligadas (HU-05).
+  **`PotencialCuenta`** · DECIMAL — Potencial de la Cuenta; es el monto de la columna Valor (Ticket 3901). En oportunidades anteriores sin potencial grabado se calcula como presupuesto × factor de la frecuencia.
+  **`EsMeta`** · BOOLEAN — `true` = oportunidad Ganada: su potencial lleva la etiqueta "Meta".
+
+  ### Renglón de la cuenta (`ttCuenta`, vista Clientes — Ticket 3901)
+
+  **`IdCliente`** / **`Cuenta`** · INTEGER/STRING — Se liga con `ttGrid.IdCliente`.
+  **`Oportunidades`** · INTEGER — Oportunidades de la cuenta incluidas en el grid.
+  **`Potencial`** · DECIMAL — Suma del potencial de esas oportunidades (respeta los filtros).
+  **`TieneMeta`** · BOOLEAN — `true` = la cuenta tiene oportunidades Ganadas.
+  **`Meta`** · DECIMAL — Suma del potencial de todas sus Ganadas; no depende de los filtros.
 
   ---
 
