@@ -5,17 +5,174 @@ meta {
 }
 
 put {
-  url: {{RestADOSACyc}}/DepositoEstatus?Rec=8888&IdUsuario=jagr
+  url: {{RestADOSACyc}}/DepositoEstatus?Rec=66737967&IdUsuario=jagr&Motivo=Prueba 4457
   body: none
   auth: inherit
 }
 
 params:query {
-  Rec: 8888
+  Rec: 66737967
   IdUsuario: jagr
+  Motivo: Prueba 4457
 }
 
 settings {
   encodeUrl: true
   timeout: 0
+}
+
+docs {
+  # Eliminar / reactivar un depósito — `PUT /DepositoEstatus`
+  
+  **Ticket Back:** 4457
+  **Ticket Front:** 2139
+  **Módulo:** Crédito y Cobranza — Depósitos Clientes
+  **Proyecto:** RestADOSACyc
+  **Autor:** SIS10 — JASS
+  **Fecha implementación:** 2026-12-29
+  
+  ---
+  
+  ## 1. Resumen del cambio
+  
+  - Recibe un parámetro nuevo, `Motivo`, y lo guarda en el depósito junto con el usuario que elimina.
+  - **Sin romper el contrato:** `Motivo` es opcional y la estructura de la respuesta no cambia.
+  
+  ---
+  
+  ## 2. Endpoint
+  
+  **URL base:** `http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc`
+  
+  `PUT /DepositoEstatus?Rec=&IdUsuario=&Motivo=`
+  - Body: no aplica (todo va por query string)
+  
+  ---
+  
+  ## 3. Ejemplos de URL
+  
+  ```
+  # Eliminar un depósito con motivo
+  PUT .../DepositoEstatus?Rec=1234567&IdUsuario=JGGR&Motivo=Dep%C3%B3sito%20duplicado
+  
+  # Reactivar el mismo depósito (sin motivo)
+  PUT .../DepositoEstatus?Rec=1234567&IdUsuario=JGGR
+  ```
+  
+  ---
+  
+  ## 4. Parámetros de entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`Rec`** · INTEGER · ✅ — Identificador del depósito
+  - Es el campo `Rec` que devuelve `GET /DepositoVisor`
+  
+  **`IdUsuario`** · STRING · ✅ — Usuario que elimina o reactiva
+  - Ej: `"JGGR"` · Debe existir
+  
+  **`Motivo`** · STRING · ❌ — **Nuevo.** Motivo de la eliminación
+  - Ej: `"Depósito duplicado"` · Máximo 200 caracteres · Vacío = se elimina sin motivo
+  - Debe ir codificado en la URL (acentos, espacios, `&`, `#`, `+`)
+  - Al reactivar se ignora
+  
+  ---
+  
+  ## 5. Reglas
+  
+  - **El servicio alterna el estado del depósito:** si está activo lo elimina (inactiva) y si está inactivo lo reactiva.
+  - **Al eliminar** se guardan el usuario, la fecha y el motivo (sin espacios al inicio ni al final).
+  - **Al reactivar** se limpian el usuario, la fecha y el motivo. Solo se conserva el motivo de la última eliminación.
+  - Solo se pueden eliminar o reactivar depósitos **pendientes por aplicar**.
+  - No se puede reactivar un depósito cuya fecha está dentro del período cerrado de tesorería.
+  
+  > ⚠️ Como el servicio alterna el estado, una segunda llamada sobre el mismo depósito lo **reactiva** y borra el motivo. El front debe evitar el doble envío.
+  
+  ---
+  
+  ## 6. Respuestas
+  
+  **Códigos HTTP**
+  - `200` — éxito o validación; el resultado se lee en `Respuesta`
+  - `500` — error inesperado del servidor
+  
+  **Éxito** (se distingue por el final del mensaje)
+  - Termina en `fue eliminado exitosamente.`
+  - Termina en `fue restaurado exitosamente.`
+  
+  **No se aplicó el cambio**
+  - `El motivo de eliminación no puede exceder 200 caracteres.`
+  - `El usuario especificado no existe.`
+  - `El deposito no es Pendiente por Aplicar`
+  - `El registro no está disponible para actualización.`
+  - `El registro está bloqueado por otro usuario, intente de nuevo.`
+  - `El deposito está bloqueado por otro usuario, intente de nuevo.`
+  - `No se encontró el registro del depósito.`
+  - `El deposito no pudo ser inactivado: el registro no coincide exactamente (HoraDep).`
+  - `El deposito no pudo ser activado: el registro no coincide exactamente (HoraDep).`
+  - `El depósito no puede reactivarse: su fecha (...) está dentro del período cerrado de tesorería (cierre: ...).`
+  
+  ---
+  
+  ## 7. Ejemplos de response
+  
+  **Eliminado**
+  
+  ```json
+  {
+    "response": {
+      "Respuesta": "El deposito del Cliente 30145 con fecha Deposito 29/12/2026 por un importe de     1,500.00 fue eliminado exitosamente."
+    }
+  }
+  ```
+  
+  **Motivo demasiado largo**
+  
+  ```json
+  {
+    "response": {
+      "Respuesta": "El motivo de eliminación no puede exceder 200 caracteres."
+    }
+  }
+  ```
+  
+  ---
+  
+  ## 8. Campos de response
+  
+  **`Respuesta`** · STRING — Mensaje de éxito o motivo por el que no se aplicó el cambio
+  
+  ---
+  
+  ## 9. Implementación en el front (2139)
+  
+  **Ventana de confirmación (`CambiaEstatusModal`)**
+  
+  1. Al **eliminar**, mostrar el recuadro de texto "Motivo de eliminación", con máximo 200 caracteres.
+  2. Si el motivo se define como obligatorio, no habilitar **Confirmar** mientras esté vacío o solo tenga espacios. El servicio acepta el motivo vacío, así que esta validación es del front.
+  3. Al **reactivar**, no mostrar ni enviar el motivo.
+  4. Deshabilitar **Confirmar** al primer clic, hasta recibir la respuesta, para evitar el doble envío.
+  5. Enviar `Motivo` codificado, por ejemplo con `Uri.EscapeDataString(motivo)`.
+  
+  **Paso intermedio (`api/VisorDepositos/CambiaEstatusDeposito`)**
+  
+  6. Recibir el motivo y pasarlo al servicio en `CambiaEstatusDepositoAsync`.
+  
+  **Resultado**
+  
+  7. Si la respuesta es de éxito, cerrar la ventana y refrescar la lista.
+  8. Si no lo es, mostrar `Respuesta` al usuario en un modal. Ante un error `500` o de conexión, mostrar un mensaje genérico en lugar de escribirlo solo en la consola.
+  
+  ---
+  
+  ## 10. Casos de prueba
+  
+  - Eliminar con motivo → el depósito queda inactivo con su motivo y usuario.
+  - Eliminar con acentos, `&` y `#` en el motivo → se guarda completo.
+  - Enviar más de 200 caracteres → no se elimina y se muestra el mensaje.
+  - Reactivar → vuelve a activos con el motivo vacío.
+  
+  ---
+  
+  **Desarrollado por:** SIS10 - JASS
 }

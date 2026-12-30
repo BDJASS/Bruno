@@ -43,7 +43,6 @@ docs: |
 
   **Consulta de Leads (Grid + KPIs) (HU-07)**
   Grid principal del módulo de Leads con los 4 KPIs de semáforo y el acumulado del año (YTD). Filtra por vendedor, estatus, periodo (Fecha de Alta) y texto (folio/prospecto/razón social/teléfono). **El grid incluye TODOS los estatus, incluidos los Cancelados** (Estatus=5): con `Estatus` vacío trae todo, y `Estatus=5` lista solo los cancelados. *(Los cancelados quedan con `Activo=false`, pero el grid ya no filtra por `Activo`.)*
-  Programa servidor: `lead.p` · Procedimiento: `leeLeads`.
 
   ---
 
@@ -114,7 +113,8 @@ docs: |
           "IdVendedor": "5197", "Vendedor": "JULIA LUCIO GARCIA",
           "FecAlta": "2026-08-20", "FecUltAct": "2026-09-13",
           "DiasSinSeg": 2, "Semaforo": "En Tiempo",
-          "Estatus": 2, "EstatusDescr": "En Gestion", "IdCliente": 0
+          "Estatus": 2, "EstatusDescr": "En Gestion", "IdCliente": 0,
+          "TransferPendiente": false, "PuedeResponder": false
         }
       ],
       "ttKpi": [
@@ -150,6 +150,8 @@ docs: |
   - **`Semaforo`** · CHARACTER — `En Tiempo` (0–7, verde) · `Requiere Atencion` (8–14, ámbar) · `Riesgo de Perdida` (>14, rojo) · `Cerrado` (gris, Estatus 3/4/5). Las bandas aplican a los activos (Estatus 1 y 2); antigüedad = `TODAY − FecUltAct` (en Estatus 1 = días desde el alta sin contactar). Un lead recién creado sale `En Tiempo`.
   **`Estatus`/`EstatusDescr`** · INTEGER/CHARACTER — Estatus del lead.
   - **`IdCliente`** · INTEGER — Cliente generado al convertir (0 = sin convertir).
+  - **`TransferPendiente`** · BOOLEAN — `true` = lo transfirió TeleMarketing y falta aceptarlo o rechazarlo: mostrar **Aceptar** y **Rechazar** en lugar de Ver detalle, Cerrar y Cancelar.
+  - **`PuedeResponder`** · BOOLEAN — `true` = el `IdUser` puede aceptar o rechazar (vendedor del lead o Gerente).
 
   - **`ttKpi`** — tarjetas (una fila): **`EnGestion`**
   - **`RequiereAtencion`**
@@ -178,6 +180,7 @@ docs: |
   - **`RequiereAtencion`** (8–14 días) y **`RiesgoPerdida`** (más de 14) cuentan **solo** leads en **Estatus 2** (ya tuvieron ≥1 gestión).
   - `Nuevos Esta Semana` = leads con Fecha de Alta dentro de la semana en curso **Lunes 00:00 → Sábado 23:59:59** (Lun–Sáb), excluye Cerrado/Cancelado.
   - **Acumulado del año (YTD), Ticket 3886:** cuenta los leads con Fecha de Alta del 01/01 a hoy, **incluidos los Cancelados**, según su estatus actual. **No depende** de `IdVendedor`, `Estatus`, `FechaIni`, `FechaFin` ni `Busqueda`. Los porcentajes llevan un decimal con redondeo aritmético; sin leads en el año todo llega en `0`. Los leads Nuevos y En Gestión solo suman en `TotalYTD`, por eso los tres porcentajes no siempre dan 100.
+  - **Transferido TeleMarketing (Ticket 3952):** usar `TransferPendiente` y no el estatus para decidir los botones; un lead pendiente puede pasar a En Gestión si se registra una llamada o un correo.
   - El semáforo y los días se recalculan en cada consulta (no se persisten).
   - *Rendimiento:* la vista "todos" ordena por `FecAlta DESC`. Cuando se dé de alta el índice **`idx-fecalta` (`- FecAlta`)** en la tabla `Lead`, se elimina ese *sort*; por vendedor/estatus ya lo cubren `idx-vendedor`/`idx-estatus`.
 
@@ -195,9 +198,9 @@ docs: |
   - **Único objeto nuevo:** tabla `LeadActividad` (timeline; match por Teléfono/Correo). Def en `Docs/tablas-HU12/LeadActividad.txt`. `Lead` **no cambia** (se reusa `Estatus` + `FecUltAct`).
 
   **Pendiente:**
-  - **`[P1]`** El **proceso de match** que alimenta `LeadActividad` y mantiene en `Lead` `FecUltAct` + el salto `Estatus 1→2` (fuente InConcert / correos de salida; **no** HU-11). Sin él `RequiereAtencion`/`RiesgoPerdida` salen 0 (`EnGestion` sí cuenta los Nuevos de 0–7 días). Loader de prueba: `inccargaleadactividad.p`.
+  - **`[P1]`** El **proceso de match** que alimenta `LeadActividad` y mantiene en `Lead` `FecUltAct` + el salto `Estatus 1→2` (fuente InConcert / correos de salida; **no** HU-11). Sin él `RequiereAtencion`/`RiesgoPerdida` salen 0 (`EnGestion` sí cuenta los Nuevos de 0–7 días).
   - **`[P2]`** Confirmar con PM el ancla de antigüedad: última actualización (asumido, = fórmula del card) vs 1ª gestión (narrativa; requeriría agregar `FecPrimerGestion`).
-  - **`[P3]`** Origen **"Transferido TeleMarketing"** ya sembrado (`OrigenLead`=8); el mecanismo de transferencia depende de **HU-11** (el grid ya lo muestra sin depender de HU-11).
+  - **`[P3]`** Origen **"Transferido TeleMarketing"** (`OrigenLead`=8): resuelto en el Ticket 3952 con `PUT /Ventas/TodoTM/Reasigna`.
 
   ---
   **Desarrollado por:** SIS10 - JASS

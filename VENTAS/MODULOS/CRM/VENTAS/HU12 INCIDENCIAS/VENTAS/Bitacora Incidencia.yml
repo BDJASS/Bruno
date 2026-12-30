@@ -1,0 +1,145 @@
+info:
+  name: Bitacora Incidencia
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Incidencia/Bitacora?IdUser=jjlg&Folio=INC-2026-0001
+  params:
+    - name: IdUser
+      value: jjlg
+      type: query
+    - name: Folio
+      value: INC-2026-0001
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Bitácora de Incidencia
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Bitácora de Incidencia (HU-12)**
+  Regresa la línea de tiempo completa de una incidencia desde que se registró: quién la generó, qué se modificó (valor anterior y nuevo), cambios de estatus, autorización, atención de CEDIS, documentos, cierre y baja. Lo usan Ventas y CEDIS. Es distinta del seguimiento de CEDIS (checklist de actividades), que se mantiene igual en el detalle.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  GET
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Incidencia/Bitacora
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`IdUser`** · STRING · ✅ — Usuario que ejecuta la consulta
+  **`Folio`** · STRING · ✅ — Folio de la incidencia
+  - Ej: `"INC-2026-0034"`
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Método `GET`.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  GET .../Incidencia/Bitacora?IdUser=jjlg&Folio=INC-2026-0034
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Movimientos encontrados: 2.",
+      "ttIncBitacora": [
+        {
+          "Secuencia": 1, "FecHora": "2026-12-29T10:15:20.120",
+          "IdUser": "jjlg", "Usuario": "JUAN PRUEBA",
+          "TipoMov": 1, "Movimiento": "Alta",
+          "Descr": "Registro de la incidencia",
+          "ValorOld": "", "ValorNuevo": "Pedido 2965291, 2 articulo(s)",
+          "Renglon": 0, "Comentario": ""
+        },
+        {
+          "Secuencia": 2, "FecHora": "2026-12-29T11:02:41.530",
+          "IdUser": "jjlg", "Usuario": "JUAN PRUEBA",
+          "TipoMov": 5, "Movimiento": "Cambio de estatus",
+          "Descr": "Estatus",
+          "ValorOld": "Abierta", "ValorNuevo": "En Proceso",
+          "Renglon": 0, "Comentario": ""
+        }
+      ]
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de response (ttIncBitacora)
+
+  Ordenados por `FecHora`, del más antiguo al más reciente.
+
+  **`Secuencia`** · INTEGER — Consecutivo del movimiento dentro de la incidencia; `0` = alta de una incidencia anterior a la bitácora
+  **`FecHora`** · DATETIME — Fecha y hora del movimiento
+  **`IdUser`** · STRING — Usuario que hizo el movimiento
+  **`Usuario`** · STRING — Nombre del usuario; si no está en el catálogo, su clave
+  **`TipoMov`** · INTEGER — Tipo de movimiento
+  - `1` Alta · `2` Modificación · `3` Pendiente de autorizar · `4` Autorización · `5` Cambio de estatus
+  - `6` Atención CEDIS · `7` Documentos · `8` Cierre · `9` Baja
+
+  **`Movimiento`** · STRING — Descripción de `TipoMov`, sin acentos
+  **`Descr`** · STRING — Qué cambió: campo, artículo, actividad o proceso
+  **`ValorOld`** · STRING — Valor anterior; vacío si no aplica
+  **`ValorNuevo`** · STRING — Valor nuevo; vacío si se eliminó
+  **`Renglon`** · INTEGER — Renglón del artículo; `0` = movimiento del encabezado
+  **`Comentario`** · STRING — Comentario de la autorización, el cierre o la baja
+
+  ---
+
+  ## 9. Reglas
+
+  - También se puede consultar una incidencia dada de baja.
+  - Cada dato que cambia es un movimiento; una misma edición puede generar varios.
+  - Guardar sin cambios no genera movimientos.
+  - Las incidencias anteriores a la bitácora regresan solo su renglón de alta.
+
+  ---
+
+  ## 10. Mensajes de error
+
+  - `"Se requiere el usuario (IdUser)."`
+  - `"Se requiere el folio de la incidencia."`
+  - `"No se encontro la incidencia INC-2026-9999."`
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

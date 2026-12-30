@@ -40,7 +40,7 @@ docs: |
 
   **Modal «Reasignar Cuenta» (↩)**
   La cuenta pasa a la bandeja de Recién Asignadas de un **Responsable de Grupo Consultivo** con su motivo (SRS F236 a F243).
-  Programa: `todotmasig.p` · Procedimiento: `reasignaCuenta`.
+  Una cuenta **tipo 3** (`SinAlta = true`) se transfiere a **cualquier vendedor activo** y genera un **Lead** pendiente de aceptar.
 
   ---
 
@@ -67,7 +67,9 @@ docs: |
   **`IdUser`** · STRING · ✅ — Usuario que reasigna.
   **`IdAsignacion`** · INTEGER · ✅ — Renglón de `GET /Ventas/TodoTM/Asignadas`.
   **`IdMotivo`** · INTEGER · ✅ — Catálogo `MotivoReasignTM` (`GET /Catalogo/Simple/Consulta?Catalogo=MotivoReasignTM`, solo activos).
-  **`IdUserDestino`** · STRING · ✅ — `IdUser` del Responsable (`GET /Ventas/TodoTM/Vendedores?Tipo=RESPONSABLES`).
+  **`IdUserDestino`** · STRING · ✅ — `IdUser` del destino.
+  - Cuenta con cliente: `GET /Ventas/TodoTM/Vendedores?Tipo=RESPONSABLES`
+  - Cuenta tipo 3 (`SinAlta = true`): `Iniciales` del catálogo de vendedores
   **`Observaciones`** · STRING · ❌ — Hasta 200.
 
   ---
@@ -92,7 +94,20 @@ docs: |
   {
     "response": {
       "IdError": false,
-      "Respuesta": "La cuenta se reasigno a IVAN GARZA (Solicita Visita)."
+      "Respuesta": "La cuenta se reasigno a IVAN GARZA (Solicita Visita).",
+      "FolioLead": ""
+    }
+  }
+  ```
+
+  Cuenta tipo 3:
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "La cuenta se transfirio a OSCAR LESTER DIAZ con el Lead LD-2026-0125, pendiente de aceptar.",
+      "FolioLead": "LD-2026-0125"
     }
   }
   ```
@@ -103,14 +118,18 @@ docs: |
 
   **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
   **`Respuesta`** · STRING — Confirmación o motivo del rechazo.
+  **`FolioLead`** · STRING — Folio del Lead creado (solo tipo 3); vacío en las demás.
 
   ---
 
   ## 9. Reglas y Validaciones
 
   - Puede reasignar quien tiene la cuenta, el Gerente o el Coordinador. La cuenta debe estar vigente.
-  - El destino debe estar en `TodoTM-Responsables`, ser vendedor activo y distinto del vendedor actual.
+  - Cuenta con cliente: el destino debe estar en `TodoTM-Responsables`, ser vendedor activo y distinto del vendedor actual.
   - Cierra la asignación actual (`CausaCierre = REASIGNADA`) y crea otra para el Responsable: origen `R`, fecha de asignación = hoy, plazo nuevo, contadores en 0, con el motivo y el grupo del Responsable (`TodoTM-Aceptar-<IdUser>`).
+  - **Cuenta tipo 3 (Ticket 3952):** el destino es cualquier vendedor activo. La cuenta sale de Recién Asignadas y se crea un Lead con origen "Transferido TeleMarketing" y estatus Nuevo.
+  - El Prospecto del Lead es la razón social cuando la cuenta no trae contacto. El correo o el teléfono pueden venir vacíos.
+  - Mientras el Lead siga abierto, la cuenta no aparece en la Bolsa de Trabajo ni se puede asignar.
   - **No cambia el vendedor del cliente** (SRS I242).
   - Toma la cuenta con bloqueo sin espera; si otro usuario la tiene, responde de inmediato.
 
@@ -119,6 +138,7 @@ docs: |
   ## 10. Relacionados
 
   - `PUT /Ventas/TodoTM/Acepta` — el Responsable la sortea a su grupo.
+  - `POST /Lead/AceptaTransferencia` y `POST /Lead/RechazaTransferencia` — el vendedor responde el Lead.
 
   ---
   **Desarrollado por:** SIS10 - JASS

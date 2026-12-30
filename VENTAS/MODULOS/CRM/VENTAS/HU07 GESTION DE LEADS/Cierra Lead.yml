@@ -46,7 +46,6 @@ docs: |
 
   **Cierre de Lead (sin conversión) (HU-07)**
   Cierra un lead que no se convertirá a cuenta. Deja `Estatus=4` (Cierre sin Conversión) y guarda el motivo (catálogo) y una nota opcional. Con el motivo **"Condiciones no aceptables para ADOSA"** guarda además Plazo, Precio y Condiciones de entrega, cada uno por separado (Ticket 3887).
-  Programa servidor: `lead.p` · Procedimiento: `cierraLead`.
 
   ---
 
@@ -131,6 +130,7 @@ docs: |
   - Se consultan en `/Lead/Detalle`.
   - Bloquea si `Estatus >= 3`.
   - El lead sigue visible en el grid (no es baja lógica); cambia de estatus a `4`.
+  - Un lead transferido por TeleMarketing y pendiente no se cierra aquí: primero se acepta o se rechaza (Ticket 3952).
 
   ---
   **Desarrollado por:** SIS10 - JASS

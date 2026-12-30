@@ -48,7 +48,6 @@ docs: |
 
   **Grid de Cuentas Recién Asignadas**
   Las cuentas asignadas desde la Bolsa, con su estatus, tiempo de asignación (días hábiles y semáforo) y los contadores desde la asignación. La vista depende del rol.
-  Programa: `todotmasig.p` · Procedimiento: `leeAsignadas`.
 
   ---
 
@@ -112,7 +111,8 @@ docs: |
           "FecRecuperacion": null, "CausaCierre": "", "Llamadas": 0, "WhatsApp": 0, "Correos": 1, "Cotizaciones": 0, "Pedidos": 0,
           "IdVendedor": "5197", "Vendedor": "JUAN PEREZ LOPEZ", "IdMotReasign": 0, "Motivo": "",
           "AccionInicial": "LLAMADA", "FecProxAccion": "2026-11-05", "Observaciones": "Compraba papel bond",
-          "DatosCompletos": true, "NoMolestar": false, "MuestraRecuperacion": false, "PuedeAceptar": false }]
+          "DatosCompletos": true, "NoMolestar": false, "MuestraRecuperacion": false, "PuedeAceptar": false,
+          "Rechazada": false, "ObsRechazo": "" }]
       }
     }
   }
@@ -179,13 +179,15 @@ docs: |
   **`NoMolestar`** · BOOLEAN — 🚫 junto al nombre.
   **`MuestraRecuperacion`** · BOOLEAN — Mostrar el botón «Recuperación de Inactivos» (origen Coordinador).
   **`PuedeAceptar`** · BOOLEAN — Mostrar «Aceptar» en este renglón.
+  **`Rechazada`** · BOOLEAN — `true` = la cuenta regresó porque rechazaron el Lead al que se transfirió.
+  **`ObsRechazo`** · STRING — Quién lo rechazó y cuándo. Ej: `"Rechazada por OSCAR LESTER DIAZ, 29/12/2026"`.
 
   ---
 
   ## 9. Reglas y Validaciones
 
   - **Vista por rol:** Gerente y Coordinador ven las de todo el equipo; Responsable y Vendedor ven las suyas (al Responsable le llegan las reasignadas a él). Un Responsable o Vendedor debe ser vendedor activo.
-  - **Qué aparece:** las asignaciones vigentes y las cerradas en los últimos 30 días como Recuperado o No Recuperado. Las reasignadas o aceptadas no se repiten: siguen en su renglón nuevo.
+  - **Qué aparece:** las asignaciones vigentes y las cerradas en los últimos 30 días como Recuperado o No Recuperado. Las reasignadas o aceptadas no se repiten: siguen en su renglón nuevo. Una cuenta tipo 3 transferida sale de la lista y sigue en su Lead.
   - **Orden:** vigentes primero, luego por fecha de asignación (más reciente primero).
   - **Tiempo de asignación:** días hábiles (lunes a viernes, sin festivos) desde la asignación hasta hoy, o hasta el cierre.
   - **Contadores:** los recalcula cada noche `POST /Ventas/TodoTM/ProcesaAsignadas` (corte = ayer); el correo enviado desde el botón suma al instante. Cuentas N sin alta: 0 hasta ligar el cliente.

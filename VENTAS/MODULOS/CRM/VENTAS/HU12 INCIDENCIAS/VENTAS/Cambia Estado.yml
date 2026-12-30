@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Incidencia/Estado?Folio=INC-2026-0005&IdUser=OLDS&NuevoEstatus=2
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Incidencia/Estado?Folio=INC-2026-0005&IdUser=OLDS&NuevoEstatus=2&Comentario=
   params:
     - name: Folio
       value: INC-2026-0005
@@ -15,6 +15,9 @@ http:
       type: query
     - name: NuevoEstatus
       value: "2"
+      type: query
+    - name: Comentario
+      value: ""
       type: query
   auth: inherit
 
@@ -33,8 +36,7 @@ docs: |
   ## 1. Título del Servicio
 
   **Cambio de Estado / Kanban (HU-12-2)**
-  Versión **ligera** para mover una incidencia entre columnas del tablero Kanban sin capturar toda la atención. Solo cambia el `Estatus`, respetando el flujo **unidireccional** (`1 → 2 → 3`) y sellando tiempos. Para guardar causas / checklist / documentos usar `/Incidencia/Cedis/Atiende`.
-  Programa: `inccambiaestado.p` · Procedimiento: `cambiaEstado`.
+  Versión **ligera** para mover una incidencia entre columnas del tablero Kanban sin capturar toda la atención. Solo cambia el `Estatus`, respetando el flujo **unidireccional** (`1 → 2 → 3 → 6`) y sellando tiempos. Con `6` Ventas **cierra** una incidencia Resuelta. Para guardar causas / checklist / documentos usar `/Incidencia/Cedis/Atiende`.
 
   ---
 
@@ -60,7 +62,8 @@ docs: |
 
   - **`Folio`** · STRING · ✅ — Incidencia a mover
   - **`IdUser`** · STRING · ✅ — Usuario que ejecuta
-  - **`NuevoEstatus`** · INTEGER · ✅ — `1` Abierta · `2` En Proceso · `3` Resuelta; **no nulo**, solo avanza
+  - **`NuevoEstatus`** · INTEGER · ✅ — `1` Abierta · `2` En Proceso · `3` Resuelta · `6` Cerrada; **no nulo**, solo avanza
+  - **`Comentario`** · STRING · ❌ — Comentario de cierre (máx. 200); solo se guarda con `NuevoEstatus = 6`
 
   ---
 
@@ -68,6 +71,7 @@ docs: |
 
   ```
   PUT http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Incidencia/Estado?Folio=INC-2026-0034&IdUser=jvhernandez&NuevoEstatus=2
+  PUT http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Incidencia/Estado?Folio=INC-2026-0034&IdUser=jjlg&NuevoEstatus=6&Comentario=Cliente conforme
   ```
 
   ---
@@ -76,6 +80,7 @@ docs: |
 
   ```json
   { "IdError": false, "Respuesta": "Estatus de la incidencia INC-2026-0034 actualizado a 2." }
+  { "IdError": false, "Respuesta": "Incidencia INC-2026-0034 cerrada." }
   ```
 
   ---
@@ -84,8 +89,12 @@ docs: |
 
   - Folio válido y activa.
   - Flujo unidireccional: si `NuevoEstatus < EstatusActual` → error `"No se permite regresar el estado de la incidencia."`.
+  - **Cierre (`6`):** solo desde Resuelta; guarda usuario, fecha/hora y comentario. Si no está Resuelta → error `"Solo se puede cerrar una incidencia Resuelta. La incidencia INC-2026-0034 esta En Proceso."`.
+  - Una **Cerrada** ya no cambia de estatus → error `"La incidencia INC-2026-0034 ya esta Cerrada; no se puede cambiar su estatus."`.
+  - Una **Pendiente de Autorizar** (`4`) no se mueve por aquí; se usa `/Incidencia/Autoriza`.
   - Sella `FecHoraProceso` al pasar a `2`; `FecHoraResol` al pasar a `3`.
   - Se toma `EXCLUSIVE-LOCK NO-WAIT`.
+  - Queda registrado en la bitácora de la incidencia (`/Incidencia/Bitacora`): estatus anterior y nuevo. Repetir el mismo estatus no genera movimiento.
   - **Salida** — **`IdError`** · BOOLEAN · **`Respuesta`** · CHARACTER.
 
   ---

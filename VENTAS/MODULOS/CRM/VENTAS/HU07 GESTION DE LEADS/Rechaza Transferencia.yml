@@ -1,0 +1,106 @@
+info:
+  name: Rechaza Transferencia
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/RechazaTransferencia?Folio=LD-2026-0007&IdUser=olds
+  params:
+    - name: Folio
+      value: LD-2026-0007
+      type: query
+    - name: IdUser
+      value: olds
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Rechazar Lead transferido por TeleMarketing
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Rechazar Lead transferido por TeleMarketing (HU-07 · Ticket 3952)**
+  Botón **Rechazar** del grid: cancela el lead y regresa la cuenta a TeleMarketing.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/RechazaTransferencia
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Folio`** · STRING · ✅ — Folio del lead.
+  **`IdUser`** · STRING · ✅ — Usuario que responde.
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Todo va por query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  POST http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/RechazaTransferencia?Folio=LD-2026-0125&IdUser=olds
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Lead LD-2026-0125 rechazado. La cuenta regreso a Recien Asignadas de JUAN PEREZ LOPEZ."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo por el que no se hizo.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - El lead debe estar pendiente (`TransferPendiente = true` en `GET /Lead/Consulta`).
+  - Responde el vendedor del lead o el Gerente.
+  - El lead pasa a Cancelado con el motivo "Fuera del perfil comercial".
+  - La cuenta regresa a Recién Asignadas de quien la tenía, con plazo y contadores nuevos. Ahí llega con `Rechazada = true` y `ObsRechazo`.
+  - Si quien la tenía ya no está activo, la cuenta regresa a la Bolsa de Trabajo.
+  - No pide motivo ni comentario.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

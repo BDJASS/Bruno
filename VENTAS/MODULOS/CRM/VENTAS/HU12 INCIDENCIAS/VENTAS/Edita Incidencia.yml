@@ -68,10 +68,10 @@ docs: |
   Guarda los cambios que **Ventas** hace a una incidencia ya registrada, aplicando las **Reglas de Edición** del SRS (hoja `Diagramas_HU.-12`): qué se puede cambiar depende del **estatus** de la incidencia.
   - **Abierta:** edición completa de la captura original.
   - **En Proceso:** solo observaciones y agregar documentos.
-  - **Resuelta** o **dada de baja:** no se edita.
+  - **Pendiente de Autorizar:** igual que Abierta; sigue pendiente.
+  - **Resuelta**, **Cerrada** o **dada de baja:** no se edita.
 
   Los campos de CEDIS (diagnóstico, costos, guía, responsable, causas raíz, checklist) **no** se editan aquí: son del módulo **Atender** (`/Incidencia/Cedis/Atiende`).
-  Programa: `incactualiza.p` · Procedimiento: `actualizaIncidencia`.
 
   ---
 
@@ -219,6 +219,8 @@ docs: |
   | Abierta (1) | Todo lo capturado en el alta |
   | En Proceso (2) | Solo observaciones y agregar documentos |
   | Resuelta (3) | Nada (solo lectura) |
+  | Pendiente de Autorizar (4) | Todo, igual que Abierta |
+  | Cerrada (6) | Nada (solo lectura) |
 
   **Qué se puede editar en cada campo:**
 
@@ -239,9 +241,12 @@ docs: |
   - Valida **todo antes de grabar**: si algo falla no se cambia nada.
   - Toma la incidencia con bloqueo exclusivo sin espera: si otro usuario la tiene, responde de inmediato.
   - Guarda `Id-UserMod` / `FecMod` y deja registro en auditoría.
+  - **Tiempo de CEDIS:** al guardar cambios en una Abierta, `FecHoraIniCedis` se reinicia. En Proceso no se reinicia, porque CEDIS ya la tomó.
+  - Queda registrado en la bitácora de la incidencia (`/Incidencia/Bitacora`): un movimiento por cada dato que cambió, con su valor anterior y nuevo. Guardar sin cambios no genera movimientos.
 
   **Mensajes de error frecuentes:**
   - `"La incidencia INC-2026-0012 ya esta Resuelta; queda solo de lectura."`
+  - `"La incidencia INC-2026-0012 ya esta Cerrada; queda solo de lectura."`
   - `"La incidencia INC-2026-0012 esta dada de baja; ya no se puede editar."`
   - `"La incidencia INC-2026-0012 ya esta En Proceso (CEDIS la esta atendiendo): solo se pueden cambiar las observaciones y agregar documentos. No se permite cambiar: vendedor, articulos / problema / solucion."`
   - `"No tienes permiso para editar la incidencia INC-2026-0012. Solo la puede editar quien la registro, el vendedor asignado o un usuario autorizado."`
@@ -255,8 +260,9 @@ docs: |
 
   - `/Incidencia/Detalle` — trae los datos y los `Renglon` para precargar el modal.
   - `/Incidencia/Cedis/Atiende` — edición de CEDIS (En Proceso).
+  - `/Incidencia/Bitacora` — historial de cambios.
   - `/Incidencia/Elimina` — baja lógica (solo Abierta).
-  - Parámetro URL `Inc-Editores` — se crea vacío con `crmcargacatalogos.p`; capturar los IdUser a mano.
+  - Parámetro URL `Inc-Editores` — usuarios autorizados para editar cualquier incidencia.
 
   ---
   **Desarrollado por:** SIS10 - JASS

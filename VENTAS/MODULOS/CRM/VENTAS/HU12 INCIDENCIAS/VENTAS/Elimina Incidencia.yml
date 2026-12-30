@@ -37,7 +37,6 @@ docs: |
 
   **Baja (lógica) de Incidencia (HU-12)**
   No borra físicamente: marca `Activo = FALSE` y guarda el **motivo de baja** (del catálogo), comentario, usuario y fecha. La incidencia deja de aparecer en las consultas activas pero conserva su historial.
-  Programa: `incelimina.p` · Procedimiento: `eliminaIncidencia`.
 
   ---
 
@@ -88,6 +87,7 @@ docs: |
 
   - Folio válido; si ya estaba de baja → error `"La incidencia ya estaba dada de baja."`.
   - Se toma `EXCLUSIVE-LOCK NO-WAIT` (falla rápido si está ocupada).
+  - Queda registrado en la bitácora de la incidencia (`/Incidencia/Bitacora`): usuario, fecha y hora, y comentario de la baja.
   - **Salida** — **`IdError`** · BOOLEAN · **`Respuesta`** · CHARACTER.
 
   ---

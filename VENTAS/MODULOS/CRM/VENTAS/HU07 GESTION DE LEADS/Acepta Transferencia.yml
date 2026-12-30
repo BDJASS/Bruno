@@ -1,0 +1,104 @@
+info:
+  name: Acepta Transferencia
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/AceptaTransferencia?Folio=LD-2026-0005&IdUser=olds
+  params:
+    - name: Folio
+      value: LD-2026-0005
+      type: query
+    - name: IdUser
+      value: olds
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Aceptar Lead transferido por TeleMarketing
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Aceptar Lead transferido por TeleMarketing (HU-07 · Ticket 3952)**
+  Botón **Aceptar** del grid: el vendedor se queda con el lead que le transfirió TeleMarketing.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  POST
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/AceptaTransferencia
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Folio`** · STRING · ✅ — Folio del lead.
+  **`IdUser`** · STRING · ✅ — Usuario que responde.
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Todo va por query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  POST http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Lead/AceptaTransferencia?Folio=LD-2026-0125&IdUser=olds
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Lead LD-2026-0125 aceptado."
+    }
+  }
+  ```
+
+  ---
+
+  ## 8. Campos de la Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = no se hizo (validación, permiso o error).
+  **`Respuesta`** · STRING — Confirmación o motivo por el que no se hizo.
+
+  ---
+
+  ## 9. Reglas y Validaciones
+
+  - El lead debe estar pendiente (`TransferPendiente = true` en `GET /Lead/Consulta`).
+  - Responde el vendedor del lead o el Gerente.
+  - El estatus del lead **no cambia**; se guarda quién aceptó y cuándo.
+  - Después, `TransferPendiente` llega en `false` y se muestran Ver detalle, Cerrar y Cancelar.
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

@@ -1,0 +1,150 @@
+meta {
+  name: Consulta Depositos Inactivos
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{RestADOSACyc}}/DepositoVisor?Aplicado=false&Tipo=0&Activo=false
+  body: none
+  auth: inherit
+}
+
+params:query {
+  Aplicado: false
+  Tipo: 0
+  Activo: false
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  # Consulta de depósitos — `GET /DepositoVisor`
+  
+  **Ticket Back:** 4457
+  **Ticket Front:** 2139
+  **Módulo:** Crédito y Cobranza — Depósitos Clientes
+  **Proyecto:** RestADOSACyc
+  **Autor:** SIS10 — JASS
+  **Fecha implementación:** 2026-12-29
+  
+  ---
+  
+  ## 1. Resumen del cambio
+  
+  - Devuelve un campo nuevo, `MotivoElim`, con el motivo capturado al eliminar el depósito.
+  - **Sin romper el contrato:** los parámetros y los demás campos no cambian.
+  
+  ---
+  
+  ## 2. Endpoint
+  
+  **URL base:** `http://192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc`
+  
+  `GET /DepositoVisor?Mes=&Year=&Aplicado=&Nivel=&Tipo=&Activo=`
+  - Body: no aplica
+  
+  ---
+  
+  ## 3. Ejemplos de URL
+  
+  ```
+  # Depósitos inactivos (eliminados) de todos los tipos
+  GET .../DepositoVisor?Aplicado=false&Tipo=0&Activo=false
+  
+  # Depósitos activos pendientes por aplicar
+  GET .../DepositoVisor?Aplicado=false&Tipo=0&Activo=true
+  ```
+  
+  ---
+  
+  ## 4. Parámetros de entrada (Query String)
+  
+  > ✅ = Requerido · ❌ = Opcional
+  
+  **`Activo`** · BOOLEAN · ❌ — Estado del depósito
+  - `false` = inactivos (eliminados) · `true` o vacío = activos
+  
+  **`Aplicado`** · BOOLEAN · ❌ — Situación del depósito
+  - `false` o vacío = pendientes por aplicar · `true` = aplicados
+  
+  **`Tipo`** · INTEGER · ❌ — Clase de cliente
+  - `0` o vacío = todos · `1` a `3` = crédito · `4` = contado
+  
+  **`Nivel`** · INTEGER · ❌ — Nivel del usuario
+  - `2` o `3` = devuelve `Desactivado = true`
+  
+  **`Mes`** · INTEGER · ❌ — Mes de aplicación
+  - Solo se usa con `Aplicado=true` · Vacío = mes actual · `0` = todos
+  
+  **`Year`** · INTEGER · ❌ — Año de aplicación
+  - Solo se usa con `Aplicado=true` · Vacío = año actual · `0` = todos
+  
+  ---
+  
+  ## 5. Reglas
+  
+  - Los depósitos pendientes por aplicar, activos o inactivos, se devuelven con fecha de depósito de los **últimos 90 días**.
+  - `MotivoElim` viene vacío si no se capturó motivo, si el depósito se eliminó antes de este cambio o si está activo.
+  - Si un depósito se reactiva, su motivo se limpia.
+  
+  ---
+  
+  ## 6. Ejemplo de response
+  
+  > Se muestran solo los campos relacionados con la eliminación.
+  
+  ```json
+  {
+    "ttDeposito": [
+      {
+        "NumCliente": 30145,
+        "FechaDeposito": "2026-12-29",
+        "Importe": 1500.00,
+        "FechaAplicacion": "2026-12-29",
+        "Rec": 1234567,
+        "Activo": false,
+        "IdUser": "JGGR",
+        "MotivoElim": "Depósito duplicado"
+      }
+    ]
+  }
+  ```
+  
+  ---
+  
+  ## 7. Campos de response (ttDeposito)
+  
+  > Solo los relacionados con la eliminación; los demás campos no cambian.
+  
+  **`MotivoElim`** · STRING — **Nuevo.** Motivo capturado al eliminar
+  **`IdUser`** · STRING — En un depósito inactivo, usuario que lo eliminó
+  **`FechaAplicacion`** · DATE — En un depósito inactivo, fecha en que se eliminó
+  **`Activo`** · BOOLEAN — `true` = activo; `false` = eliminado (inactivo)
+  **`Rec`** · INTEGER — Identificador que se envía en `PUT /DepositoEstatus`
+  
+  ---
+  
+  ## 8. Implementación en el front (2139)
+  
+  **Ventana de inactivos (`DepositosInactivosModal`)**
+  
+  1. Agregar `MotivoElim` al modelo.
+  2. Mostrarlo en una columna "Motivo".
+  3. Si viene vacío, dejar la celda en blanco.
+  
+  ---
+  
+  ## 9. Casos de prueba
+  
+  - Consultar un depósito eliminado con motivo → se muestran el motivo y el usuario.
+  - Consultar un depósito eliminado antes del cambio → se muestra con el motivo vacío.
+  - Reactivar un depósito y consultar los activos → aparece con el motivo vacío.
+  
+  ---
+  
+  **Desarrollado por:** SIS10 - JASS
+}

@@ -70,8 +70,7 @@ docs: |
 
   **Alta de Incidencia (HU-12-1)**
   Registra una incidencia desde **Ventas**. Como el front **ya seleccionó el pedido**, el servicio **NO** recibe los datos del cliente/vendedor/factura: los **relee del `Pedido`** (por `IdPedido` + `Resto`) y de sus catálogos. Del front solo se toman: el pedido, las banderas de captura, las **partidas** que el usuario dejó (puede quitar renglones) y, opcionalmente, **documentos** de cualquier tipo.
-  Genera folio `INC-AAAA-NNNN`, deja `Estatus = 1` (Abierta) y calcula `CostoTotal = CostoMerma + CostoFlete`.
-  Programa: `incalta.p` · Procedimiento: `creaIncidencia`.
+  Genera folio `INC-AAAA-NNNN`, deja `Estatus = 1` (Abierta), o `4` (Pendiente de Autorizar) si el pedido tiene más de 30 días, y calcula `CostoTotal = CostoMerma + CostoFlete`.
 
   ---
 
@@ -107,7 +106,9 @@ docs: |
     - `A` = **por Artículo** (default): el usuario está en la sección de artículos y elige renglones puntuales del pedido.
     - `P` = **por Pedido**: la incidencia es del pedido completo.
     - En **ambos** casos el front **debe enviar las partidas** (en `P` es, cuando menos, para mostrarlas); de esas partidas se crea el detalle.
-  - **Documentos:** opcionales en el alta (cualquier tipo). Si se manda la tabla `ttDocInc`, **cada documento debe traer `Nombre` y `Extension`** (se valida antes de crear la incidencia; si falla no se crea nada). También se pueden seguir subiendo después con `/Incidencia/Documento/Alta` (`incdocalta.p`).
+  - **Documentos:** opcionales en el alta (cualquier tipo). Si se manda la tabla `ttDocInc`, **cada documento debe traer `Nombre` y `Extension`** (se valida antes de crear la incidencia; si falla no se crea nada). También se pueden seguir subiendo después con `/Incidencia/Documento/Alta`.
+  - **Pedido de más de 30 días:** la incidencia nace en `4` Pendiente de Autorizar con su motivo, CEDIS no la ve y su tiempo no corre hasta autorizarla con `/Incidencia/Autoriza`. `Respuesta` lo indica: `"... Queda Pendiente de Autorizar: Pedido con 45 dias de antiguedad."`
+  - Queda registrado en la bitácora de la incidencia (`/Incidencia/Bitacora`): usuario, fecha y hora, pedido, y cuántos artículos y documentos se registraron.
 
   ---
 

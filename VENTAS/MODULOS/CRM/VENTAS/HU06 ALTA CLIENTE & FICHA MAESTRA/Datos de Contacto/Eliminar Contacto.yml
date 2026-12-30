@@ -5,7 +5,11 @@ info:
 
 http:
   method: DELETE
-  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/GestionCliente/DatosDeContactol/Eliminar
+  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/GestionCliente/DatosDeContactol/Eliminar?IdUser=nmra
+  params:
+    - name: IdUser
+      value: nmra
+      type: query
   body:
     type: json
     data: |2-
@@ -32,3 +36,105 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: true
+
+docs: |-
+  # DatosDeContacto — Eliminar contacto (DELETE)
+
+  **Módulo:** Gestión de Créditos / CYC
+
+  **Servicio:** RestADOSACyc
+
+  **Autor:** SIS10 — JASS
+
+  **Ticket:** 4227
+
+  ---
+
+  ## Resumen
+
+  Elimina un contacto del cliente y registra en la bitácora del cliente los datos
+  que tenía.
+
+  ---
+
+  # Endpoint
+
+  **Método:** `DELETE`
+
+  **Ruta:** `/GestionCliente/DatosDeContactol/Eliminar`
+
+  El **body** lleva el arreglo `ttDatosContacto`.
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  ---
+
+  ## Parámetro de Query String
+
+  **`IdUser`** · STRING · ❌ — Usuario que realiza el movimiento; queda en la bitácora.
+  Si no se envía, o llega vacío o `null`, el movimiento se realiza pero **no se guarda bitácora**.
+
+  ---
+
+  ## Body — `ttDatosContacto`
+
+  Se elimina **un contacto por llamada** (el primero del arreglo). Todos los campos deben
+  coincidir con lo registrado: enviar el contacto tal como lo devuelve la Consulta.
+
+  **`IdCliente`** · INTEGER · ✅ — Cliente dueño del contacto
+
+  **`Nombre`** · STRING · ✅ — Nombre del contacto
+
+  **`TipoContacto`** · STRING · ✅ — Tipo de contacto
+
+  **`Puesto`** · STRING · ✅ — Puesto
+
+  **`Telefono`** · STRING · ✅ — Teléfono
+
+  **`Correo`** · STRING · ✅ — Correo electrónico
+
+  **`WhatsApp`** · STRING · ✅ — WhatsApp
+
+  **`Categoria`** · STRING · ✅ — `"Principal"` o `"Alterno"`
+
+  **`Coment`** · STRING · ✅ — Comentario
+
+  > Si el contacto no tiene valor en algún campo, enviarlo vacío (`""`).
+
+  ---
+
+  ## Bitácora del cliente
+
+  Se consulta en `GET /ConsultaCambios?IdCliente=`. Se registra un renglón por contacto eliminado:
+
+  - `Campo` — Ej: `Contacto eliminado: NANCY RAMIREZ`
+  - `ValorAntiguo` — Tipo, puesto y teléfono que tenía (omite los vacíos). Ej: `Puesto: Chofer | Tel: 8442252428`
+  - `ValorNuevo` — `ELIMINADO`
+  - `IdUser`, `FecReg` y `Hora` indican quién y cuándo
+
+  ---
+
+  ## Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = error; `false` = correcto
+
+  **`Respuesta`** · STRING — Mensaje descriptivo
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Contacto eliminado correctamente para cliente 54631"
+    }
+  }
+  ```
+
+  ### Mensajes de error
+
+  - `"Cliente con ID 54631 no existe en la base de datos."`
+  - `"Contacto no encontrado para el cliente con ID 54631 y tipo de contacto: ..."`
+  - `"El registro esta siendo usado por otro usuario. Intente mas tarde."`
+
+  ---
+
+  **Desarrollado por:** SIS10 - JASS

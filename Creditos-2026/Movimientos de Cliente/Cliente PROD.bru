@@ -24,22 +24,20 @@ assert {
 }
 
 docs {
-  # Servicio REST — Raiting de Actividad de Cobranza (CxC)
+  # Servicio REST — Movimientos de Cliente
   
   ---
   
   ## 1. Título del Servicio
   
-  **Raiting de Actividad de Cobranza (CxC)**
-  Tablero de productividad por usuario del área de crédito y cobranza en un periodo. Consolida en **un renglón por usuario** cinco indicadores de actividad, cada uno con su **conteo** y su **importe**:
+  **Movimientos de Cliente (cartera vigente)**
+  Devuelve la cartera vigente de un cliente: sus datos generales y de crédito, el detalle de sus movimientos y los totales de cartera con antigüedad de saldos.
   
-  - **Acuses** — recibos de pago registrados por el usuario (importe sumado de sus `PagoAcuse`)
-  - **Pedidos** — pedidos *EnFirme* con condición de crédito autorizados por el usuario
-  - **Contado** — ventas de contado (movimientos de caja `TipoVenta = 2`) capturadas por el usuario
-  - **Cajas** — autorizaciones de caja aprobadas por el usuario
-  - **Clientes** — clientes activos con saldo vigente asignados a la cartera de ese usuario (vía su cobrador)
+  - **`ttCliente`** — datos del cliente, línea de crédito y pagarés
+  - **`ttDetalle`** — facturas de crédito con sus abonos, y facturas de contado recientes
+  - **`ttCartera`** — saldo, vencido por antigüedad, promedios y depósitos
   
-  Programa servidor: `raitingcxc.p` | Versión REST del reporte carácter homónimo (que imprimía a `/tmp/raitingcxc.txt` vía `cieimpre.p`). La lógica de acumulación es **idéntica**; sólo cambia la salida: en lugar de imprimir, devuelve la tabla `ttActividad` con el nombre del usuario resuelto en cada renglón.
+  Endpoint: `/MovimientoCliente`
   
   ---
   
@@ -54,24 +52,17 @@ docs {
   ## 3. URL Completa
   
   ```
-  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Ventas/Reporte/RaitingCxC
+  http://192.0.1.9:8816/RestADOSACyc/rest/RestADOSACyc/MovimientoCliente
   ```
   
   ---
   
   ## 4. Parámetros de Entrada (Query String)
   
-  > ✅ = Requerido · ❌ = Opcional · Fechas en formato `YYYY-MM-DD`.
+  > ✅ = Requerido · ❌ = Opcional
   
-  **`IdUser`** · STRING · ✅ — Usuario que ejecuta el reporte
-  
-  **`FechaInicial`** · DATE · ❌ — Fecha inicial del periodo
-  - Formato: `YYYY-MM-DD` · Default si se omite: **día 1 del mes en curso**
-  
-  **`FechaFinal`** · DATE · ❌ — Fecha final del periodo
-  - Formato: `YYYY-MM-DD` · Default si se omite: **HOY**
-  
-  > Si se omiten ambas fechas se reproduce el comportamiento del reporte carácter original (del día 1 del mes en curso a hoy). `FechaInicial` mayor que `FechaFinal` regresa `IdError:true`.
+  **`Cliente`** · INT · ✅ — Número de cliente a consultar
+  - Ej: `34762` · Si no existe o está inactivo, `Respuesta` trae el motivo y `dsMov` llega vacío
   
   ---
   
@@ -91,151 +82,233 @@ docs {
   
   ## 7. Ejemplo de Request
   
-  **Mes en curso (default, sólo usuario):**
-  
   ```
-  GET .../Ventas/Reporte/RaitingCxC?IdUser=olds
-  ```
-  
-  **Periodo explícito:**
-  
-  ```
-  GET .../Ventas/Reporte/RaitingCxC
-      ?IdUser=olds
-      &FechaInicial=2026-09-01
-      &FechaFinal=2026-09-30
+  GET http://192.0.1.9:8816/RestADOSACyc/rest/RestADOSACyc/MovimientoCliente?Cliente=34762
   ```
   
   ---
   
   ## 8. Ejemplo de Response
   
+  > Valores ilustrativos.
+  
   ```json
   {
-    "IdError": false,
-    "Respuesta": "4 usuarios con actividad en el periodo.",
-    "ttActividad": [
-      {
-        "IdUsuario": "RJCE",
-        "NombreUsuario": "ROSA JIMENEZ CERVANTES",
-        "NAcuses": 128,
-        "TAcuses": 845230.50,
-        "NPed": 0,
-        "TPed": 0.00,
-        "NContado": 0,
-        "TContado": 0.00,
-        "NCajas": 0,
-        "TCajas": 0.00,
-        "NCtes": 37,
-        "TCtes": 1523400.75
-      },
-      {
-        "IdUsuario": "auto",
-        "NombreUsuario": "",
-        "NAcuses": 0,
-        "TAcuses": 0.00,
-        "NPed": 342,
-        "TPed": 5231890.00,
-        "NContado": 0,
-        "TContado": 0.00,
-        "NCajas": 0,
-        "TCajas": 0.00,
-        "NCtes": 0,
-        "TCtes": 0.00
-      },
-      {
-        "IdUsuario": "MLOP",
-        "NombreUsuario": "MARIA LOPEZ PEREZ",
-        "NAcuses": 12,
-        "TAcuses": 45300.00,
-        "NPed": 58,
-        "TPed": 612300.00,
-        "NContado": 205,
-        "TContado": 389540.25,
-        "NCajas": 14,
-        "TCajas": 78200.00,
-        "NCtes": 5,
-        "TCtes": 92100.00
+    "response": {
+      "Respuesta": "",
+      "dsMov": {
+        "dsMov": {
+          "ttCliente": [
+            {
+              "IdCliente": 34762,
+              "RazonSocial": "PAPELERIA EJEMPLO SA DE CV",
+              "Telefono": "8100000000  ",
+              "CalleNo": "AV. EJEMPLO",
+              "NumExterior": "100",
+              "Colonia": "CENTRO",
+              "Estatus": true,
+              "LineaCredito": 200000.0,
+              "Plazo": 30,
+              "IdVendedor": "0012",
+              "Vendedor": "NOMBRE DEL VENDEDOR",
+              "IdResp": 3,
+              "Resp": "NOMBRE DEL RESPONSABLE",
+              "IdCob": 5,
+              "Cobrador": "NOMBRE DEL COBRADOR",
+              "CteDig": "34762-05",
+              "UsrModLimite": "NOMBRE DEL USUARIO",
+              "FecModLimite": "2026-02-15",
+              "UsrModPlazo": "",
+              "FecModPlazo": null,
+              "MontoPagare": 300000.0,
+              "FecVencPagare": "2028-05-23",
+              "FecVencUltPagare": "2029-07-02"
+            }
+          ],
+          "ttDetalle": [
+            {
+              "IdCliente": 34762,
+              "Documento": "5098877",
+              "Fecha": "2026-11-05",
+              "PlazoFactura": 30,
+              "Descripcion": "FACT. CREDITO",
+              "Cargo": 18500.0,
+              "Credito": null,
+              "Saldo": null,
+              "Antiguedad": 55,
+              "Referencia": "A1500",
+              "NotaCredito": false,
+              "TipoAcuse": "",
+              "FolioEstatus": "",
+              "Acuse": "",
+              "Registro": null,
+              "Margen": 22.5,
+              "Acomodo": 10,
+              "Rec": 1802753,
+              "Id-MC": 1,
+              "FacAutorizadoPor": "ABCD",
+              "FacturaEnTransito": false,
+              "FormaPago": ""
+            },
+            {
+              "IdCliente": 34762,
+              "Documento": "5098877",
+              "Fecha": "2026-12-01",
+              "PlazoFactura": 26,
+              "Descripcion": "DEPOSITO SANTANDER",
+              "Cargo": null,
+              "Credito": 8500.0,
+              "Saldo": 10000.0,
+              "Antiguedad": null,
+              "Referencia": "035000N",
+              "NotaCredito": false,
+              "TipoAcuse": "N",
+              "FolioEstatus": "",
+              "Acuse": "",
+              "Registro": null,
+              "Margen": null,
+              "Acomodo": 20,
+              "Rec": 1802758,
+              "Id-MC": 57,
+              "FacAutorizadoPor": "",
+              "FacturaEnTransito": false,
+              "FormaPago": "DEPOSITO SANTANDER"
+            }
+          ],
+          "ttCartera": [
+            {
+              "id": 1,
+              "Moneda": "$",
+              "IdCliente": 34762,
+              "saldo": 10000.0,
+              "porvencer": 0.0,
+              "montovencido": 10000.0,
+              "treinta": 10000.0,
+              "sesenta": 0.0,
+              "noventa": 0.0,
+              "noventamas": 0.0,
+              "diacartera": 55,
+              "promedio": 38.0,
+              "margenpromedio": 21.35,
+              "deposito": 5000.0,
+              "depositocontado": 0.0,
+              "SaldoTempEscolar": 0.0
+            }
+          ]
+        }
       }
-    ]
+    }
   }
   ```
   
-  ### Campos de `ttActividad`
+  ### Campos de `response`
   
-  **`IdUsuario`** · STRING — Clave del usuario (`Usuario.Id-User`). Para pedidos automáticos es `"auto"`
-  **`NombreUsuario`** · STRING — Nombre del usuario (`Usuario.Nom-Usuario`); vacío si la clave no existe en el catálogo (p. ej. `"auto"`)
-  **`NAcuses`** · INT — Número de acuses (recibos) registrados en el periodo
-  **`TAcuses`** · DECIMAL — Importe total de esos acuses (suma de `PagoAcuse.Importe`)
-  **`NPed`** · INT — Número de pedidos *EnFirme* con crédito autorizados
-  **`TPed`** · DECIMAL — Importe total (`Pedido.Tot`) de esos pedidos
-  **`NContado`** · INT — Número de movimientos de venta de contado
-  **`TContado`** · DECIMAL — Importe total (`MovCaja.Tot`) de contado
-  **`NCajas`** · INT — Número de autorizaciones de caja
-  **`TCajas`** · DECIMAL — Importe total (`Autorizacion.Importe`) autorizado
-  **`NCtes`** · INT — Número de clientes con saldo vigente asignados al usuario
-  **`TCtes`** · DECIMAL — Saldo total de esos clientes
+  **`Respuesta`** · STRING — Vacía cuando la consulta es correcta; trae el motivo si el cliente no existe o está inactivo
+  **`dsMov`** · DATASET — Contiene `ttCliente`, `ttDetalle` y `ttCartera` (dentro de `dsMov.dsMov`)
+  
+  ### Campos de `ttCliente`
+  
+  Un solo renglón.
+  
+  **`IdCliente`** · INT — Número de cliente
+  **`RazonSocial`** · STRING — Razón social
+  **`Telefono`** · STRING — Los tres teléfonos del cliente, separados por espacio
+  **`CalleNo`** · STRING — Calle del domicilio
+  **`NumExterior`** · STRING — Número exterior
+  **`Colonia`** · STRING — Colonia
+  **`Estatus`** · BOOLEAN — `true` = cliente activo
+  **`LineaCredito`** · DECIMAL — Límite de crédito
+  **`Plazo`** · INT — Plazo de crédito en días
+  **`IdVendedor`** · STRING — Clave del vendedor
+  **`Vendedor`** · STRING — Nombre del vendedor
+  **`IdResp`** · INT — Clave del responsable
+  **`Resp`** · STRING — Nombre del responsable
+  **`IdCob`** · INT — Clave del cobrador
+  **`Cobrador`** · STRING — Nombre del cobrador
+  **`CteDig`** · STRING — Número de cliente con dígito verificador. Ej: `"34762-05"`
+  **`UsrModLimite`** · STRING — Quién hizo el último cambio de límite; vacío si no hay cambios
+  **`FecModLimite`** · DATE — Fecha del último cambio de límite; `null` si no hay cambios
+  **`UsrModPlazo`** · STRING — Quién hizo el último cambio de plazo; vacío si no hay cambios
+  **`FecModPlazo`** · DATE — Fecha del último cambio de plazo; `null` si no hay cambios
+  **`MontoPagare`** · DECIMAL — Suma de los pagarés activos del cliente; `0` si no tiene
+  **`FecVencPagare`** · DATE — Vencimiento **más próximo** entre los pagarés activos; `null` si no tiene
+  **`FecVencUltPagare`** · DATE — Vencimiento del **último pagaré registrado** (el activo con el folio más alto); `null` si no tiene
+  
+  ### Campos de `ttDetalle`
+  
+  Un renglón por movimiento. Ordenar por `Acomodo` para ver cada factura seguida de sus abonos.
+  
+  **`IdCliente`** · INT — Número de cliente
+  **`Documento`** · STRING — Folio de la factura; en los abonos, la factura a la que se aplican
+  **`Fecha`** · DATE — Fecha del movimiento
+  **`PlazoFactura`** · INT — En facturas, su plazo en días; en abonos, días entre la factura y el abono. `null` si es 0
+  **`Descripcion`** · STRING — Tipo de movimiento. En devoluciones incluye el folio: `"DEV 874545"`
+  **`Cargo`** · DECIMAL — Importe del cargo; `null` en abonos
+  **`Credito`** · DECIMAL — Importe del abono, en positivo; `null` en cargos
+  **`Saldo`** · DECIMAL — Saldo del documento. Solo viene en su **último movimiento**; `null` en los demás
+  **`Antiguedad`** · INT — Días desde la fecha de la factura hasta hoy. Solo en renglones de factura; `null` en los demás
+  **`Referencia`** · STRING — Folio fiscal, nota de crédito, devolución o recibo, según el movimiento
+  **`NotaCredito`** · BOOLEAN — `true` = el movimiento tiene nota de crédito
+  **`TipoAcuse`** · STRING — Tipo de acuse; vacío si no tiene
+  **`FolioEstatus`** · STRING — Estatus de la factura en el portal del cliente
+  **`Acuse`** · STRING — Acuse del portal del cliente
+  **`Registro`** · DATE — Fecha de registro en el portal; `null` si no tiene
+  **`Margen`** · DECIMAL — Margen (%) de la factura de crédito: neto si está pagada, de venta si tiene saldo. `null` en los demás
+  **`Acomodo`** · INT — Orden de despliegue
+  **`Rec`** · INT — Uso interno; ignorar
+  **`Id-MC`** · INT — Tipo de movimiento
+  - `0` Factura de contado · `1` Factura de crédito · `2` y `3` Otros cargos · Mayor a `3` Abono
+  **`FacAutorizadoPor`** · STRING — Quién autorizó la factura de crédito
+  **`FacturaEnTransito`** · BOOLEAN — `true` = la factura tiene un pago registrado que aún no se aplica
+  **`FormaPago`** · STRING — Forma de pago del abono o de la factura de contado. Si son varias, van separadas por ` | `
+  
+  ### Campos de `ttCartera`
+  
+  Un renglón por moneda.
+  
+  **`id`** · INT — `1` = pesos; `2` = moneda extranjera
+  **`Moneda`** · STRING — `"$"` o `"US"`
+  **`IdCliente`** · INT — Número de cliente
+  **`saldo`** · DECIMAL — Saldo total
+  **`porvencer`** · DECIMAL — Saldo por vencer
+  **`montovencido`** · DECIMAL — Saldo vencido (`saldo − porvencer`)
+  **`treinta`** · DECIMAL — Vencido de 1 a 30 días
+  **`sesenta`** · DECIMAL — Vencido de 31 a 60 días
+  **`noventa`** · DECIMAL — Vencido de 61 a 90 días
+  **`noventamas`** · DECIMAL — Vencido de más de 90 días
+  **`diacartera`** · INT — Días cartera (máximo)
+  **`promedio`** · DECIMAL — Promedio de días de pago
+  **`margenpromedio`** · DECIMAL — Margen promedio (%) del cliente; puede ser `null`
+  **`deposito`** · DECIMAL — Depósitos de crédito sin conciliar, últimos 180 días
+  **`depositocontado`** · DECIMAL — Depósitos de contado sin conciliar, últimos 180 días
+  **`SaldoTempEscolar`** · DECIMAL — Saldo de temporada escolar
   
   ### Response de error controlado
   
+  Responde con HTTP `200` y `dsMov` sin tablas. Validar con `Respuesta`:
+  
   ```json
   {
-    "IdError": true,
-    "Respuesta": "La fecha inicial no puede ser mayor a la final.",
-    "ttActividad": []
+    "response": {
+      "Respuesta": "El cliente NO Existe",
+      "dsMov": { "dsMov": {} }
+    }
   }
   ```
   
-  ---
-  
-  ## 9. Evidencia de Ejecución
-  
-  *Pendiente de captura por parte del equipo de QA.*
-  Adjuntar screenshot de la herramienta de prueba (Bruno / Postman / curl) mostrando URL completa, `200 OK` y al menos un registro en `ttActividad`.
+  Si el cliente está inactivo, `Respuesta` trae quién lo dio de baja y cuándo: `"Cuenta inactivada por: NOMBRE Fecha: 15/03/2026"`.
   
   ---
   
-  ## 10. Fecha de Prueba
+  ## 9. Observaciones Técnicas
   
-  | Ambiente | Fecha       | Ejecutado por |
-  |----------|-------------|---------------|
-  | DEV      | 2026-09-23  | *(pendiente)* |
-  
-  ---
-  
-  ## 11. Resultado
-  
-  | Estado              | Descripción                                                           |
-  |---------------------|-----------------------------------------------------------------------|
-  | ⏳ Pendiente prueba | Binding cableado a mano en DEV. Pendiente de compilación y ejecución formal por QA |
-  
-  ---
-  
-  ## 12. Observaciones Técnicas
-  
-  1. **Salida plana (`ttActividad`).** Un renglón por usuario; no hay detalle anidado. La llave (`IdUsuario`) es el `Id-User` del catálogo `Usuario`.
-  
-  2. **Buckets y su origen (idénticos al reporte carácter):**
-  
-     | Indicador | Origen | Agrupación |
-     |-----------|--------|------------|
-     | Acuses  | `Acuse` (`FecOper` en rango, `Id-Cliente > 11`) + `PagoAcuse.Importe` | `Acuse.UsuarioReg` |
-     | Pedidos | `Pedido` *EnFirme* con `Id-Cond > 0` (`FecReg` en rango) | `Pedido.AutPor` |
-     | Contado | `MovCaja` cajas `010/011/055/066/099`, `TipoVenta = 2` (`FecOper` en rango) | `MovCaja.Iniciales` |
-     | Cajas   | `Autorizacion` (`FecReg` en rango) | `Autorizacion.Id-Autoriza` |
-     | Clientes| `Cliente` activo `Id-Cliente > 11` con saldo (`MovCliente.Id-MC <= 3`) mayor a 10 | usuario del cobrador |
-  
-  3. **Usuario "auto" en Pedidos.** Los pedidos autorizados por proceso (`AutPor` = `""`, `"cron"` o `"auto"`) se consolidan en el usuario `"auto"`, que no existe en el catálogo `Usuario` (por eso su `NombreUsuario` sale vacío).
-  
-  4. **Mapeo de cobrador → usuario (Clientes).** El saldo del cliente se asigna al usuario responsable con el mapeo especial del negocio: cobrador `10` → `RJCE`; cobradores `8`, `11`, `12` → `JGGR`; cobrador `25` → `NMRA`; cualquier otro → `Cobrador.Iniciales`.
-  
-  5. **Los Clientes sólo suman sobre actividad existente.** El bucket de Clientes **no crea** renglones nuevos: sólo acumula `NCtes`/`TCtes` sobre usuarios que ya registraron acuses, pedidos, contado o cajas en el periodo (comportamiento preservado del reporte original). Un usuario con cartera pero sin otra actividad en el periodo no aparece.
-  
-  6. **Saldo vigente.** El saldo del cliente se calcula sumando `MovCliente.Saldo` de los movimientos con `Id-MC <= 3` (documentos de cargo vigentes); se incluye sólo si supera `10`.
-  
-  7. **Periodo.** `FechaInicial`/`FechaFinal` son opcionales; el default (día 1 del mes en curso → hoy) reproduce el corte mensual del reporte carácter. Todas las fechas de los cinco barridos usan el mismo rango.
-  
-  8. **Auditoría.** Cada ejecución registra en la bitácora (`auditoria.p`, no crítica) con `Area = "oeVentas"`, `Modulo = "Cobranza"`, `Operacion = "GET"`, `Resource = "/Ventas/Reporte/RaitingCxC"`.
+  1. **Fechas:** todas las de la respuesta vienen como `YYYY-MM-DD`.
+  2. **Pagarés:** las tres cifras salen del módulo de Pagarés y solo cuentan los activos; los eliminados no. Con un solo pagaré activo, `FecVencPagare` y `FecVencUltPagare` son iguales. Con varios pueden ser distintas: mostrarlas con su propia etiqueta.
+  3. **Facturas de contado:** se incluyen las de los últimos 90 días no canceladas, con descripción `FACTURA DE CONTADO`. Son informativas y no suman en `ttCartera`.
+  4. **Cliente 3 (mostrador):** no incluye facturas de contado y `margenpromedio` llega `null`.
+  5. **Moneda extranjera:** el renglón `id = 2` solo viene si hay saldo en esa moneda. Si el saldo en pesos es 0, solo viene el `id = 2`.
+  6. **Promedios y depósitos:** `diacartera`, `promedio`, `margenpromedio`, `deposito` y `depositocontado` vienen en un solo renglón: el de pesos o, si no hay saldo en pesos, el de moneda extranjera.
+  7. **Histórico:** para movimientos anteriores usar `/MovimientoClienteHistorico`, que devuelve las mismas tablas.
   
   ---
   **Desarrollado por:** SIS10 - JASS

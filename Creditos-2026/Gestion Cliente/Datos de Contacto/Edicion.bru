@@ -5,9 +5,13 @@ meta {
 }
 
 put {
-  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/GestionCliente/DatosDeContactol/Edicion
+  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/GestionCliente/DatosDeContactol/Edicion?IdUser=nmra
   body: json
   auth: inherit
+}
+
+params:query {
+  IdUser: nmra
 }
 
 body:json {
@@ -31,4 +35,108 @@ body:json {
 settings {
   encodeUrl: true
   timeout: 0
+}
+
+docs {
+  # DatosDeContacto — Edición de contacto (PUT)
+
+  **Módulo:** Gestión de Créditos / CYC
+
+  **Servicio:** RestADOSACyc
+
+  **Autor:** SIS10 — JASS
+
+  **Ticket:** 4227
+
+  ---
+
+  ## Resumen
+
+  Modifica un contacto del cliente y registra en la bitácora del cliente cada
+  campo que cambió, con su valor anterior y nuevo.
+
+  ---
+
+  # Endpoint
+
+  **Método:** `PUT`
+
+  **Ruta:** `/GestionCliente/DatosDeContactol/Edicion`
+
+  El **body** lleva el arreglo `ttDatosContacto`.
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  ---
+
+  ## Parámetro de Query String
+
+  **`IdUser`** · STRING · ❌ — Usuario que realiza el movimiento; queda en la bitácora.
+  Si no se envía, o llega vacío o `null`, el movimiento se realiza pero **no se guarda bitácora**.
+
+  ---
+
+  ## Body — `ttDatosContacto`
+
+  El contacto se busca por `IdCliente` + `Nombre`; por eso el nombre **no** se puede cambiar aquí.
+
+  **`IdCliente`** · INTEGER · ✅ — Cliente dueño del contacto
+
+  **`Nombre`** · STRING · ✅ — Nombre del contacto, igual al registrado
+
+  **`TipoContacto`** · STRING · ❌ — Tipo de contacto
+
+  **`Puesto`** · STRING · ❌ — Puesto
+
+  **`Telefono`** · STRING · ❌ — Teléfono
+
+  **`Correo`** · STRING · ❌ — Correo electrónico
+
+  **`WhatsApp`** · STRING · ❌ — WhatsApp
+
+  **`Coment`** · STRING · ❌ — Comentario
+
+  **`Categoria`** · STRING · ❌ — `"Principal"` o `"Alterno"`; vacío = no cambia
+
+  > **Enviar siempre el contacto completo.** Salvo `Categoria`, un campo vacío u omitido
+  > **borra** el valor guardado. No enviar `null`.
+
+  ---
+
+  ## Bitácora del cliente
+
+  Se consulta en `GET /ConsultaCambios?IdCliente=`.
+
+  - Un renglón **por cada campo que cambió**; si nada cambió, no se registra.
+  - `Campo` indica el dato y el contacto. Ej: `Contacto Correo: NANCY RAMIREZ`
+  - Datos posibles: Categoria, Comentario, Correo, Puesto, Telefono, Tipo, WhatsApp
+  - `ValorAntiguo` / `ValorNuevo` traen el antes y el después
+  - `IdUser`, `FecReg` y `Hora` indican quién y cuándo
+
+  ---
+
+  ## Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = error; `false` = correcto
+
+  **`Respuesta`** · STRING — Mensaje descriptivo
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Contacto actualizado correctamente."
+    }
+  }
+  ```
+
+  ### Mensajes de error
+
+  - `"No se recibieron datos de contacto."`
+  - `"Contacto no encontrado para el cliente con ID 54631 y nombre: NANCY RAMIREZ"`
+  - `"El registro esta siendo usado por otro usuario. Intente mas tarde."`
+
+  ---
+
+  **Desarrollado por:** SIS10 - JASS
 }

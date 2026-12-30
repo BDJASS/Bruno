@@ -1,0 +1,115 @@
+info:
+  name: Autoriza Incidencia
+  type: http
+  seq: 12
+
+http:
+  method: PUT
+  url: http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Incidencia/Autoriza?Folio=INC-2026-0005&IdUser=OLDS&Comentario=
+  params:
+    - name: Folio
+      value: INC-2026-0005
+      type: query
+    - name: IdUser
+      value: OLDS
+      type: query
+    - name: Comentario
+      value: ""
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Servicio REST — Autorización de Incidencia
+
+  ---
+
+  ## 1. Título del Servicio
+
+  **Autorización de Incidencia (HU-12)**
+  Autoriza una incidencia **Pendiente de Autorizar** (`4`) y la pasa a **Abierta** (`1`). Una incidencia nace pendiente cuando su pedido tiene más de 30 días. Al autorizarla, CEDIS ya la ve y empieza su tiempo de atención.
+
+  ---
+
+  ## 2. Método HTTP
+
+  ```
+  PUT
+  ```
+
+  ---
+
+  ## 3. URL Completa
+
+  ```
+  http://192.0.1.14:8853/RestADOSAVentas/rest/RestADOSAVentas/Incidencia/Autoriza
+  ```
+
+  ---
+
+  ## 4. Parámetros de Entrada (Query String)
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  **`Folio`** · STRING · ✅ — Folio de la incidencia
+  **`IdUser`** · STRING · ✅ — Usuario que autoriza
+  **`Comentario`** · STRING · ❌ — Comentario de la autorización (máx. 200)
+
+  ---
+
+  ## 5. Body
+
+  No aplica. Los datos viajan en el query string.
+
+  ---
+
+  ## 6. Ejemplo de Request
+
+  ```
+  PUT .../Incidencia/Autoriza?Folio=INC-2026-0034&IdUser=jjlg&Comentario=Revisado con el cliente
+  ```
+
+  ---
+
+  ## 7. Ejemplo de Response
+
+  ```json
+  { "response": { "IdError": false, "Respuesta": "Incidencia INC-2026-0034 autorizada." } }
+  ```
+
+  ---
+
+  ## 8. Campos de response
+
+  **`IdError`** · BOOLEAN — `true` = no se autorizó; `false` = autorizada
+  **`Respuesta`** · STRING — Mensaje para el usuario
+
+  ---
+
+  ## 9. Reglas
+
+  - Solo se autoriza una incidencia activa en estatus `4`.
+  - Guarda usuario, fecha/hora y comentario, e inicia `FecHoraIniCedis`.
+  - Quién puede autorizar se controla en el front; el servicio no valida el permiso.
+  - El motivo de la pendiente (`MotivoPend`) se obtiene de `/Incidencia/Detalle` o `/Incidencia/Ventas/Consulta`.
+  - Queda registrado en la bitácora de la incidencia (`/Incidencia/Bitacora`).
+
+  ---
+
+  ## 10. Mensajes de error
+
+  - `"Se requiere el usuario (IdUser)."`
+  - `"Se requiere el folio de la incidencia."`
+  - `"No se encontro la incidencia INC-2026-9999."`
+  - `"La incidencia INC-2026-0034 no esta Pendiente de Autorizar."`
+  - `"La incidencia INC-2026-0034 esta dada de baja."`
+  - `"La incidencia esta siendo modificada por otro usuario. Intente de nuevo."`
+
+  ---
+  **Desarrollado por:** SIS10 - JASS

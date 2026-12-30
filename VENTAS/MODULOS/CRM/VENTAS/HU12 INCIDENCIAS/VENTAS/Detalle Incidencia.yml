@@ -31,7 +31,6 @@ docs: |
 
   **Detalle de Incidencia (HU-12)**
   Servicio **compartido** por Ventas y CEDIS para abrir el modal "Ver / Atender". A partir del folio devuelve, en un solo dataset: encabezado, artículos (problema/solución por renglón), causas raíz, checklist de actividades y los documentos adjuntos **en metadatos (sin el BLOB)**. El binario de cada documento se baja aparte con `/Incidencia/Documento`, para que esta consulta sea ligera.
-  Programa servidor: `incdetalle.p` · Procedimiento: `leeIncidencia`.
 
   ---
 
@@ -122,6 +121,14 @@ docs: |
   Dirección del CEDIS destino para el correo al cliente (catálogo Almacen, almacén 02B; vacíos si no hay datos), ticket 3840: `CedisNombre`, `CedisCalle`, `CedisColonia`, `CedisCiudad`, `CedisEstado`, `CedisCP`, `CedisColCdEdoCP` (colonia, ciudad, estado y C.P. en una línea).
   **ttIncDet (artículos)** · N por incidencia — `Renglon`, `IdArticulo`/`Articulo`, `Cantidad`, `Presentacion`, `IdProblema`/`DescProblema`, `IdSolucion`/`DescSolucion`, `Flete`, `Merma`, `CostoMerma`, `Comentario`, `CortePedido` (corte del pedido, solo lectura), `CorteRecibido` (capturado si el problema es de corte) — ticket 3972.
   **ttIncCausa (causas raíz)** · N por renglón — `Renglon`, `IdCausaRaiz`/`CausaRaiz`, `EsPreseleccion`.
+  Tiempo de CEDIS, autorización y cierre (en `ttIncEnc`):
+  - **`FecHoraIniCedis`** · DATETIME — Inicio del tiempo de CEDIS: alta, autorización o última edición en Abierta; nulo mientras está Pendiente de Autorizar
+  - **`MotivoPend`** · STRING — Por qué quedó Pendiente de Autorizar
+  - **`Autorizado`** · BOOLEAN — `true` = ya fue autorizada
+  - **`IdUserAut`** · STRING · **`FecHoraAut`** · DATETIME · **`ComentAut`** · STRING — Quién autorizó, cuándo y su comentario
+  - **`IdUserCierre`** · STRING · **`FecHoraCierre`** · DATETIME · **`ComentCierre`** · STRING — Quién cerró, cuándo y su comentario
+  - `Estatus`: `1` Abierta · `2` En Proceso · `3` Resuelta · `4` Pendiente de Autorizar · `6` Cerrada
+
   **ttIncSeg (checklist de atención)** · 1 fila por actividad — `Renglon`, `IdSolucion`, `IdActividad`/`Actividad`, `Area`, `EstadoAct` (`P`=Pendiente · `C`=Completado · `N`=No aplica), `Comentario`.
   **ttIncDoc (documentos — METADATOS)** · N por incidencia — `IdDoc`, `Etapa` (`A`=alta · `R`=resolución), `Nombre`, `Extension`, `TipoMime`, `Tamano` (bytes), `FecReg`. **NO incluye el binario.**
 

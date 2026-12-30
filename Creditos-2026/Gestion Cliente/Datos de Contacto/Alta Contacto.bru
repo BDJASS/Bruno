@@ -5,9 +5,13 @@ meta {
 }
 
 post {
-  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/GestionCliente/DatosDeContactol/Alta
+  url: 192.0.1.14:8817/RestADOSACyc/rest/RestADOSACyc/GestionCliente/DatosDeContactol/Alta?IdUser=nmra
   body: json
   auth: inherit
+}
+
+params:query {
+  IdUser: nmra
 }
 
 body:json {
@@ -31,4 +35,105 @@ body:json {
 settings {
   encodeUrl: true
   timeout: 0
+}
+
+docs {
+  # DatosDeContacto — Alta de contacto (POST)
+
+  **Módulo:** Gestión de Créditos / CYC
+
+  **Servicio:** RestADOSACyc
+
+  **Autor:** SIS10 — JASS
+
+  **Ticket:** 4227
+
+  ---
+
+  ## Resumen
+
+  Da de alta un contacto del cliente y lo registra en la bitácora del cliente.
+
+  ---
+
+  # Endpoint
+
+  **Método:** `POST`
+
+  **Ruta:** `/GestionCliente/DatosDeContactol/Alta`
+
+  El **body** lleva el arreglo `ttDatosContacto`.
+
+  > ✅ = Requerido · ❌ = Opcional
+
+  ---
+
+  ## Parámetro de Query String
+
+  **`IdUser`** · STRING · ❌ — Usuario que realiza el movimiento; queda en la bitácora.
+  Si no se envía, o llega vacío o `null`, el movimiento se realiza pero **no se guarda bitácora**.
+
+  ---
+
+  ## Body — `ttDatosContacto`
+
+  Se da de alta **un contacto por llamada** (el primero del arreglo).
+
+  **`IdCliente`** · INTEGER · ✅ — Cliente dueño del contacto; debe existir
+
+  **`Nombre`** · STRING · ✅ — Nombre del contacto; con él se busca después en la Edición
+
+  **`TipoContacto`** · STRING · ❌ — Tipo de contacto
+
+  **`Puesto`** · STRING · ❌ — Puesto
+
+  **`Telefono`** · STRING · ❌ — Teléfono
+
+  **`Correo`** · STRING · ❌ — Correo electrónico
+
+  **`WhatsApp`** · STRING · ❌ — WhatsApp
+
+  **`Categoria`** · STRING · ❌ — `"Principal"` o `"Alterno"`; vacío = Alterno
+
+  **`Coment`** · STRING · ❌ — Comentario
+
+  > Los campos opcionales van vacíos (`""`); no se acepta `null`.
+
+  ---
+
+  ## Bitácora del cliente
+
+  Se consulta en `GET /ConsultaCambios?IdCliente=`. Se registra un renglón por contacto nuevo:
+
+  - `Campo` — Ej: `Contacto nuevo: NANCY RAMIREZ`
+  - `ValorAntiguo` — `NUEVO`
+  - `ValorNuevo` — Puesto y teléfono. Ej: `Comprador/8442252428`; si no tiene ninguno, el correo
+  - `IdUser`, `FecReg` y `Hora` indican quién y cuándo
+
+  ---
+
+  ## Respuesta
+
+  **`IdError`** · BOOLEAN — `true` = error; `false` = correcto
+
+  **`Respuesta`** · STRING — Mensaje descriptivo
+
+  ```json
+  {
+    "response": {
+      "IdError": false,
+      "Respuesta": "Registro creado"
+    }
+  }
+  ```
+
+  ### Mensajes de error
+
+  - `"No se enviaron datos de Contacto"`
+  - `"El campo Puesto no puede ser NULL."`
+  - `"Cliente con ID 54631 no existe en la base de datos."`
+
+  ---
+
+  **Desarrollado por:** SIS10 - JASS
 }
